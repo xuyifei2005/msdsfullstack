@@ -1,0 +1,493 @@
+/* ==========================================================================
+ * MSDS 安全智库 · 设计令牌
+ * 方案 B「皓白实验记录」：纸白底 / 墨色宋体标题 / 发丝分隔线 / 学术蓝 + 朱红
+ * 页面 scoped 样式请 @import "@/static/scss/vars.scss";
+ * ========================================================================== */
+
+/* ---------- 色板 ---------- */
+$paper:      #F2EFE7;   /* 纸底 */
+$paper-2:    #FFFDF8;   /* 卡片纸面 */
+$paper-3:    #EFEBE1;   /* 次级面 */
+$ink:        #1C1B18;   /* 主文字 */
+$ink-2:      #4A463D;   /* 次文字 */
+$ink-3:      #8C8677;   /* 弱文字 */
+$ink-faint: #B3AC9C;   /* 占位符 / 弱标签 */
+$rule:       #DCD5C4;   /* 发丝线 */
+$rule-2:     #C7BFA9;   /* 强发丝线 */
+$blue:       #1B4F8C;   /* 学术蓝 · 主强调 */
+$blue-08:    rgba(27, 79, 140, 0.08);
+$blue-12:    rgba(27, 79, 140, 0.12);
+$red:        #B23A32;   /* 朱红 · 危险性语义 */
+$red-10:     rgba(178, 58, 50, 0.10);
+$green:      #4A7C59;
+$amber:      #A8752B;
+
+/* ---------- 字体 ---------- */
+$serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+$sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
+        "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+$mono: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+
+/* ---------- 圆角与间距阶 ---------- */
+$radius:   4rpx;
+$sp-1:     8rpx;
+$sp-2:     16rpx;
+$sp-3:     24rpx;
+$sp-4:     32rpx;
+$sp-5:     40rpx;
+$sp-6:     56rpx;
+
+
+/* ==========================================================================
+ * 全局页面底色（uni-app 必须写在非 scoped 样式块中）
+ * ========================================================================== */
+page {
+  background-color: $paper;
+  color: $ink;
+  font-family: $sans;
+  font-size: 28rpx;
+}
+
+/* ==========================================================================
+ * 通用类
+ * ========================================================================== */
+
+/* 纸纹：极淡的双向细线，避免数字渐变的塑料感 */
+.paper-grain {
+  position: fixed;
+  left: 0; top: 0; right: 0; bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, rgba(28, 27, 24, 0.013) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(0deg,  rgba(28, 27, 24, 0.009) 0 1px, transparent 1px 5px);
+}
+
+/* 档案信息板：白纸面 + 左侧学术蓝竖线 */
+.plate {
+  position: relative;
+  border: 1px solid $rule;
+  background: $paper-2;
+  padding: 22rpx 24rpx;
+}
+.plate::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4rpx;
+  background: $blue;
+}
+.plate .plate-k {
+  display: block;
+  font-family: $mono;
+  font-size: 20rpx;
+  letter-spacing: 2rpx;
+  color: $ink-3;
+}
+.plate .plate-v {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: $ink;
+}
+
+/* 章节标题：宋体主标 + 等宽英文副标 */
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  margin: $sp-6 0 $sp-3;
+}
+.sec-head .t {
+  font-family: $serif;
+  font-size: 32rpx;
+  font-weight: 600;
+  letter-spacing: 4rpx;
+  color: $ink;
+}
+.sec-head .l {
+  margin-left: auto;
+  font-family: $mono;
+  font-size: 20rpx;
+  letter-spacing: 2rpx;
+  color: $ink-3;
+  text-transform: uppercase;
+}
+
+/* 发丝分隔线 */
+.hair        { height: 1px; background: $rule; }
+.hair-strong { height: 1px; background: $rule-2; }
+
+/* 标签 */
+.chip {
+  display: inline-block;
+  font-family: $mono;
+  font-size: 20rpx;
+  letter-spacing: 1rpx;
+  padding: 2rpx 10rpx;
+  border: 1px solid $rule-2;
+  border-radius: $radius;
+  color: $ink-2;
+}
+.chip-red  { color: $red;  border-color: rgba(178, 58, 50, 0.45);  background: $red-10; }
+.chip-blue { color: $blue; border-color: rgba(27, 79, 140, 0.40);  background: $blue-08; }
+
+/* 目录条目 */
+.entry {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+  border-bottom: 1px solid $rule;
+}
+.entry .n {
+  width: 48rpx;
+  flex: 0 0 auto;
+  font-family: $mono;
+  font-size: 20rpx;
+  color: $ink-3;
+}
+.entry .col { flex: 1; min-width: 0; }
+.entry .nm {
+  display: block;
+  font-family: $serif;
+  font-size: 32rpx;
+  letter-spacing: 2rpx;
+  color: $ink;
+}
+.entry .nm.small { font-size: 28rpx; letter-spacing: 1rpx; }
+.entry .sub {
+  display: block;
+  margin-top: 8rpx;
+  font-family: $mono;
+  font-size: 20rpx;
+  letter-spacing: 1rpx;
+  color: $ink-3;
+}
+.entry .tail { margin-left: auto; flex: 0 0 auto; }
+
+/* 按钮 */
+.btn-ink {
+  background: $ink;
+  color: #F7F4EC;
+  font-size: 28rpx;
+  letter-spacing: 4rpx;
+  padding: 22rpx 0;
+  text-align: center;
+  border-radius: $radius;
+}
+.btn-line {
+  border: 1px solid $ink;
+  color: $ink;
+  font-size: 28rpx;
+  letter-spacing: 4rpx;
+  padding: 20rpx 0;
+  text-align: center;
+  border-radius: $radius;
+}
+
+/* 空状态 */
+.empty {
+  padding: 70rpx 0;
+  text-align: center;
+  font-size: 26rpx;
+  letter-spacing: 2rpx;
+  color: $ink-3;
+}
+
+/* 朱红核签章 */
+.stamp {
+  width: 140rpx;
+  height: 140rpx;
+  border: 2rpx solid $red;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $red;
+  transform: rotate(-8deg);
+  opacity: 0.85;
+  flex: 0 0 auto;
+}
+.stamp .t {
+  font-family: $serif;
+  font-size: 24rpx;
+  letter-spacing: 2rpx;
+  line-height: 1.5;
+  text-align: center;
+}
+.stamp .t small {
+  display: block;
+  font-family: $mono;
+  font-size: 16rpx;
+  letter-spacing: 1rpx;
+  margin-top: 4rpx;
+}
+
+/* ==========================================================================
+ * L2 准入证语汇（全端通用）
+ * ========================================================================== */
+
+/* 准入证式卡片：朱红标头 + 档案字段区 */
+.pass-card {
+  border: 1px solid $rule;
+  background: $paper-2;
+  border-radius: $radius;
+  overflow: hidden;
+}
+.pass-card > .hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 16rpx 22rpx;
+  background: $red;
+  color: #FFFDF8;
+}
+.pass-card > .hd .t {
+  font-family: $serif;
+  font-size: 25rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+}
+.pass-card > .hd .e {
+  font-family: $mono;
+  font-size: 17rpx;
+  letter-spacing: 3rpx;
+  opacity: 0.85;
+}
+.pass-card > .bd { padding: 20rpx 22rpx 22rpx; }
+
+/* 档案字段行：等宽键 + 宋体值 */
+.ledger {
+  display: flex;
+  align-items: baseline;
+  padding: 16rpx 0;
+  border-bottom: 1px solid $rule;
+}
+.ledger:last-child { border-bottom: none; }
+.ledger .k {
+  width: 210rpx;
+  flex: 0 0 auto;
+  font-family: $mono;
+  font-size: 20rpx;
+  letter-spacing: 2rpx;
+  color: $ink-3;
+}
+.ledger .v {
+  flex: 1;
+  min-width: 0;
+  font-family: $serif;
+  font-size: 27rpx;
+  color: $ink;
+}
+/* 档案字段留空待核验 */
+.ledger .v.blank { color: $ink-faint; }
+
+/* 图注行：等宽编号 + 说明 */
+.fig-cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 1px solid $rule;
+  font-family: $mono;
+  font-size: 19rpx;
+  letter-spacing: 2rpx;
+  color: $ink-3;
+}
+.fig-cap .n { color: $blue; }
+
+/* 全端统一的下划线式输入 */
+.line-input {
+  height: 72rpx;
+  font-size: 28rpx;
+  color: $ink;
+  background-color: transparent;
+  border: none;
+  border-bottom: 1px solid $rule-2;
+}
+
+
+/* ==========================================================================
+ * MSDS 安全智库 · 设计令牌
+ * 方案 B「皓白实验记录」：纸白底 / 墨色宋体标题 / 发丝分隔线 / 学术蓝 + 朱红
+ * 页面 scoped 样式请 @import "@/static/scss/vars.scss";
+ * ========================================================================== */
+
+/* ---------- 色板 ---------- */
+$paper:      #F2EFE7;   /* 纸底 */
+$paper-2:    #FFFDF8;   /* 卡片纸面 */
+$paper-3:    #EFEBE1;   /* 次级面 */
+$ink:        #1C1B18;   /* 主文字 */
+$ink-2:      #4A463D;   /* 次文字 */
+$ink-3:      #8C8677;   /* 弱文字 */
+$ink-faint: #B3AC9C;   /* 占位符 / 弱标签 */
+$rule:       #DCD5C4;   /* 发丝线 */
+$rule-2:     #C7BFA9;   /* 强发丝线 */
+$blue:       #1B4F8C;   /* 学术蓝 · 主强调 */
+$blue-08:    rgba(27, 79, 140, 0.08);
+$blue-12:    rgba(27, 79, 140, 0.12);
+$red:        #B23A32;   /* 朱红 · 危险性语义 */
+$red-10:     rgba(178, 58, 50, 0.10);
+$green:      #4A7C59;
+$amber:      #A8752B;
+
+/* ---------- 字体 ---------- */
+$serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+$sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
+        "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+$mono: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+
+/* ---------- 圆角与间距阶 ---------- */
+$radius:   4rpx;
+$sp-1:     8rpx;
+$sp-2:     16rpx;
+$sp-3:     24rpx;
+$sp-4:     32rpx;
+$sp-5:     40rpx;
+$sp-6:     56rpx;
+
+
+.page-container {
+  min-height: 100vh;
+  position: relative;
+  background-color: $paper;
+}
+
+.nav-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  background-color: rgba(245, 242, 234, 0.96);
+  border-bottom: 1px solid $rule;
+}
+.nav-inner {
+  height: 88rpx;
+  padding: 0 30rpx;
+  display: flex;
+  align-items: center;
+}
+.brand-cn {
+  font-family: $serif;
+  font-size: 38rpx;
+  font-weight: 600;
+  letter-spacing: 6rpx;
+  color: $ink;
+}
+.nav-btn {
+  margin-left: auto;
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid $rule-2;
+  border-radius: $radius;
+}
+
+.content-area {
+  position: relative;
+  z-index: 1;
+  padding: 0 30rpx;
+}
+
+/* 用户档案 */
+.profile {
+  display: flex;
+  align-items: center;
+  margin-top: 34rpx;
+  padding: 26rpx 24rpx;
+  border: 1px solid $rule;
+  background-color: $paper-2;
+}
+.avatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  border: 1px solid $rule-2;
+  background-color: $paper-3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+.avatar-img { width: 100%; height: 100%; }
+.avatar-ch {
+  font-family: $serif;
+  font-size: 40rpx;
+  color: $ink-2;
+}
+.who {
+  flex: 1;
+  min-width: 0;
+  margin-left: 22rpx;
+}
+.who-name {
+  display: block;
+  font-family: $serif;
+  font-size: 34rpx;
+  letter-spacing: 3rpx;
+  color: $ink;
+}
+.who-sub {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 21rpx;
+  color: $ink-3;
+}
+
+/* 功能行 */
+.rows {
+  border-top: 1px solid $rule;
+  border-bottom: 1px solid $rule;
+}
+.row {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 2rpx;
+  border-bottom: 1px solid $rule;
+}
+.row:last-child { border-bottom: none; }
+.row-ic {
+  width: 52rpx;
+  height: 52rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid $rule-2;
+  border-radius: $radius;
+  flex: 0 0 auto;
+}
+.row-t {
+  font-family: $serif;
+  font-size: 30rpx;
+  letter-spacing: 2rpx;
+  color: $ink;
+  margin-left: 18rpx;
+}
+.row-d {
+  flex: 1;
+  text-align: right;
+  font-size: 21rpx;
+  color: $ink-3;
+  margin-left: 12rpx;
+}
+.tail { margin-left: 12rpx; flex: 0 0 auto; }
+
+/* 退出 */
+.logout {
+  margin-top: 48rpx;
+  padding: 24rpx 0;
+  text-align: center;
+  font-size: 27rpx;
+  letter-spacing: 4rpx;
+  color: $red;
+  border: 1px solid rgba(178, 58, 50, 0.4);
+  border-radius: $radius;
+  background-color: rgba(178, 58, 50, 0.04);
+}
+
+.bottom-space { height: calc(140rpx + env(safe-area-inset-bottom)); }

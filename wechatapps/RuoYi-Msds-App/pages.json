@@ -2,12 +2,20 @@
   "pages": [{
     "path": "pages/login",
     "style": {
-      "navigationBarTitleText": "登录"
+      "navigationBarTitleText": "登录",
+      "navigationStyle": "custom",
+      "backgroundColor": "#F2EFE7",
+      "backgroundColorTop": "#F6F3EB",
+      "backgroundColorBottom": "#EDE9DE"
     }
   }, {
     "path": "pages/register",
     "style": {
-      "navigationBarTitleText": "注册"
+      "navigationBarTitleText": "注册",
+      "navigationStyle": "custom",
+      "backgroundColor": "#F2EFE7",
+      "backgroundColorTop": "#F6F3EB",
+      "backgroundColorBottom": "#EDE9DE"
     }
   }, {
     "path": "pages/index",
@@ -141,10 +149,10 @@
     }
   }],
   "tabBar": {
-    "color": "#000000",
-    "selectedColor": "#000000",
-    "borderStyle": "white",
-    "backgroundColor": "#ffffff",
+    "color": "#8C8677",
+    "selectedColor": "#1B4F8C",
+    "borderStyle": "black",
+    "backgroundColor": "#FFFDF8",
     "list": [{
         "pagePath": "pages/index",
         "iconPath": "static/images/tabbar/home.png",
@@ -171,7 +179,7 @@
   },
   "globalStyle": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "RuoYi",
-    "navigationBarBackgroundColor": "#FFFFFF"
+    "navigationBarTitleText": "安全智库",
+    "navigationBarBackgroundColor": "#FFFDF8"
   }
 }

@@ -43,7 +43,7 @@
               v-for="cat in categories"
               :key="cat.categoryCode"
               :class="{ active: currentCategory === cat.categoryCode }"
-              :style="currentCategory === cat.categoryCode ? { borderColor: cat.color, backgroundColor: cat.color + '14' } : {}"
+              :style="currentCategory === cat.categoryCode ? { borderColor: cat.color } : {}"
               @click="onCategoryChange(cat.categoryCode)"
             >
               <view class="card-dot" :style="{ backgroundColor: cat.color || '#1677ff' }"></view>
@@ -228,6 +228,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+@import "@/static/scss/bridge.scss";
 .page-container {
   min-height: 100vh;
   background-color: #f5f5f7;
@@ -324,6 +325,113 @@ export default {
   z-index: 1;
   padding: 16px;
   padding-bottom: 40px;
+}
+
+.category-section {
+  background-color: rgba(255, 255, 255, 0.88);
+  border-radius: 14px;
+  padding: 14px 12px 10px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+
+  .category-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1d1d1f;
+    }
+
+    .category-tip {
+      font-size: 11px;
+      color: #909399;
+    }
+  }
+
+  .category-scroll {
+    width: 100%;
+    white-space: nowrap;
+  }
+
+  .category-list {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .category-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    min-width: 104px;
+    margin-right: 8px;
+    padding: 10px 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background-color: #fff;
+    transition: all 0.18s ease;
+
+    &.active {
+      border-width: 1px;
+      background-color: #f8fafc;
+      font-weight: 700;
+    }
+
+    .card-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+
+    .card-name {
+      font-size: 13px;
+      color: #64748b;
+      flex: 1;
+    }
+
+    .card-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-left: 6px;
+    }
+  }
+
+  .sub-scroll {
+    width: 100%;
+    white-space: nowrap;
+    margin-top: 10px;
+  }
+
+  .sub-list {
+    display: flex;
+    flex-direction: row;
+  }
+
+  .sub-chip {
+    flex-shrink: 0;
+    padding: 4px 12px;
+    margin-right: 8px;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    background-color: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+
+    &.active {
+      border-color: #1677ff;
+      color: #1677ff;
+      background-color: #e6f4ff;
+      font-weight: 600;
+    }
+  }
 }
 
 .result-count {

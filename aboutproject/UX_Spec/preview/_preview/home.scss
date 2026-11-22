@@ -1,0 +1,196 @@
+
+/* ==========================================================================
+ * MSDS 安全智库 · 设计令牌
+ * 方案 B「皓白实验记录」：纸白底 / 墨色宋体标题 / 发丝分隔线 / 学术蓝 + 朱红
+ * 页面 scoped 样式请 @import "@/static/scss/vars.scss";
+ * ========================================================================== */
+
+/* ---------- 色板 ---------- */
+$paper:      #F5F2EA;   /* 纸底 */
+$paper-2:    #FFFDF8;   /* 卡片纸面 */
+$paper-3:    #EFEBE1;   /* 次级面 */
+$ink:        #1C1B18;   /* 主文字 */
+$ink-2:      #4A463D;   /* 次文字 */
+$ink-3:      #8C8677;   /* 弱文字 */
+$rule:       #DCD5C4;   /* 发丝线 */
+$rule-2:     #C7BFA9;   /* 强发丝线 */
+$blue:       #1B4F8C;   /* 学术蓝 · 主强调 */
+$blue-08:    rgba(27, 79, 140, 0.08);
+$blue-12:    rgba(27, 79, 140, 0.12);
+$red:        #B23A32;   /* 朱红 · 危险性语义 */
+$red-10:     rgba(178, 58, 50, 0.10);
+$green:      #4A7C59;
+$amber:      #A8752B;
+
+/* ---------- 字体 ---------- */
+$serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+$sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
+        "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+$mono: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+
+/* ---------- 圆角与间距阶 ---------- */
+$radius:   4rpx;
+$sp-1:     8rpx;
+$sp-2:     16rpx;
+$sp-3:     24rpx;
+$sp-4:     32rpx;
+$sp-5:     40rpx;
+$sp-6:     56rpx;
+
+
+.page-container {
+  min-height: 100vh;
+  position: relative;
+  background-color: $paper;
+}
+
+/* 导航栏 */
+.nav-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  background-color: rgba(245, 242, 234, 0.96);
+  border-bottom: 1px solid $rule;
+}
+.nav-inner {
+  height: 88rpx;
+  padding: 0 30rpx;
+  display: flex;
+  align-items: center;
+}
+.brand { display: flex; flex-direction: column; }
+.brand-cn {
+  font-family: $serif;
+  font-size: 38rpx;
+  font-weight: 600;
+  letter-spacing: 6rpx;
+  color: $ink;
+  line-height: 1.2;
+}
+.brand-en {
+  font-family: $mono;
+  font-size: 18rpx;
+  letter-spacing: 2rpx;
+  color: $blue;
+  margin-top: 8rpx;
+}
+.nav-btn {
+  margin-left: auto;
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid $rule-2;
+  border-radius: $radius;
+}
+
+.content-area {
+  position: relative;
+  z-index: 1;
+  padding: 0 30rpx;
+}
+
+/* 主标题 */
+.hero { padding: 38rpx 0 6rpx; }
+.hero-t {
+  display: block;
+  font-family: $serif;
+  font-size: 58rpx;
+  font-weight: 600;
+  letter-spacing: 8rpx;
+  line-height: 1.34;
+  color: $ink;
+}
+.hero-t.accent { color: $blue; }
+.hero-lead {
+  display: block;
+  margin-top: 18rpx;
+  font-size: 26rpx;
+  line-height: 1.9;
+  color: $ink-2;
+}
+
+/* 检索入口 */
+.search-line {
+  display: flex;
+  align-items: center;
+  margin-top: 36rpx;
+  padding: 22rpx 4rpx;
+  border-bottom: 1px solid $ink;
+}
+.search-line .ph {
+  flex: 1;
+  margin-left: 12rpx;
+  font-size: 27rpx;
+  color: $ink-3;
+}
+.scan-btn {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid $rule-2;
+  border-radius: $radius;
+}
+
+/* 指标行 */
+.metrics {
+  display: flex;
+  margin-top: 30rpx;
+  padding-bottom: 26rpx;
+  border-bottom: 1px solid $rule;
+}
+.metric { flex: 1; }
+.metric + .metric {
+  padding-left: 26rpx;
+  border-left: 1px solid $rule;
+}
+.metric .num {
+  display: block;
+  font-family: $serif;
+  font-size: 46rpx;
+  font-weight: 600;
+  color: $ink;
+  line-height: 1.1;
+}
+.metric .lab {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+  color: $ink-3;
+}
+
+/* 常用功能 */
+.acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid $rule;
+  border-left: 1px solid $rule;
+}
+.act {
+  padding: 24rpx 22rpx;
+  border-right: 1px solid $rule;
+  border-bottom: 1px solid $rule;
+  background-color: $paper-2;
+}
+.act-ic { margin-bottom: 14rpx; }
+.act-t {
+  display: block;
+  font-family: $serif;
+  font-size: 30rpx;
+  letter-spacing: 2rpx;
+  color: $ink;
+}
+.act-d {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 21rpx;
+  color: $ink-3;
+}
+
+.bottom-space { height: calc(140rpx + env(safe-area-inset-bottom)); }

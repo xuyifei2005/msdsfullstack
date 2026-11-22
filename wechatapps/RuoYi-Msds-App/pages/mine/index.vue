@@ -1,164 +1,93 @@
 <template>
-  <view class="mine-container">
-    <!-- 毛玻璃背景 -->
-    <view class="glass-bg"></view>
-
-    <!-- 自定义状态栏 -->
-    <view class="status-bar" :style="{ height: statusBarHeight + 'px' }"></view>
+  <view class="page-container">
+    <view class="paper-grain"></view>
 
     <!-- 自定义导航栏 -->
-    <view class="nav-bar" :style="{ top: statusBarHeight + 'px' }">
-      <text class="nav-title">我的</text>
-      <view class="nav-action" @click="handleToInfo">
-        <uni-icons type="compose" size="24" color="#007AFF"></uni-icons>
+    <view class="nav-bar" :style="{ paddingTop: statusBarHeight + 'px' }">
+      <view class="nav-inner">
+        <text class="brand-cn">我的</text>
+        <view class="nav-btn" @click="handleToInfo">
+          <uni-icons type="compose" color="#1C1B18" size="18"></uni-icons>
+        </view>
       </view>
     </view>
 
-    <!-- 主内容区域 -->
-    <scroll-view scroll-y class="content" :style="{ marginTop: (statusBarHeight + 44) + 'px', height: 'calc(100vh - ' + (statusBarHeight + 44) + 'px)' }">
-      <!-- 用户信息 -->
-      <view class="user-profile" @click="handleToInfo">
-        <view class="user-avatar">
+    <view class="content-area" :style="{ paddingTop: (statusBarHeight + 96) + 'px' }">
+
+      <!-- 用户档案 -->
+      <view class="profile" @click="handleToInfo">
+        <view class="avatar">
           <image v-if="avatar" :src="avatar" class="avatar-img" mode="aspectFill"></image>
-          <uni-icons v-else type="person-filled" size="32" color="#ffffff"></uni-icons>
+          <text v-else class="avatar-ch">{{ (name || '?').charAt(0) }}</text>
         </view>
-        <view class="user-info">
-          <view class="user-name">{{ name || '点击登录' }}</view>
-          <view class="user-email">{{ name ? '已登录用户' : '请先登录以同步数据' }}</view>
+        <view class="who">
+          <text class="who-name">{{ name || '点击登录' }}</text>
+          <text class="who-sub">{{ name ? '已登录账号 · 档案同步开启' : '登录后可同步收藏与查阅记录' }}</text>
         </view>
-        <uni-icons type="arrowright" size="16" color="#c7c7cc"></uni-icons>
+        <uni-icons type="arrowright" color="#C7BFA9" size="14"></uni-icons>
       </view>
 
-      <!-- 功能分组 1 -->
-      <view class="settings-group-title">常用功能</view>
-      <view class="settings-group">
-        <view class="settings-item" @click="handleToFavorites">
-          <view class="settings-icon" style="background-color: #FF9500;">
-            <uni-icons type="star-filled" size="18" color="#ffffff"></uni-icons>
-          </view>
-          <view class="settings-info">
-            <view class="settings-title">我的收藏</view>
-          </view>
-          <uni-icons type="arrowright" size="16" color="#c7c7cc"></uni-icons>
-        </view>
-
-        <view class="settings-item" @click="handleToHistory">
-          <view class="settings-icon" style="background-color: #00C7BE;">
-            <uni-icons type="eye-filled" size="18" color="#ffffff"></uni-icons>
-          </view>
-          <view class="settings-info">
-            <view class="settings-title">浏览历史</view>
-          </view>
-          <uni-icons type="arrowright" size="16" color="#c7c7cc"></uni-icons>
-        </view>
-
-        <view class="settings-item" @click="handleToPwd">
-          <view class="settings-icon" style="background-color: #007AFF;">
-            <uni-icons type="auth-filled" size="18" color="#ffffff"></uni-icons>
-          </view>
-          <view class="settings-info">
-            <view class="settings-title">修改密码</view>
-          </view>
-          <uni-icons type="arrowright" size="16" color="#c7c7cc"></uni-icons>
-        </view>
-
-        <view class="settings-item" @click="handleToSettings">
-          <view class="settings-icon" style="background-color: #32D74B;">
-            <uni-icons type="gear-filled" size="18" color="#ffffff"></uni-icons>
-          </view>
-          <view class="settings-info">
-            <view class="settings-title">系统设置</view>
-          </view>
-          <uni-icons type="arrowright" size="16" color="#c7c7cc"></uni-icons>
+      <!-- 常用功能 -->
+      <view class="sec-head"><text class="t">常用功能</text><text class="l">COLLECTION</text></view>
+      <view class="rows">
+        <view class="row" v-for="item in funcList" :key="item.title" @click="onFunc(item)">
+          <view class="row-ic"><uni-icons :type="item.icon" color="#1B4F8C" size="19"></uni-icons></view>
+          <text class="row-t">{{ item.title }}</text>
+          <text class="row-d">{{ item.desc }}</text>
+          <uni-icons type="arrowright" color="#C7BFA9" size="14" class="tail"></uni-icons>
         </view>
       </view>
 
-      <!-- 功能分组 2 -->
-      <view class="settings-group-title">关于与帮助</view>
-      <view class="settings-group">
-        <view class="settings-item" @click="handleHelp">
-          <view class="settings-icon" style="background-color: #34C759;">
-            <uni-icons type="help-filled" size="18" color="#ffffff"></uni-icons>
-          </view>
-          <view class="settings-info">
-            <view class="settings-title">常见问题</view>
-          </view>
-          <uni-icons type="arrowright" size="16" color="#c7c7cc"></uni-icons>
-        </view>
-
-        <view class="settings-item" @click="handleFeedback">
-          <view class="settings-icon" style="background-color: #FF9500;">
-            <uni-icons type="chat-filled" size="18" color="#ffffff"></uni-icons>
-          </view>
-          <view class="settings-info">
-            <view class="settings-title">意见反馈</view>
-          </view>
-          <uni-icons type="arrowright" size="16" color="#c7c7cc"></uni-icons>
-        </view>
-
-        <view class="settings-item" @click="handleAbout">
-          <view class="settings-icon" style="background-color: #5856D6;">
-            <uni-icons type="info-filled" size="18" color="#ffffff"></uni-icons>
-          </view>
-          <view class="settings-info">
-            <view class="settings-title">关于我们</view>
-          </view>
-          <uni-icons type="arrowright" size="16" color="#c7c7cc"></uni-icons>
+      <!-- 设置 -->
+      <view class="sec-head"><text class="t">设置</text><text class="l">SETTINGS</text></view>
+      <view class="rows">
+        <view class="row" v-for="item in setList" :key="item.title" @click="onFunc(item)">
+          <view class="row-ic"><uni-icons :type="item.icon" color="#1B4F8C" size="19"></uni-icons></view>
+          <text class="row-t">{{ item.title }}</text>
+          <text class="row-d">{{ item.desc }}</text>
+          <uni-icons type="arrowright" color="#C7BFA9" size="14" class="tail"></uni-icons>
         </view>
       </view>
 
-      <!-- 危险操作 -->
-      <view class="settings-group-title" v-if="name">账号管理</view>
-      <view class="settings-group" v-if="name">
-        <view class="settings-item" @click="handleCleanTmp">
-          <view class="settings-icon" style="background-color: #8E8E93;">
-            <uni-icons type="trash-filled" size="18" color="#ffffff"></uni-icons>
-          </view>
-          <view class="settings-info">
-            <view class="settings-title">清理缓存</view>
-            <view class="settings-subtitle">已使用 12.5MB</view>
-          </view>
-          <uni-icons type="arrowright" size="16" color="#c7c7cc"></uni-icons>
-        </view>
+      <!-- 退出 -->
+      <view class="logout" @click="handleLogout">退出登录</view>
 
-        <view class="settings-item danger-item" @click="handleLogout">
-          <view class="settings-icon" style="background-color: #FF3B30;">
-            <uni-icons type="clear" size="18" color="#ffffff"></uni-icons>
-          </view>
-          <view class="settings-info">
-            <view class="settings-title" style="color: #FF3B30;">退出登录</view>
-          </view>
-          <uni-icons type="arrowright" size="16" color="#c7c7cc"></uni-icons>
-        </view>
-      </view>
-
-      <!-- 版本信息 -->
-      <view class="version-info">
-        安全智库移动端 v1.2.0<br>
-        © 2025 All Rights Reserved
-      </view>
-    </scroll-view>
+      <view class="bottom-space"></view>
+    </view>
   </view>
 </template>
 
 <script>
+import { getToken } from '@/utils/auth'
+
 export default {
   data() {
     return {
-      statusBarHeight: 20
-    }
+      statusBarHeight: 20,
+      funcList: [
+        { title: '我的收藏', desc: '已归档的收藏条目', icon: 'star-filled', path: '/pages/favorites/index' },
+        { title: '浏览历史', desc: '历史查阅记录', icon: 'eye-filled', path: '/pages/mine/history/index' },
+        { title: '修改密码', desc: '更新登录凭据', icon: 'auth-filled', path: '/pages/mine/pwd/index' }
+      ],
+      setList: [
+        { title: '应用设置', desc: '通知与通用偏好', icon: 'settings-filled', path: '/pages/mine/setting/index' },
+        { title: '意见反馈', desc: '提交问题与建议', icon: 'compose', path: '/pages/mine/feedback/index' },
+        { title: '常见问题', desc: '使用说明与解答', icon: 'help-filled', path: '/pages/mine/help/index' },
+        { title: '关于我们', desc: '平台与版本信息', icon: 'info-filled', path: '/pages/mine/about/index' }
+      ]
+    };
   },
   computed: {
     name() {
-      return this.$store.state.user.name
+      return this.$store.state.user.name;
     },
     avatar() {
-      return this.$store.state.user.avatar
+      return this.$store.state.user.avatar;
     }
   },
   onLoad() {
     const systemInfo = uni.getSystemInfoSync();
-    this.statusBarHeight = systemInfo.statusBarHeight;
+    this.statusBarHeight = systemInfo.statusBarHeight || 20;
   },
   methods: {
     handleToInfo() {
@@ -168,212 +97,173 @@ export default {
       }
       this.$tab.navigateTo('/pages/mine/info/index');
     },
-    handleToFavorites() {
-      this.$tab.navigateTo('/pages/favorites/index');
-    },
-    handleToHistory() {
-      this.$tab.navigateTo('/pages/mine/history/index');
-    },
-    handleToPwd() {
-      if (!this.name) {
-         this.$modal.msgError("请先登录");
-         return;
+    onFunc(item) {
+      if (!item.path) return;
+      if (item.path === '/pages/mine/pwd/index' && !this.name) {
+        this.$modal.msgError('请先登录');
+        return;
       }
-      this.$tab.navigateTo('/pages/mine/pwd/index');
-    },
-    handleToSettings() {
-      this.$tab.navigateTo('/pages/mine/setting/index');
-    },
-    handleHelp() {
-      this.$tab.navigateTo('/pages/mine/help/index');
-    },
-    handleFeedback() {
-      this.$tab.navigateTo('/pages/mine/feedback/index');
-    },
-    handleAbout() {
-      this.$tab.navigateTo('/pages/mine/about/index');
-    },
-    handleCleanTmp() {
-      this.$modal.showToast('缓存清理完成');
+      this.$tab.navigateTo(item.path);
     },
     handleLogout() {
+      if (!getToken()) {
+        this.$modal.msgError('尚未登录');
+        return;
+      }
       this.$modal.confirm('确定注销并退出系统吗？').then(() => {
         this.$store.dispatch('LogOut').then(() => {
           this.$tab.reLaunch('/pages/login');
-        })
-      })
+        });
+      });
     }
   }
-}
+};
 </script>
 
 <style lang="scss" scoped>
-.mine-container {
+@import "@/static/scss/vars.scss";
+
+.page-container {
   min-height: 100vh;
-  background-color: #f5f5f7;
   position: relative;
-  overflow: hidden;
-}
-
-.glass-bg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image: url('https://images.unsplash.com/photo-1579546929518-9e396f3cc809?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxleHBsb3JlLWZlZWR8MXx8fGVufDB8fHx8&w=1000&q=80');
-  background-size: cover;
-  background-position: center;
-  opacity: 0.2;
-  z-index: 0;
-  filter: saturate(1.2) brightness(1.1);
-}
-
-.status-bar {
-  background-color: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(10px);
-  position: fixed;
-  top: 0;
-  width: 100%;
-  z-index: 100;
+  background-color: $paper;
 }
 
 .nav-bar {
-  height: 44px;
-  background-color: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(10px);
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  background-color: rgba(245, 242, 234, 0.96);
+  border-bottom: 1px solid $rule;
+}
+.nav-inner {
+  height: 88rpx;
+  padding: 0 30rpx;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
-  position: fixed;
-  width: 100%;
-  z-index: 99;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+.brand-cn {
+  font-family: $serif;
+  font-size: 38rpx;
+  font-weight: 600;
+  letter-spacing: 6rpx;
+  color: $ink;
+}
+.nav-btn {
+  margin-left: auto;
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid $rule-2;
+  border-radius: $radius;
 }
 
-.nav-title {
-  font-size: 18px;
-  font-weight: bold;
-  color: #000000;
-}
-
-.content {
-  padding: 16px;
-  box-sizing: border-box;
+.content-area {
   position: relative;
   z-index: 1;
+  padding: 0 30rpx;
 }
 
-.user-profile {
-  background-color: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(5px);
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+/* 用户档案 */
+.profile {
   display: flex;
   align-items: center;
+  margin-top: 34rpx;
+  padding: 26rpx 24rpx;
+  border: 1px solid $rule;
+  background-color: $paper-2;
 }
-
-.user-avatar {
-  width: 60px;
-  height: 60px;
-  border-radius: 30px;
-  background: linear-gradient(135deg, #007AFF, #5856D6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 16px;
-  overflow: hidden;
-}
-
-.avatar-img {
-  width: 100%;
-  height: 100%;
-}
-
-.user-info {
-  flex: 1;
-}
-
-.user-name {
-  font-size: 20px;
-  font-weight: 600;
-  color: #1d1d1f;
-  margin-bottom: 4px;
-}
-
-.user-email {
-  font-size: 14px;
-  color: #6e6e73;
-}
-
-.settings-group {
-  background-color: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(5px);
-  border-radius: 12px;
-  margin-bottom: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  overflow: hidden;
-}
-
-.settings-group-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: #6e6e73;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin: 0 16px 8px 16px;
-}
-
-.settings-item {
-  display: flex;
-  align-items: center;
-  padding: 16px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-  transition: all 0.2s ease;
-}
-
-.settings-item:last-child {
-  border-bottom: none;
-}
-
-.settings-item:active {
-  background-color: rgba(0, 0, 0, 0.05);
-}
-
-.settings-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+.avatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  border: 1px solid $rule-2;
+  background-color: $paper-3;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-right: 12px;
+  overflow: hidden;
+  flex: 0 0 auto;
 }
-
-.settings-info {
+.avatar-img { width: 100%; height: 100%; }
+.avatar-ch {
+  font-family: $serif;
+  font-size: 40rpx;
+  color: $ink-2;
+}
+.who {
   flex: 1;
+  min-width: 0;
+  margin-left: 22rpx;
+}
+.who-name {
+  display: block;
+  font-family: $serif;
+  font-size: 34rpx;
+  letter-spacing: 3rpx;
+  color: $ink;
+}
+.who-sub {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 21rpx;
+  color: $ink-3;
 }
 
-.settings-title {
-  font-size: 16px;
-  font-weight: 500;
-  color: #1d1d1f;
-  margin-bottom: 2px;
+/* 功能行 */
+.rows {
+  border-top: 1px solid $rule;
+  border-bottom: 1px solid $rule;
 }
-
-.settings-subtitle {
-  font-size: 12px;
-  color: #86868b;
+.row {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 2rpx;
+  border-bottom: 1px solid $rule;
 }
+.row:last-child { border-bottom: none; }
+.row-ic {
+  width: 52rpx;
+  height: 52rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid $rule-2;
+  border-radius: $radius;
+  flex: 0 0 auto;
+}
+.row-t {
+  font-family: $serif;
+  font-size: 30rpx;
+  letter-spacing: 2rpx;
+  color: $ink;
+  margin-left: 18rpx;
+}
+.row-d {
+  flex: 1;
+  text-align: right;
+  font-size: 21rpx;
+  color: $ink-3;
+  margin-left: 12rpx;
+}
+.tail { margin-left: 12rpx; flex: 0 0 auto; }
 
-.version-info {
+/* 退出 */
+.logout {
+  margin-top: 48rpx;
+  padding: 24rpx 0;
   text-align: center;
-  padding: 20px;
-  color: #8e8e93;
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 27rpx;
+  letter-spacing: 4rpx;
+  color: $red;
+  border: 1px solid rgba(178, 58, 50, 0.4);
+  border-radius: $radius;
+  background-color: rgba(178, 58, 50, 0.04);
 }
+
+.bottom-space { height: calc(140rpx + env(safe-area-inset-bottom)); }
 </style>

@@ -1,0 +1,895 @@
+@charset "UTF-8";
+/* ==========================================================================
+ * MSDS 安全智库 · 设计令牌
+ * 方案 B「皓白实验记录」：纸白底 / 墨色宋体标题 / 发丝分隔线 / 学术蓝 + 朱红
+ * 页面 scoped 样式请 @import "@/static/scss/vars.scss";
+ * ========================================================================== */
+/* ---------- 色板 ---------- */
+/* 纸底 */
+/* 卡片纸面 */
+/* 次级面 */
+/* 主文字 */
+/* 次文字 */
+/* 弱文字 */
+/* 占位符 / 弱标签 */
+/* 发丝线 */
+/* 强发丝线 */
+/* 学术蓝 · 主强调 */
+/* 朱红 · 危险性语义 */
+/* ---------- 字体 ---------- */
+/* ---------- 圆角与间距阶 ---------- */
+/* ==========================================================================
+ * 全局页面底色（uni-app 必须写在非 scoped 样式块中）
+ * ========================================================================== */
+page {
+  background-color: #F2EFE7;
+  color: #1C1B18;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 28rpx;
+}
+
+/* ==========================================================================
+ * 通用类
+ * ========================================================================== */
+/* 纸纹：极淡的双向细线，避免数字渐变的塑料感 */
+.paper-grain {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(28, 27, 24, 0.013) 0 1px, transparent 1px 5px), repeating-linear-gradient(0deg, rgba(28, 27, 24, 0.009) 0 1px, transparent 1px 5px);
+}
+
+/* 档案信息板：白纸面 + 左侧学术蓝竖线 */
+.plate {
+  position: relative;
+  border: 1px solid #DCD5C4;
+  background: #FFFDF8;
+  padding: 22rpx 24rpx;
+}
+
+.plate::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4rpx;
+  background: #1B4F8C;
+}
+
+.plate .plate-k {
+  display: block;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 20rpx;
+  letter-spacing: 2rpx;
+  color: #8C8677;
+}
+
+.plate .plate-v {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: #1C1B18;
+}
+
+/* 章节标题：宋体主标 + 等宽英文副标 */
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  margin: 56rpx 0 24rpx;
+}
+
+.sec-head .t {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 32rpx;
+  font-weight: 600;
+  letter-spacing: 4rpx;
+  color: #1C1B18;
+}
+
+.sec-head .l {
+  margin-left: auto;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 20rpx;
+  letter-spacing: 2rpx;
+  color: #8C8677;
+  text-transform: uppercase;
+}
+
+/* 发丝分隔线 */
+.hair {
+  height: 1px;
+  background: #DCD5C4;
+}
+
+.hair-strong {
+  height: 1px;
+  background: #C7BFA9;
+}
+
+/* 标签 */
+.chip {
+  display: inline-block;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 20rpx;
+  letter-spacing: 1rpx;
+  padding: 2rpx 10rpx;
+  border: 1px solid #C7BFA9;
+  border-radius: 4rpx;
+  color: #4A463D;
+}
+
+.chip-red {
+  color: #B23A32;
+  border-color: rgba(178, 58, 50, 0.45);
+  background: rgba(178, 58, 50, 0.1);
+}
+
+.chip-blue {
+  color: #1B4F8C;
+  border-color: rgba(27, 79, 140, 0.4);
+  background: rgba(27, 79, 140, 0.08);
+}
+
+/* 目录条目 */
+.entry {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+  border-bottom: 1px solid #DCD5C4;
+}
+
+.entry .n {
+  width: 48rpx;
+  flex: 0 0 auto;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 20rpx;
+  color: #8C8677;
+}
+
+.entry .col {
+  flex: 1;
+  min-width: 0;
+}
+
+.entry .nm {
+  display: block;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 32rpx;
+  letter-spacing: 2rpx;
+  color: #1C1B18;
+}
+
+.entry .nm.small {
+  font-size: 28rpx;
+  letter-spacing: 1rpx;
+}
+
+.entry .sub {
+  display: block;
+  margin-top: 8rpx;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 20rpx;
+  letter-spacing: 1rpx;
+  color: #8C8677;
+}
+
+.entry .tail {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+/* 按钮 */
+.btn-ink {
+  background: #1C1B18;
+  color: #F7F4EC;
+  font-size: 28rpx;
+  letter-spacing: 4rpx;
+  padding: 22rpx 0;
+  text-align: center;
+  border-radius: 4rpx;
+}
+
+.btn-line {
+  border: 1px solid #1C1B18;
+  color: #1C1B18;
+  font-size: 28rpx;
+  letter-spacing: 4rpx;
+  padding: 20rpx 0;
+  text-align: center;
+  border-radius: 4rpx;
+}
+
+/* 空状态 */
+.empty {
+  padding: 70rpx 0;
+  text-align: center;
+  font-size: 26rpx;
+  letter-spacing: 2rpx;
+  color: #8C8677;
+}
+
+/* 朱红核签章 */
+.stamp {
+  width: 140rpx;
+  height: 140rpx;
+  border: 2rpx solid #B23A32;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #B23A32;
+  transform: rotate(-8deg);
+  opacity: 0.85;
+  flex: 0 0 auto;
+}
+
+.stamp .t {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 24rpx;
+  letter-spacing: 2rpx;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.stamp .t small {
+  display: block;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 16rpx;
+  letter-spacing: 1rpx;
+  margin-top: 4rpx;
+}
+
+/* ==========================================================================
+ * L2 准入证语汇（全端通用）
+ * ========================================================================== */
+/* 准入证式卡片：朱红标头 + 档案字段区 */
+.pass-card {
+  border: 1px solid #DCD5C4;
+  background: #FFFDF8;
+  border-radius: 4rpx;
+  overflow: hidden;
+}
+
+.pass-card > .hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 16rpx 22rpx;
+  background: #B23A32;
+  color: #FFFDF8;
+}
+
+.pass-card > .hd .t {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 25rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+}
+
+.pass-card > .hd .e {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 17rpx;
+  letter-spacing: 3rpx;
+  opacity: 0.85;
+}
+
+.pass-card > .bd {
+  padding: 20rpx 22rpx 22rpx;
+}
+
+/* 档案字段行：等宽键 + 宋体值 */
+.ledger {
+  display: flex;
+  align-items: baseline;
+  padding: 16rpx 0;
+  border-bottom: 1px solid #DCD5C4;
+}
+
+.ledger:last-child {
+  border-bottom: none;
+}
+
+.ledger .k {
+  width: 210rpx;
+  flex: 0 0 auto;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 20rpx;
+  letter-spacing: 2rpx;
+  color: #8C8677;
+}
+
+.ledger .v {
+  flex: 1;
+  min-width: 0;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 27rpx;
+  color: #1C1B18;
+}
+
+/* 档案字段留空待核验 */
+.ledger .v.blank {
+  color: #B3AC9C;
+}
+
+/* 图注行：等宽编号 + 说明 */
+.fig-cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 1px solid #DCD5C4;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 19rpx;
+  letter-spacing: 2rpx;
+  color: #8C8677;
+}
+
+.fig-cap .n {
+  color: #1B4F8C;
+}
+
+/* 全端统一的下划线式输入 */
+.line-input {
+  height: 72rpx;
+  font-size: 28rpx;
+  color: #1C1B18;
+  background-color: transparent;
+  border: none;
+  border-bottom: 1px solid #C7BFA9;
+}
+
+/* ==========================================================================
+* MSDS 安全智库 · 认证页视觉系统 · L2「实验室准入证」
+* 纸白卡面 / 朱红标头 / 学术蓝强调 / 宋体标题 / 发丝线
+* 使用方：pages/login.vue（pages/register.vue 待迁移到本体系）
+* 注意：本文件只含样式变量与类，不含业务逻辑；
+*       page 级别背景必须写在各页面的非 scoped 样式块中。
+* ========================================================================== */
+/* ---------- 色板 ---------- */
+/* 页面纸底 */
+/* 卡面 */
+/* 次级面（验证码底） */
+/* GHS 标识底 */
+/* 主文字 / 墨色 */
+/* 次文字 */
+/* 弱文字 */
+/* 更弱（字段编号） */
+/* 占位符 */
+/* 发丝线 */
+/* 输入下划线 */
+/* 学术蓝 */
+/* 朱红 */
+/* 合格 / 强 */
+/* 中等 / 警示 */
+/* ---------- 字体 ---------- */
+/* ==========================================================================
+ * 1. 页面骨架 + 背景层
+ * ========================================================================== */
+.auth-page {
+  position: relative;
+  min-height: 100vh;
+  background-color: #F2EFE7;
+  overflow-x: hidden;
+}
+
+/* 顶部学术蓝光晕 + 竖向纸纹 + 纵向纸色渐变 */
+.bg-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(90% 45% at 50% 0%, rgba(27, 79, 140, 0.08), transparent 62%), repeating-linear-gradient(90deg, rgba(28, 27, 24, 0.014) 0 2rpx, transparent 2rpx 10rpx), linear-gradient(180deg, #F6F3EB 0%, #EDE9DE 100%);
+}
+
+.auth-shell {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-left: 48rpx;
+  padding-right: 48rpx;
+  padding-bottom: 40rpx;
+  padding-bottom: calc(40rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
+}
+
+/* ==========================================================================
+ * 2. 顶部系统标识条
+ * ========================================================================== */
+.topbar {
+  display: flex;
+  align-items: center;
+  padding-top: 24rpx;
+  padding-bottom: 20rpx;
+}
+
+.topbar-logo {
+  width: 68rpx;
+  height: 68rpx;
+  margin-right: 20rpx;
+  border-radius: 16rpx;
+  background-color: #1C1B18;
+  color: #F5F2EA;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 30rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.topbar-idblock {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar-id {
+  display: block;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 20rpx;
+  letter-spacing: 4rpx;
+  color: #1B4F8C;
+}
+
+.topbar-idsub {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 19rpx;
+  letter-spacing: 2rpx;
+  color: #8C8677;
+}
+
+.topbar-ver {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 20rpx;
+  letter-spacing: 2rpx;
+  color: #8C8677;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+ * 3. 品牌区：GHS 菱形标识 + 宋体标题 + 警示胶带
+ * ========================================================================== */
+.brand {
+  margin-top: 26rpx;
+}
+
+/* GHS 象形图：白底 + 朱红边菱形（GB/T 5220 / GHS 通用标识样式）
+ * 小程序不支持内联 SVG，用静态 PNG 还原手绘标识 */
+.ghs-mark {
+  width: 104rpx;
+}
+
+.ghs-img {
+  width: 104rpx;
+  height: 104rpx;
+  display: block;
+}
+
+.brand-name {
+  display: block;
+  margin-top: 20rpx;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 66rpx;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 12rpx;
+  color: #1C1B18;
+}
+
+.brand-desc {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #6E6858;
+}
+
+/* 危险警示胶带条 */
+.hazard-tape {
+  height: 12rpx;
+  margin-top: 18rpx;
+  border: 1rpx solid rgba(178, 58, 50, 0.35);
+  background-image: repeating-linear-gradient(45deg, #B23A32 0, #B23A32 12rpx, #FFFDF8 12rpx, #FFFDF8 24rpx);
+}
+
+/* ==========================================================================
+ * 4. 实验室安全准入证卡片
+ * ========================================================================== */
+.pass {
+  margin-top: 18rpx;
+  border: 1rpx solid #D8D1BF;
+  border-radius: 6rpx;
+  background-color: #FFFDF8;
+  overflow: hidden;
+  box-shadow: 0 18rpx 40rpx -30rpx rgba(60, 50, 30, 0.45);
+}
+
+.pass-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 18rpx 24rpx;
+  background-color: #B23A32;
+  color: #FFFDF8;
+}
+
+.pass-title {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 25rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+}
+
+.pass-en {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 17rpx;
+  letter-spacing: 3rpx;
+  opacity: 0.85;
+}
+
+.pass-body {
+  padding: 20rpx 24rpx 22rpx;
+}
+
+.pass-no {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 22rpx;
+  letter-spacing: 2rpx;
+  color: #1C1B18;
+}
+
+.pass-no-key {
+  color: #B23A32;
+}
+
+/* 证号 / 有效期一律留空待核验，不展示任何编造值 */
+.pass-no-blank {
+  color: #B3AC9C;
+}
+
+.pass-meta {
+  margin-top: 16rpx;
+  font-size: 21rpx;
+  letter-spacing: 1rpx;
+  color: #8C8677;
+}
+
+/* 条码：纯装饰图形，不承载真实编码 */
+.pass-bar {
+  height: 24rpx;
+  margin-top: 18rpx;
+  background-image: repeating-linear-gradient(90deg, #1C1B18 0%, #1C1B18 4rpx, transparent 4rpx, transparent 8rpx, #1C1B18 8rpx, #1C1B18 12rpx, transparent 12rpx, transparent 18rpx);
+}
+
+/* ==========================================================================
+ * 5. 表单面板
+ * ========================================================================== */
+.panel {
+  margin-top: 24rpx;
+  padding: 30rpx 30rpx 32rpx;
+  border: 1rpx solid #D8D1BF;
+  border-radius: 6rpx;
+  background-color: #FFFDF8;
+  box-shadow: 0 36rpx 80rpx -56rpx rgba(60, 50, 30, 0.5);
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 22rpx;
+  border-bottom: 1rpx solid #D8D1BF;
+}
+
+.panel-title {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 30rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+  color: #1C1B18;
+}
+
+.panel-title-en {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 19rpx;
+  letter-spacing: 4rpx;
+  color: #1B4F8C;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+ * 6. 输入字段（下划线式）
+ * ========================================================================== */
+.field {
+  margin-top: 16rpx;
+}
+
+.field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+
+.field-label {
+  font-size: 25rpx;
+  letter-spacing: 2rpx;
+  color: #4A463D;
+}
+
+/* 聚焦时标签转学术蓝，作为唯一的状态反馈 */
+.field.is-focus .field-label {
+  color: #1B4F8C;
+}
+
+.field-tag {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 18rpx;
+  letter-spacing: 3rpx;
+  color: #A8A191;
+}
+
+.field-row {
+  display: flex;
+  align-items: center;
+  /* 原生 input 有固有宽度，不加 min-width:0 会撑破 flex 容器 */
+  min-width: 0;
+}
+
+.field-input {
+  flex: 1;
+  min-width: 0;
+  height: 72rpx;
+  font-size: 28rpx;
+  color: #1C1B18;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans CN", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  /* 原生 input 默认带白底与四边边框，必须显式置空，否则 H5 / 小程序下会露出白色方块 */
+  background-color: transparent;
+  border: none;
+  border-bottom: 1rpx solid #C9C2AE;
+}
+
+.field-input.is-focus {
+  border-bottom: 1rpx solid #1B4F8C;
+}
+
+.field-toggle {
+  width: 56rpx;
+  height: 56rpx;
+  margin-left: 10rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* 验证码 */
+.captcha-plate {
+  width: 192rpx;
+  height: 72rpx;
+  margin-left: 20rpx;
+  padding: 4rpx;
+  border: 1rpx solid #D8D1BF;
+  background-color: #EFEBE1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.captcha-img {
+  width: 100%;
+  height: 100%;
+}
+
+/* ==========================================================================
+ * 7. 主按钮
+ * ========================================================================== */
+.btn-primary {
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  margin: 24rpx 0 0;
+  padding: 0;
+  border-radius: 4rpx;
+  background-color: #1C1B18;
+  color: #F5F2EA;
+  font-size: 30rpx;
+  font-weight: 600;
+  letter-spacing: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.18s cubic-bezier(0.22, 0.8, 0.26, 1);
+}
+
+.btn-primary::after {
+  border: none;
+}
+
+.btn-label {
+  font-size: 30rpx;
+  font-weight: 600;
+  letter-spacing: 8rpx;
+}
+
+.btn-arrow {
+  margin-left: 16rpx;
+}
+
+.btn-primary.is-pressed {
+  opacity: 0.86;
+}
+
+/* ==========================================================================
+ * 8. 协议 / 链接
+ * ========================================================================== */
+.agreements {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 18rpx;
+}
+
+.agreements-text {
+  font-size: 22rpx;
+  line-height: 1.8;
+  letter-spacing: 1rpx;
+  color: #8C8677;
+  text-align: center;
+}
+
+/* 协议链接单独成行，避免中文在《》中间断行 */
+.agreements-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4rpx;
+}
+
+.link {
+  color: #1B4F8C;
+}
+
+.link-sep {
+  color: #B3AC9C;
+  margin: 0 10rpx;
+}
+
+/* ==========================================================================
+ * 9. 页脚
+ * ========================================================================== */
+.footer {
+  margin-top: auto;
+  padding-top: 32rpx;
+}
+
+.footer-rule {
+  height: 1rpx;
+  background-color: #D8D1BF;
+  margin-bottom: 16rpx;
+}
+
+.footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer-left {
+  font-size: 21rpx;
+  color: #8C8677;
+  letter-spacing: 1rpx;
+}
+
+.footer-right {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 18rpx;
+  color: #9A9384;
+  letter-spacing: 2rpx;
+}
+
+/* ==========================================================================
+ * 10. 工具类
+ * ========================================================================== */
+.opacity-hover {
+  opacity: 0.7;
+}
+
+/* ==========================================================================
+ * 11. 注册页：密码强度 + 协议勾选
+ * ========================================================================== */
+.strength {
+  margin-top: 14rpx;
+  margin-bottom: 4rpx;
+}
+
+.strength-bars {
+  display: flex;
+}
+
+.strength-bar {
+  flex: 1;
+  height: 5rpx;
+  margin-right: 8rpx;
+  background-color: rgba(28, 27, 24, 0.1);
+}
+
+.strength-bar:last-child {
+  margin-right: 0;
+}
+
+.strength-bar.is-weak {
+  background-color: #B23A32;
+}
+
+.strength-bar.is-medium {
+  background-color: #A8752B;
+}
+
+.strength-bar.is-strong {
+  background-color: #4A7C59;
+}
+
+.strength-text {
+  display: block;
+  margin-top: 10rpx;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 19rpx;
+  letter-spacing: 2rpx;
+}
+
+.agree-box {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 24rpx;
+}
+
+.agree-check {
+  width: 34rpx;
+  height: 34rpx;
+  margin-top: 2rpx;
+  margin-right: 16rpx;
+  border: 1rpx solid #C9C2AE;
+  background-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.agree-check.is-checked {
+  background-color: #1C1B18;
+  border-color: #1C1B18;
+}
+
+.agree-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.agree-text {
+  display: block;
+  font-size: 22rpx;
+  line-height: 1.8;
+  color: #8C8677;
+}
+
+.agree-links {
+  display: flex;
+  align-items: center;
+  margin-top: 2rpx;
+}

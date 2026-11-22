@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方案 L6 · 教科书插图（手绘器皿）</title><style>
+
+*{box-sizing:border-box;margin:0;padding:0}
+.status{position:absolute;top:0;left:0;right:0;height:44px;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-family:"SF Mono",Consolas,monospace;font-size:12px;color:var(--muted)}
+.sig{display:flex;align-items:center;gap:2.5px}
+.b{display:block;width:2.5px;background:currentColor;border-radius:.5px}
+.b1{height:4px}.b2{height:6px}.b3{height:8px}.b4{height:10px}
+.wifi{width:13px;height:11px;margin:0 4px;background:currentColor;opacity:.85}
+.batt{width:22px;height:11px;border:1px solid currentColor;border-radius:3px;position:relative}
+.batt::after{content:"";position:absolute;inset:1.5px;right:6px;background:currentColor;border-radius:1px}
+.sheet{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;padding:48px 24px 16px;overflow-y:auto}
+.sheet>*{flex:0 0 auto}
+.topbar{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-family:"Songti SC",serif;font-size:15px}
+.idblock{flex:1;min-width:0}
+.id{font-family:"SF Mono",Consolas,monospace;font-size:10px;letter-spacing:.18em}
+.idsub{font-size:9.5px;letter-spacing:.06em;margin-top:4px;opacity:.72}
+.ver{font-family:"SF Mono",Consolas,monospace;font-size:10px;letter-spacing:.1em}
+.brand{margin-top:18px}
+.mark{width:46px;height:46px}
+.ghs{width:100%;height:100%;display:block}
+.btitle{font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-size:36px;line-height:1.14;letter-spacing:.14em;margin-top:14px}
+.tagline{font-size:12px;line-height:1.7;margin-top:10px}
+.panel{margin-top:16px;padding:18px 18px 20px}
+.panel-head{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:13px;margin-bottom:3px}
+.pt{font-size:15px;letter-spacing:.14em}
+.pte{font-family:"SF Mono",Consolas,monospace;font-size:9.5px;letter-spacing:.2em}
+.field{margin-top:11px}
+.fhead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:7px}
+.lab{font-size:12.5px;letter-spacing:.1em}
+.code{font-family:"SF Mono",Consolas,monospace;font-size:9px;letter-spacing:.16em}
+.fin{width:100%;height:38px;background:transparent;border:0;outline:0;font-size:14px;color:var(--ink);font-family:inherit;padding:0}
+.frow{display:flex;align-items:center;gap:10px}
+.frow .fin{flex:1}
+.cap{width:94px;height:38px;display:grid;place-items:center;font-family:"SF Mono",Consolas,monospace;font-size:13px;letter-spacing:.26em}
+.submit{width:100%;height:46px;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;letter-spacing:.34em;border:0;cursor:pointer;font-family:inherit}
+.ar{font-size:14px;letter-spacing:0}
+.agree{font-size:11px;line-height:1.8;margin-top:7px;text-align:center}
+.agree a{text-decoration:none}
+.footer{margin-top:auto;padding-top:18px}
+.frule{height:1px;margin-bottom:8px}
+.frow2{display:flex;justify-content:space-between;font-family:"SF Mono",Consolas,monospace;font-size:9px;letter-spacing:.12em}
+
+
+:root{--ink:#1A2430;--muted:#8C8677;--paper:#F6F3EC;--blue:#1B4F8C;--rule:#D8D1BF;--red:#B23A32;--serif:"Songti SC",serif;--kai:"Kaiti SC","STKaiti",serif}
+.phone{background:#F6F3EC}
+.bg-layer{position:absolute;inset:0;z-index:0;background:
+ repeating-linear-gradient(0deg,rgba(26,36,48,.035) 0 1px,transparent 1px 20px),
+ repeating-linear-gradient(90deg,rgba(26,36,48,.035) 0 1px,transparent 1px 20px),
+ radial-gradient(100% 45% at 50% 0%, rgba(27,79,140,.07), transparent 62%),
+ linear-gradient(180deg,#FAF8F2,#F1EEE5)}
+.status{color:#8C8677}
+.logo{background:#1A2430;color:#F6F3EC;font-weight:700}
+.id{color:#1A2430}
+.idsub{color:#8C8677}
+.ver{color:#8C8677}
+.sheet{padding:46px 22px 14px}
+.brand{margin-top:14px}
+.plate{border:1px solid var(--rule);background:rgba(255,253,248,.8);padding:14px 16px 12px}
+.gear{width:100%;height:auto;display:block}
+.caption{display:flex;justify-content:space-between;margin-top:10px;padding-top:9px;border-top:1px solid var(--rule);
+ font-family:var(--kai);font-size:11px;letter-spacing:.1em;color:var(--muted)}
+.caption span:first-child{font-family:"SF Mono",Consolas,monospace;font-size:9px;letter-spacing:.18em;color:var(--blue)}
+.btitle{font-family:var(--serif);font-size:34px;font-weight:700;letter-spacing:.16em;color:var(--ink);margin-top:18px}
+.tagline{font-family:var(--kai);font-size:12.5px;color:#6E6858;margin-top:9px;letter-spacing:.06em}
+.panel{margin-top:18px;background:transparent;border:0;padding:0}
+.panel-head{border-bottom:1.5px solid var(--ink);padding-bottom:9px}
+.pt{font-family:var(--serif);font-weight:700;color:var(--ink);letter-spacing:.2em}
+.pte{color:var(--blue)}
+.field{margin-top:0;border-bottom:1px solid var(--rule);padding:11px 2px 8px}
+.fhead{margin-bottom:6px}
+.lab{font-family:var(--kai);font-size:13px;color:#3A3830;letter-spacing:.14em}
+.code{color:#A8A191}
+.fin{height:26px;border-bottom:1px dashed #BDB6A5;color:var(--ink)}
+.fin::placeholder{color:#B2AA93}
+.cap{width:88px;height:26px;background:#EDEAE0;border:1px solid var(--rule);color:#2E2C26;letter-spacing:.24em}
+.submit{background:var(--blue);color:#F6F3EC;font-weight:600;letter-spacing:.42em;margin-top:20px;box-shadow:0 12px 26px -16px rgba(27,79,140,.9)}
+.ar{color:#F6F3EC}
+.agree{color:#8C8677}
+.agree a{color:var(--blue)}
+.frule{background:var(--ink);height:1.5px}
+.frow2{color:#9A9384}
+
+.phone{width:375px;height:812px;position:relative;overflow:hidden}
+.screen{width:100%;height:100%;position:relative;overflow:hidden}
+</style></head><body><div class="phone"><div class="screen">
+  <div class="bg-layer"></div>
+  <div class="status"><span>9:41</span><span class="sig"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i><span class="wifi"></span><span class="batt"></span></span></div>
+  <div class="sheet">
+    <div class="topbar">
+      <div class="logo">安</div>
+      <div class="idblock">
+        <div class="id">SAFETY-DB / MSDS</div>
+        <div class="idsub">实验室安全数据系统 · 高校版</div>
+      </div>
+      <div class="ver">v1.0.0</div>
+    </div>
+
+    
+    
+    <div class="plate">
+      <svg class="gear" viewBox="0 0 340 168" fill="none" stroke="#2A3B4D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M46 26v34l-20 34a12 12 0 0010.5 18h53a12 12 0 0010.5-18l-20-34V26" fill="#EDF2F4"/>
+        <path d="M38 26h24M40 60h20M46 86h34M52 96h22" stroke-width="1"/>
+        <path d="M120 40h34v76a10 10 0 01-10 10h-14a10 10 0 01-10-10z" fill="#F5EFE2"/>
+        <path d="M120 52h34M120 66h34M120 80h34M126 96h22M126 108h22" stroke-width="1"/>
+        <path d="M196 44c0-8 6-14 14-14h6v22h-8v56a22 22 0 11-44 0v-30h-8V30h6c8 0 14 6 14 14z" fill="#EDF2F4"/>
+        <path d="M182 84h16M182 96h16" stroke-width="1"/>
+        <path d="M250 36v34l-22 38a13 13 0 0011 19h58a13 13 0 0011-19l-22-38V36z" fill="#F0EAE0"/>
+        <path d="M242 36h16M244 66h12M244 84h34" stroke-width="1"/>
+        <path d="M316 28v46M316 74l-12 34M316 74l12 34" stroke-width="1"/>
+        <circle cx="316" cy="24" r="5" fill="#EDF2F4"/>
+        <path d="M20 140h300" stroke="#C3CBD1" stroke-width="1"/>
+      </svg>
+      <div class="caption"><span>FIG. 1</span><span>常用危险化学品器皿与标识</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><span class="pt">身份验证</span><span class="pte">AUTHENTICATE</span></div>
+      <div class="field"><div class="fhead"><span class="lab">账号</span><span class="code">ACC-01</span></div><input class="fin" placeholder="请输入账号" /></div>
+      <div class="field"><div class="fhead"><span class="lab">密码</span><span class="code">PWD-02</span></div><input class="fin" type="password" placeholder="请输入密码" /></div>
+      <div class="field"><div class="fhead"><span class="lab">验证码</span><span class="code">VER-03</span></div><div class="frow"><input class="fin" placeholder="请输入验证码" /><div class="cap">8F3K</div></div></div>
+      <button class="submit">登 录 <span class="ar">→</span></button>
+      <div class="agree">登录即代表您已阅读并同意 <a>《用户服务协议》</a> · <a>《隐私政策》</a></div>
+      <div class="agree">还没有账号？<a>立即注册</a></div>
+    </div>
+
+    <div class="footer"><div class="frule"></div><div class="frow2"><span>安全智库 · v1.0.0</span><span>GB/T 16483 · 16 部分</span></div></div>
+  </div>
+</div></div></body></html>

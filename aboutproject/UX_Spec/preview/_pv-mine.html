@@ -1,0 +1,553 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><style>
+html,body{margin:0;padding:0;width:375px;background:#F2EFE7;}
+.phone{width:375px;position:relative;overflow:hidden;}
+@charset "UTF-8";
+/* ==========================================================================
+ * MSDS 安全智库 · 设计令牌
+ * 方案 B「皓白实验记录」：纸白底 / 墨色宋体标题 / 发丝分隔线 / 学术蓝 + 朱红
+ * 页面 scoped 样式请 @import "@/static/scss/vars.scss";
+ * ========================================================================== */
+/* ---------- 色板 ---------- */
+/* 纸底 */
+/* 卡片纸面 */
+/* 次级面 */
+/* 主文字 */
+/* 次文字 */
+/* 弱文字 */
+/* 占位符 / 弱标签 */
+/* 发丝线 */
+/* 强发丝线 */
+/* 学术蓝 · 主强调 */
+/* 朱红 · 危险性语义 */
+/* ---------- 字体 ---------- */
+/* ---------- 圆角与间距阶 ---------- */
+/* ==========================================================================
+ * 全局页面底色（uni-app 必须写在非 scoped 样式块中）
+ * ========================================================================== */
+page {
+  background-color: #F2EFE7;
+  color: #1C1B18;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 14px;
+}
+
+/* ==========================================================================
+ * 通用类
+ * ========================================================================== */
+/* 纸纹：极淡的双向细线，避免数字渐变的塑料感 */
+.paper-grain {
+  position:absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(28, 27, 24, 0.013) 0 1px, transparent 1px 5px), repeating-linear-gradient(0deg, rgba(28, 27, 24, 0.009) 0 1px, transparent 1px 5px);
+}
+
+/* 档案信息板：白纸面 + 左侧学术蓝竖线 */
+.plate {
+  position: relative;
+  border: 1px solid #DCD5C4;
+  background: #FFFDF8;
+  padding: 11px 12px;
+}
+
+.plate::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #1B4F8C;
+}
+
+.plate .plate-k {
+  display: block;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #8C8677;
+}
+
+.plate .plate-v {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #1C1B18;
+}
+
+/* 章节标题：宋体主标 + 等宽英文副标 */
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  margin: 28px 0 12px;
+}
+
+.sec-head .t {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #1C1B18;
+}
+
+.sec-head .l {
+  margin-left: auto;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #8C8677;
+  text-transform: uppercase;
+}
+
+/* 发丝分隔线 */
+.hair {
+  height: 1px;
+  background: #DCD5C4;
+}
+
+.hair-strong {
+  height: 1px;
+  background: #C7BFA9;
+}
+
+/* 标签 */
+.chip {
+  display: inline-block;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 10px;
+  letter-spacing: 0.50px;
+  padding: 1px 5px;
+  border: 1px solid #C7BFA9;
+  border-radius: 2px;
+  color: #4A463D;
+}
+
+.chip-red {
+  color: #B23A32;
+  border-color: rgba(178, 58, 50, 0.45);
+  background: rgba(178, 58, 50, 0.1);
+}
+
+.chip-blue {
+  color: #1B4F8C;
+  border-color: rgba(27, 79, 140, 0.4);
+  background: rgba(27, 79, 140, 0.08);
+}
+
+/* 目录条目 */
+.entry {
+  display: flex;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid #DCD5C4;
+}
+
+.entry .n {
+  width: 24px;
+  flex: 0 0 auto;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 10px;
+  color: #8C8677;
+}
+
+.entry .col {
+  flex: 1;
+  min-width: 0;
+}
+
+.entry .nm {
+  display: block;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+  color: #1C1B18;
+}
+
+.entry .nm.small {
+  font-size: 14px;
+  letter-spacing: 0.50px;
+}
+
+.entry .sub {
+  display: block;
+  margin-top: 4px;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 10px;
+  letter-spacing: 0.50px;
+  color: #8C8677;
+}
+
+.entry .tail {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+/* 按钮 */
+.btn-ink {
+  background: #1C1B18;
+  color: #F7F4EC;
+  font-size: 14px;
+  letter-spacing: 2px;
+  padding: 11px 0;
+  text-align: center;
+  border-radius: 2px;
+}
+
+.btn-line {
+  border: 1px solid #1C1B18;
+  color: #1C1B18;
+  font-size: 14px;
+  letter-spacing: 2px;
+  padding: 10px 0;
+  text-align: center;
+  border-radius: 2px;
+}
+
+/* 空状态 */
+.empty {
+  padding: 35px 0;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: #8C8677;
+}
+
+/* 朱红核签章 */
+.stamp {
+  width: 70px;
+  height: 70px;
+  border: 1px solid #B23A32;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #B23A32;
+  transform: rotate(-8deg);
+  opacity: 0.85;
+  flex: 0 0 auto;
+}
+
+.stamp .t {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 12px;
+  letter-spacing: 1px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.stamp .t small {
+  display: block;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 8px;
+  letter-spacing: 0.50px;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+ * L2 准入证语汇（全端通用）
+ * ========================================================================== */
+/* 准入证式卡片：朱红标头 + 档案字段区 */
+.pass-card {
+  border: 1px solid #DCD5C4;
+  background: #FFFDF8;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.pass-card > .hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 8px 11px;
+  background: #B23A32;
+  color: #FFFDF8;
+}
+
+.pass-card > .hd .t {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 12.50px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.pass-card > .hd .e {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 8.50px;
+  letter-spacing: 1.50px;
+  opacity: 0.85;
+}
+
+.pass-card > .bd {
+  padding: 10px 11px 11px;
+}
+
+/* 档案字段行：等宽键 + 宋体值 */
+.ledger {
+  display: flex;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid #DCD5C4;
+}
+
+.ledger:last-child {
+  border-bottom: none;
+}
+
+.ledger .k {
+  width: 105px;
+  flex: 0 0 auto;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #8C8677;
+}
+
+.ledger .v {
+  flex: 1;
+  min-width: 0;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 13.50px;
+  color: #1C1B18;
+}
+
+/* 档案字段留空待核验 */
+.ledger .v.blank {
+  color: #B3AC9C;
+}
+
+/* 图注行：等宽编号 + 说明 */
+.fig-cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid #DCD5C4;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 9.50px;
+  letter-spacing: 1px;
+  color: #8C8677;
+}
+
+.fig-cap .n {
+  color: #1B4F8C;
+}
+
+/* 全端统一的下划线式输入 */
+.line-input {
+  height: 36px;
+  font-size: 14px;
+  color: #1C1B18;
+  background-color: transparent;
+  border: none;
+  border-bottom: 1px solid #C7BFA9;
+}
+
+/* ==========================================================================
+ * MSDS 安全智库 · 设计令牌
+ * 方案 B「皓白实验记录」：纸白底 / 墨色宋体标题 / 发丝分隔线 / 学术蓝 + 朱红
+ * 页面 scoped 样式请 @import "@/static/scss/vars.scss";
+ * ========================================================================== */
+/* ---------- 色板 ---------- */
+/* 纸底 */
+/* 卡片纸面 */
+/* 次级面 */
+/* 主文字 */
+/* 次文字 */
+/* 弱文字 */
+/* 占位符 / 弱标签 */
+/* 发丝线 */
+/* 强发丝线 */
+/* 学术蓝 · 主强调 */
+/* 朱红 · 危险性语义 */
+/* ---------- 字体 ---------- */
+/* ---------- 圆角与间距阶 ---------- */
+.page-container {
+  min-height: 100vh;
+  position: relative;
+  background-color: #F2EFE7;
+}
+
+.nav-bar {
+  position:absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  background-color: rgba(245, 242, 234, 0.96);
+  border-bottom: 1px solid #DCD5C4;
+}
+
+.nav-inner {
+  height: 44px;
+  padding: 0 15px;
+  display: flex;
+  align-items: center;
+}
+
+.brand-cn {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: #1C1B18;
+}
+
+.nav-btn {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #C7BFA9;
+  border-radius: 2px;
+}
+
+.content-area {
+  position: relative;
+  z-index: 1;
+  padding: 0 15px;
+}
+
+/* 用户档案 */
+.profile {
+  display: flex;
+  align-items: center;
+  margin-top: 17px;
+  padding: 13px 12px;
+  border: 1px solid #DCD5C4;
+  background-color: #FFFDF8;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid #C7BFA9;
+  background-color: #EFEBE1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+}
+
+.avatar-ch {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 20px;
+  color: #4A463D;
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+  margin-left: 11px;
+}
+
+.who-name {
+  display: block;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 17px;
+  letter-spacing: 1.50px;
+  color: #1C1B18;
+}
+
+.who-sub {
+  display: block;
+  margin-top: 5px;
+  font-size: 10.50px;
+  color: #8C8677;
+}
+
+/* 功能行 */
+.rows {
+  border-top: 1px solid #DCD5C4;
+  border-bottom: 1px solid #DCD5C4;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  padding: 12px 1px;
+  border-bottom: 1px solid #DCD5C4;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row-ic {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #C7BFA9;
+  border-radius: 2px;
+  flex: 0 0 auto;
+}
+
+.row-t {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: #1C1B18;
+  margin-left: 9px;
+}
+
+.row-d {
+  flex: 1;
+  text-align: right;
+  font-size: 10.50px;
+  color: #8C8677;
+  margin-left: 6px;
+}
+
+.tail {
+  margin-left: 6px;
+  flex: 0 0 auto;
+}
+
+/* 退出 */
+.logout {
+  margin-top: 24px;
+  padding: 12px 0;
+  text-align: center;
+  font-size: 13.50px;
+  letter-spacing: 2px;
+  color: #B23A32;
+  border: 1px solid rgba(178, 58, 50, 0.4);
+  border-radius: 2px;
+  background-color: rgba(178, 58, 50, 0.04);
+}
+
+.bottom-space {
+  height: calc(70px + env(safe-area-inset-bottom));
+}
+
+
+</style></head><body><div class="phone">
+  <div class="page-container"><div class="paper-grain"></div>
+    <div class="nav-bar" style="padding-top:20px"><div class="nav-inner">
+      <span class="brand-cn">我的</span><div class="nav-btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1C1B18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/></svg></div></div></div>
+    <div class="content-area" style="padding-top:116px">
+      <div class="profile"><div class="avatar"><span class="avatar-ch">安</span></div>
+        <div class="who"><span class="who-name">实验室安全员</span><span class="who-sub">已登录账号 · 档案同步开启</span></div><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#C7BFA9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="sec-head"><span class="t">常用功能</span><span class="l">COLLECTION</span></div>
+      <div class="rows"><div class="row"><div class="row-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1B4F8C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/></svg></div><span class="row-t">我的收藏</span><span class="row-d">已归档的收藏条目</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#C7BFA9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div><div class="row"><div class="row-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1B4F8C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/></svg></div><span class="row-t">查阅历史</span><span class="row-d">历史浏览与扫码记录</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#C7BFA9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div></div>
+      <div class="sec-head"><span class="t">设置</span><span class="l">SETTINGS</span></div>
+      <div class="rows"><div class="row"><div class="row-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1B4F8C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/></svg></div><span class="row-t">个人信息</span><span class="row-d">账号资料与头像</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#C7BFA9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div><div class="row"><div class="row-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1B4F8C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/></svg></div><span class="row-t">修改密码</span><span class="row-d">更新登录凭据</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#C7BFA9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div><div class="row"><div class="row-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1B4F8C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/></svg></div><span class="row-t">应用设置</span><span class="row-d">网络与缓存</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#C7BFA9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div><div class="row"><div class="row-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1B4F8C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/></svg></div><span class="row-t">意见反馈</span><span class="row-d">提交问题与建议</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#C7BFA9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div><div class="row"><div class="row-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1B4F8C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/></svg></div><span class="row-t">关于我们</span><span class="row-d">版本与标准依据</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#C7BFA9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div></div>
+      <div class="logout">退出登录</div>
+      <div class="bottom-space"></div>
+    </div></div></div></body></html>

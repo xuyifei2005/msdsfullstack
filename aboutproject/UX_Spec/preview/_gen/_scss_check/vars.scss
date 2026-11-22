@@ -1,0 +1,38 @@
+/* ==========================================================================
+ * MSDS 安全智库 · 设计令牌
+ * 方案 B「皓白实验记录」：纸白底 / 墨色宋体标题 / 发丝分隔线 / 学术蓝 + 朱红
+ * 页面 scoped 样式请 @import "@/static/scss/vars.scss";
+ * ========================================================================== */
+
+/* ---------- 色板 ---------- */
+$paper:      #F2EFE7;   /* 纸底 */
+$paper-2:    #FFFDF8;   /* 卡片纸面 */
+$paper-3:    #EFEBE1;   /* 次级面 */
+$ink:        #1C1B18;   /* 主文字 */
+$ink-2:      #4A463D;   /* 次文字 */
+$ink-3:      #8C8677;   /* 弱文字 */
+$ink-faint: #B3AC9C;   /* 占位符 / 弱标签 */
+$rule:       #DCD5C4;   /* 发丝线 */
+$rule-2:     #C7BFA9;   /* 强发丝线 */
+$blue:       #1B4F8C;   /* 学术蓝 · 主强调 */
+$blue-08:    rgba(27, 79, 140, 0.08);
+$blue-12:    rgba(27, 79, 140, 0.12);
+$red:        #B23A32;   /* 朱红 · 危险性语义 */
+$red-10:     rgba(178, 58, 50, 0.10);
+$green:      #4A7C59;
+$amber:      #A8752B;
+
+/* ---------- 字体 ---------- */
+$serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+$sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
+        "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+$mono: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+
+/* ---------- 圆角与间距阶 ---------- */
+$radius:   4rpx;
+$sp-1:     8rpx;
+$sp-2:     16rpx;
+$sp-3:     24rpx;
+$sp-4:     32rpx;
+$sp-5:     40rpx;
+$sp-6:     56rpx;

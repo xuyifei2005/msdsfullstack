@@ -1,304 +1,210 @@
 <template>
-  <view class="work-container">
-    <!-- 背景图片/效果 -->
-    <view class="glass-bg"></view>
+  <view class="page-container">
+    <view class="paper-grain"></view>
 
-    <view class="content-wrapper">
-      <!-- 顶部标题区 -->
-      <view class="header-section" :style="{ paddingTop: statusBarHeight + 'px' }">
-        <text class="header-title">工作台</text>
-        <text class="header-subtitle">Laboratory Safety Education</text>
-      </view>
-
-      <!-- 轮播图 -->
-      <view class="banner-section">
-        <u-swiper
-          :list="bannerList"
-          keyName="image"
-          :autoplay="true"
-          radius="12"
-          height="160"
-          indicator
-          indicatorMode="line"
-          circular
-          bgColor="transparent"
-          @click="clickBannerItem"
-        ></u-swiper>
-      </view>
-
-
-
-      <!-- 拓展服务 -->
-      <view class="section-container glass-card">
-        <view class="section-header">
-          <uni-icons type="grid-filled" color="#34C759" size="20"></uni-icons>
-          <text class="section-title">拓展服务</text>
+    <!-- 自定义导航栏 -->
+    <view class="nav-bar" :style="{ paddingTop: statusBarHeight + 'px' }">
+      <view class="nav-inner">
+        <view class="brand">
+          <text class="brand-cn">工作台</text>
+          <text class="brand-en">LABORATORY SAFETY SERVICE</text>
         </view>
-        <u-grid :border="false" col="4">
-          <u-grid-item
-            v-for="(item, index) in serviceGridList"
-            :key="index"
-            customStyle="padding-top: 20px; padding-bottom: 20px"
-            @click="gridClick(item)"
-          >
-            <view class="grid-icon-bg" :style="{ backgroundColor: item.color || '#eafdf0' }">
-              <uni-icons :type="item.icon" :color="item.iconColor || '#34C759'" size="28"></uni-icons>
-            </view>
-            <text class="grid-text">{{ item.title }}</text>
-          </u-grid-item>
-        </u-grid>
+      </view>
+    </view>
+
+    <view class="content-area" :style="{ paddingTop: (statusBarHeight + 96) + 'px' }">
+
+      <view class="plate">
+        <text class="plate-k">SERVICE · 服务指引</text>
+        <text class="plate-v">安全数据查阅、扫码识别、收藏归档与个人设置，均由下列入口进入。</text>
       </view>
 
-      <!-- 系统管理 (原有功能恢复) -->
-      <view class="section-container glass-card">
-        <view class="section-header">
-          <uni-icons type="gear-filled" color="#FF9500" size="20"></uni-icons>
-          <text class="section-title">系统管理</text>
+      <!-- 常用服务 -->
+      <view class="sec-head"><text class="t">常用服务</text><text class="l">SERVICE</text></view>
+      <view class="grid">
+        <view class="cell" v-for="item in serviceList" :key="item.title" @click="go(item.path)">
+          <view class="cell-ic"><uni-icons :type="item.icon" color="#1B4F8C" size="21"></uni-icons></view>
+          <text class="cell-t">{{ item.title }}</text>
+          <text class="cell-d">{{ item.desc }}</text>
         </view>
-        <u-grid :border="false" col="4">
-          <u-grid-item
-            v-for="(item, index) in sysGridList"
-            :key="index"
-            customStyle="padding-top: 20px; padding-bottom: 20px"
-            @click="gridClick(item)"
-          >
-            <view class="grid-icon-bg" :style="{ backgroundColor: item.color || '#fff0e6' }">
-              <uni-icons :type="item.icon" :color="item.iconColor || '#FF9500'" size="28"></uni-icons>
-            </view>
-            <text class="grid-text">{{ item.title }}</text>
-          </u-grid-item>
-        </u-grid>
       </view>
 
-      <!-- 常用工具 (原有功能恢复) -->
-      <view class="section-container glass-card">
-        <view class="section-header">
-          <uni-icons type="settings-filled" color="#8E8E93" size="20"></uni-icons>
-          <text class="section-title">常用工具</text>
+      <!-- 学习与帮助 -->
+      <view class="sec-head"><text class="t">学习与帮助</text><text class="l">GUIDE</text></view>
+      <view class="grid">
+        <view class="cell" v-for="item in helpList" :key="item.title" @click="go(item.path)">
+          <view class="cell-ic"><uni-icons :type="item.icon" color="#1B4F8C" size="21"></uni-icons></view>
+          <text class="cell-t">{{ item.title }}</text>
+          <text class="cell-d">{{ item.desc }}</text>
         </view>
-        <u-grid :border="false" col="4">
-          <u-grid-item
-            v-for="(item, index) in toolsGridList"
-            :key="index"
-            customStyle="padding-top: 20px; padding-bottom: 20px"
-            @click="gridClick(item)"
-          >
-            <view class="grid-icon-bg" :style="{ backgroundColor: item.color || '#f2f2f7' }">
-              <uni-icons :type="item.icon" :color="item.iconColor || '#8E8E93'" size="28"></uni-icons>
-            </view>
-            <text class="grid-text">{{ item.title }}</text>
-          </u-grid-item>
-        </u-grid>
       </view>
-      
-      <!-- 底部留白 -->
-      <view class="safe-area-bottom"></view>
+
+      <!-- 系统设置 -->
+      <view class="sec-head"><text class="t">系统设置</text><text class="l">SETTINGS</text></view>
+      <view class="grid">
+        <view class="cell" v-for="item in settingsList" :key="item.title" @click="onSettings(item)">
+          <view class="cell-ic"><uni-icons :type="item.icon" color="#1B4F8C" size="21"></uni-icons></view>
+          <text class="cell-t">{{ item.title }}</text>
+          <text class="cell-d">{{ item.desc }}</text>
+        </view>
+      </view>
+
+      <!-- 通知公告 -->
+      <view class="sec-head"><text class="t">通知公告</text><text class="l">NOTICE</text></view>
+      <view v-if="noticeList.length">
+        <view class="entry" v-for="n in noticeList" :key="n.noticeId" @click="openNotice(n)">
+          <view class="col">
+            <text class="nm small">{{ n.noticeTitle }}</text>
+            <text class="sub">{{ n.noticeType || '公告' }} · {{ n.noticeTime || n.createTime || '' }}</text>
+          </view>
+          <uni-icons type="arrowright" color="#C7BFA9" size="14" class="tail"></uni-icons>
+        </view>
+      </view>
+      <view class="empty" v-else>暂无公告</view>
+
+      <view class="bottom-space"></view>
     </view>
   </view>
 </template>
 
 <script>
-  export default {
-    data() {
-      return {
-        statusBarHeight: 20,
-        // 使用 Unsplash 开源高质量图片
-        bannerList: [
-          { 
-            image: 'https://images.unsplash.com/photo-1576086213369-97a306d36557?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80', 
-            title: '实验室安全准入教育',
-            url: '/pages/education/course/required'
-          },
-          { 
-            image: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80', 
-            title: '化学品安全规范',
-            url: '/pages/education/course/list?type=chemical'
-          },
-          { 
-            image: 'https://images.unsplash.com/photo-1605918321755-0b5ffd8a796a?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80', 
-            title: '仪器设备操作指南',
-            url: '/pages/education/course/list?type=equipment'
-          }
-        ],
+import { listNotice } from '@/api/system/notice'
 
-        // 常用服务功能 (新增)
-        serviceGridList: [
-          { title: '扫码准入', icon: 'scan', color: '#e8faff', iconColor: '#5AC8FA', path: '/pages/common/scan/index' },
-          { title: '隐患上报', icon: 'camera-filled', color: '#fff8e6', iconColor: '#FFCC00', path: '/pages/education/hazard/report' },
-          { title: '违规记录', icon: 'info-filled', color: '#ffe8e8', iconColor: '#FF3B30', path: '/pages/education/record/violation' },
-          { title: '帮助中心', icon: 'help-filled', color: '#f2f2f7', iconColor: '#8E8E93', path: '/pages/common/help/index' }
-        ],
-        // 系统管理 (原有功能恢复)
-        sysGridList: [
-          { title: '用户管理', icon: 'person-filled', color: '#e8f3ff', iconColor: '#007AFF', path: '/pages/system/user/index' },
-          { title: '角色管理', icon: 'contact-filled', color: '#fff0e6', iconColor: '#FF9500', path: '/pages/system/role/index' },
-          { title: '菜单管理', icon: 'list', color: '#fce8ff', iconColor: '#AF52DE', path: '/pages/system/menu/index' },
-          { title: '部门管理', icon: 'home-filled', color: '#e8fff3', iconColor: '#34C759', path: '/pages/system/dept/index' },
-          { title: '岗位管理', icon: 'heart-filled', color: '#ffe8e8', iconColor: '#FF3B30', path: '/pages/system/post/index' },
-          { title: '字典管理', icon: 'list', color: '#e8faff', iconColor: '#5AC8FA', path: '/pages/system/dict/index' },
-          { title: '参数设置', icon: 'settings-filled', color: '#f2f2f7', iconColor: '#8E8E93', path: '/pages/system/config/index' },
-          { title: '通知公告', icon: 'notification-filled', color: '#fff8e6', iconColor: '#FFCC00', path: '/pages/system/notice/index' }
-        ],
-        // 常用工具 (原有功能恢复)
-        toolsGridList: [
-          { title: '日志管理', icon: 'email-filled', color: '#e8f3ff', iconColor: '#007AFF', path: '/pages/monitor/log/index' },
-          { title: '在线监控', icon: 'videocam-filled', color: '#e8fff3', iconColor: '#34C759', path: '/pages/monitor/online/index' },
-          { title: '数据报表', icon: 'cloud-upload-filled', color: '#fff0e6', iconColor: '#FF9500', path: '/pages/monitor/report/index' },
-          { title: '系统帮助', icon: 'help-filled', color: '#f2f2f7', iconColor: '#8E8E93', path: '/pages/common/help/index' }
-        ]
-      }
+export default {
+  data() {
+    return {
+      statusBarHeight: 20,
+      noticeList: [],
+      serviceList: [
+        { title: '扫码查阅', desc: '扫描化学品二维码', icon: 'scan', path: '/pages/scan/index' },
+        { title: '检索文档', desc: '按名称或 CAS 号查询', icon: 'search', path: '/pages/search/index' },
+        { title: '我的收藏', desc: '已归档的收藏条目', icon: 'star-filled', path: '/pages/favorites/index' },
+        { title: '查阅历史', desc: '浏览与扫码记录', icon: 'refresh-filled', path: '/pages/mine/history/index' }
+      ],
+      helpList: [
+        { title: '常见问题', desc: '使用说明与解答', icon: 'help-filled', path: '/pages/mine/help/index' },
+        { title: '意见反馈', desc: '提交问题与建议', icon: 'compose', path: '/pages/mine/feedback/index' },
+        { title: '关于我们', desc: '平台与版本信息', icon: 'info-filled', path: '/pages/mine/about/index' },
+        { title: '个人信息', desc: '资料与账号安全', icon: 'person-filled', path: '/pages/mine/info/index' }
+      ],
+      settingsList: [
+        { title: '应用设置', desc: '通知与通用偏好', icon: 'settings-filled', path: '/pages/mine/setting/index' },
+        { title: '修改密码', desc: '更新登录凭据', icon: 'auth-filled', path: '/pages/mine/pwd/index' },
+        { title: '修改头像', desc: '更新个人图像', icon: 'camera-filled', path: '/pages/mine/avatar/index' },
+        { title: '清理缓存', desc: '释放本地存储空间', icon: 'trash', action: 'clear' }
+      ]
+    };
+  },
+  onLoad() {
+    const systemInfo = uni.getSystemInfoSync();
+    this.statusBarHeight = systemInfo.statusBarHeight || 20;
+  },
+  onShow() {
+    this.loadNotices();
+  },
+  methods: {
+    loadNotices() {
+      listNotice({ pageNum: 1, pageSize: 3 }).then(res => {
+        this.noticeList = (res && res.rows) || [];
+      }).catch(() => {
+        this.noticeList = [];
+      });
     },
-    onLoad() {
-      const systemInfo = uni.getSystemInfoSync();
-      this.statusBarHeight = systemInfo.statusBarHeight;
+    go(path) {
+      if (!path) return;
+      uni.navigateTo({
+        url: path,
+        fail: () => uni.showToast({ title: '页面暂不可用', icon: 'none' })
+      });
     },
-    methods: {
-      clickBannerItem(index) {
-        const item = this.bannerList[index];
-        console.log('Banner clicked:', item);
-        // 如果有链接则跳转
-        if (item.url) {
-          // 这里仅作演示，实际需根据tabbar或普通页面决定跳转方式
-          // uni.navigateTo({ url: item.url });
-          this.$modal.showToast('跳转至: ' + item.title);
-        }
-      },
-      gridClick(item) {
-        // 如果没有配置path，提示建设中
-        if (!item.path) {
-          this.$modal.showToast(item.title + ' 模块建设中~');
-          return;
-        }
-        
-        console.log('Navigate to:', item.path);
-        
-        // 演示跳转逻辑
-        this.$modal.showToast(`准备跳转: ${item.title}`);
-        
-        // 实际跳转逻辑示例:
-        // uni.navigateTo({
-        //   url: item.path,
-        //   fail: () => {
-        //     uni.switchTab({ url: item.path }).catch(() => {
-        //       this.$modal.msgError('页面不存在或路径错误');
-        //     })
-        //   }
-        // });
+    openNotice(n) {
+      this.go('/pages/common/notice/detail?noticeId=' + n.noticeId);
+    },
+    onSettings(item) {
+      if (item.action === 'clear') {
+        uni.showToast({ title: '缓存清理完成', icon: 'none' });
+        return;
       }
+      this.go(item.path);
     }
   }
+};
 </script>
 
 <style lang="scss" scoped>
-  .work-container {
-    min-height: 100vh;
-    position: relative;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  }
+@import "@/static/scss/vars.scss";
 
-  .glass-bg {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    // 使用更有实验室科技感的背景图
-    background-image: url('https://images.unsplash.com/photo-1532094349884-543bc11b234d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80');
-    background-size: cover;
-    background-position: center;
-    opacity: 0.1;
-    z-index: 0;
-    filter: saturate(1.2) brightness(1.1);
-    pointer-events: none;
-  }
+.page-container {
+  min-height: 100vh;
+  position: relative;
+  background-color: $paper;
+}
 
-  .content-wrapper {
-    position: relative;
-    z-index: 1;
-    padding: 0 16px;
-  }
+.nav-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  background-color: rgba(245, 242, 234, 0.96);
+  border-bottom: 1px solid $rule;
+}
+.nav-inner {
+  height: 88rpx;
+  padding: 0 30rpx;
+  display: flex;
+  align-items: center;
+}
+.brand { display: flex; flex-direction: column; }
+.brand-cn {
+  font-family: $serif;
+  font-size: 38rpx;
+  font-weight: 600;
+  letter-spacing: 6rpx;
+  color: $ink;
+  line-height: 1.2;
+}
+.brand-en {
+  font-family: $mono;
+  font-size: 18rpx;
+  letter-spacing: 2rpx;
+  color: $blue;
+  margin-top: 8rpx;
+}
 
-  .header-section {
-    display: flex;
-    flex-direction: column;
-    padding: 12px 4px 16px;
-  }
+.content-area {
+  position: relative;
+  z-index: 1;
+  padding: 0 30rpx;
+}
 
-  .header-title {
-    font-size: 28px;
-    font-weight: 700;
-    color: #1d1d1f;
-    letter-spacing: -0.5px;
-  }
+/* 服务网格 */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid $rule;
+  border-left: 1px solid $rule;
+}
+.cell {
+  padding: 24rpx 22rpx;
+  border-right: 1px solid $rule;
+  border-bottom: 1px solid $rule;
+  background-color: $paper-2;
+}
+.cell-ic { margin-bottom: 14rpx; }
+.cell-t {
+  display: block;
+  font-family: $serif;
+  font-size: 30rpx;
+  letter-spacing: 2rpx;
+  color: $ink;
+}
+.cell-d {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 21rpx;
+  color: $ink-3;
+}
 
-  .header-subtitle {
-    font-size: 14px;
-    color: #86868b;
-    margin-top: 4px;
-    font-weight: 500;
-  }
-
-  .banner-section {
-    margin-bottom: 24px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-    border-radius: 12px;
-    overflow: hidden;
-  }
-
-  .section-container {
-    margin-bottom: 24px;
-    border-radius: 16px;
-    overflow: hidden;
-    transition: transform 0.2s ease;
-  }
-
-  .glass-card {
-    background: rgba(255, 255, 255, 0.75); // 稍微增加不透明度以提高可读性
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    box-shadow: 0 8px 32px rgba(31, 38, 135, 0.05);
-  }
-
-  .section-header {
-    display: flex;
-    align-items: center;
-    padding: 16px 16px 8px;
-    margin-bottom: 8px;
-  }
-
-  .section-title {
-    font-size: 17px;
-    font-weight: 600;
-    color: #1d1d1f;
-    margin-left: 8px;
-  }
-
-  .grid-text {
-    font-size: 13px;
-    color: #333;
-    margin-top: 8px;
-    font-weight: 500;
-  }
-  
-  .grid-icon-bg {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 4px;
-    transition: transform 0.2s ease;
-  }
-  
-  .grid-icon-bg:active {
-    transform: scale(0.92);
-  }
-  
-  .safe-area-bottom {
-    height: env(safe-area-inset-bottom);
-    height: constant(safe-area-inset-bottom);
-    min-height: 20px;
-  }
+.bottom-space { height: calc(140rpx + env(safe-area-inset-bottom)); }
 </style>

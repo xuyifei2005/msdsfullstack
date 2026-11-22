@@ -152,6 +152,7 @@ const MsdsMainList: React.FC = () => {
   // ===== 监管分类标签：默认全部，标签数量来自真实名录匹配结果 =====
   const [regulatoryCategory, setRegulatoryCategory] = useState<string>('ALL');
   const [regulatorySubCategory, setRegulatorySubCategory] = useState<string | undefined>(undefined);
+  const categoryChangedRef = useRef(false);
   // 记录当前搜索条件（不含分类），用于让标签数量随搜索条件实时变化
   const [searchSnapshot, setSearchSnapshot] = useState<Record<string, any>>({});
   const [categories, setCategories] = useState<API.Msds.RegulatoryCategory[]>([]);
@@ -180,10 +181,17 @@ const MsdsMainList: React.FC = () => {
   }, [loadCategories]);
 
   const handleCategoryChange = (code: string, sub?: string) => {
+    categoryChangedRef.current = true;
     setRegulatoryCategory(code);
     setRegulatorySubCategory(sub);
-    actionRef.current?.reload();
   };
+
+  // 等状态提交后再刷新表格，避免 reload 时使用到切换前的分类条件
+  useEffect(() => {
+    if (categoryChangedRef.current) {
+      actionRef.current?.reload();
+    }
+  }, [regulatoryCategory, regulatorySubCategory]);
 
   /** 国际化配置 */
   const intl = useIntl();
@@ -343,12 +351,14 @@ const MsdsMainList: React.FC = () => {
               textDecoration: 'none',
             }}
             onMouseEnter={(e) => {
-              e.target.style.color = '#40a9ff';
-              e.target.style.textDecoration = 'underline';
+              const el = e.currentTarget as HTMLElement;
+              el.style.color = '#40a9ff';
+              el.style.textDecoration = 'underline';
             }}
             onMouseLeave={(e) => {
-              e.target.style.color = '#1890ff';
-              e.target.style.textDecoration = 'none';
+              const el = e.currentTarget as HTMLElement;
+              el.style.color = '#1890ff';
+              el.style.textDecoration = 'none';
             }}
           >
             {dom}

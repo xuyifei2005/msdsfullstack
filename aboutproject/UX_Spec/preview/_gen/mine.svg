@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;padding:0;width:128px;height:128px;background:transparent;overflow:hidden}
+svg{display:block}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<g fill="none" stroke="#8C8677" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="64" cy="45" rx="20" ry="29"/>
+  <path d="M25 122 C25 100 41 84 64 84 C87 84 103 100 103 122"/>
+</g></svg></body></html>

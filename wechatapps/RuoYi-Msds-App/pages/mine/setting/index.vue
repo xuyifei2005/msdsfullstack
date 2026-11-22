@@ -104,7 +104,7 @@
           </view>
           <view class="settings-info">
             <view class="settings-title">自定义后端地址</view>
-            <view class="settings-subtitle">示例: http://192.168.1.215:18080</view>
+            <view class="settings-subtitle">示例: http://192.168.1.215:18081</view>
           </view>
         </view>
         <view class="custom-row">
@@ -371,6 +371,7 @@
 </script>
 
 <style lang="scss" scoped>
+@import "@/static/scss/bridge.scss";
   .page-container {
     min-height: 100vh;
     background-color: #f5f5f7;

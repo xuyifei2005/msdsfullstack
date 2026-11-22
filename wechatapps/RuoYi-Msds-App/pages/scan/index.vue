@@ -285,6 +285,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+@import "@/static/scss/bridge.scss";
 .scan-page {
   width: 100vw;
   height: 100vh;

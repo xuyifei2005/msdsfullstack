@@ -46,6 +46,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+@import "@/static/scss/bridge.scss";
 .container {
   padding: 20px;
   background-color: #fff;

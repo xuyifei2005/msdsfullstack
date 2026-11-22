@@ -55,4 +55,7 @@ else
 fi
 
 echo 'Starting application...'
-java -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005 -jar "$JAR" && tail -f /dev/null
+# 挂载盘（Windows）随机读 JAR 极慢，复制到容器本地盘后可把启动时间从数分钟降到数十秒
+LOCAL_JAR="/root/ruoyi-admin-local.jar"
+cp "$JAR" "$LOCAL_JAR" || { echo 'Copy JAR to local disk FAILED!'; exit 1; }
+java -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005 -jar "$LOCAL_JAR" && tail -f /dev/null

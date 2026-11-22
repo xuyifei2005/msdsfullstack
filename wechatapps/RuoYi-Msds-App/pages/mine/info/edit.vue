@@ -173,6 +173,7 @@
 </script>
 
 <style lang="scss" scoped>
+@import "@/static/scss/bridge.scss";
   .page-container {
     min-height: 100vh;
     position: relative;

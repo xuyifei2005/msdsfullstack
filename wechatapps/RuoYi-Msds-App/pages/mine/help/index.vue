@@ -75,6 +75,7 @@
 </script>
 
 <style lang="scss" scoped>
+@import "@/static/scss/bridge.scss";
   page {
     background-color: #f5f7fa;
   }

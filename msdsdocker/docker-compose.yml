@@ -161,6 +161,8 @@ services:
       - msdsmysql_data:/var/lib/mysql
       # 初始化数据库
       - ../aboutproject/msdsdatabases/msds_complete_database.sql:/docker-entrypoint-initdb.d/00-msds_complete_database.sql:ro
+      # 监管分类标签真实名录数据（易制毒/易制爆/剧毒），新建库时自动初始化
+      - ../aboutproject/msdsdatabases/msds_regulatory_category_patch.sql:/docker-entrypoint-initdb.d/05-msds_regulatory_category_patch.sql:ro
       # MySQL配置文件
       - ./mysql/conf.d:/etc/mysql/conf.d
     healthcheck:

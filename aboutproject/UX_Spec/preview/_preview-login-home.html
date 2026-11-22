@@ -1,0 +1,1253 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<style>
+html,body{margin:0;padding:0;background:#E9E5DC;overflow-x:hidden;}
+.phone{width:375px;height:812px;overflow:hidden;position:relative;background:#fff}
+.screen{width:100%;height:100%;overflow:hidden;position:relative}
+.board{display:flex;gap:24px;padding:24px;background:#E9E5DC;width:auto}
+@charset "UTF-8";
+/* ==========================================================================
+ * MSDS 安全智库 · 设计令牌
+ * 方案 B「皓白实验记录」：纸白底 / 墨色宋体标题 / 发丝分隔线 / 学术蓝 + 朱红
+ * 页面 scoped 样式请 @import "@/static/scss/vars.scss";
+ * ========================================================================== */
+/* ---------- 色板 ---------- */
+/* 纸底 */
+/* 卡片纸面 */
+/* 次级面 */
+/* 主文字 */
+/* 次文字 */
+/* 弱文字 */
+/* 发丝线 */
+/* 强发丝线 */
+/* 学术蓝 · 主强调 */
+/* 朱红 · 危险性语义 */
+/* ---------- 字体 ---------- */
+/* ---------- 圆角与间距阶 ---------- */
+/* ==========================================================================
+ * 全局页面底色（uni-app 必须写在非 scoped 样式块中）
+ * ========================================================================== */
+page {
+  background-color: #F5F2EA;
+  color: #1C1B18;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 14px;
+}
+
+/* ==========================================================================
+ * 通用类
+ * ========================================================================== */
+/* 纸纹：极淡的双向细线，避免数字渐变的塑料感 */
+.paper-grain {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(28, 27, 24, 0.013) 0 1px, transparent 1px 5px), repeating-linear-gradient(0deg, rgba(28, 27, 24, 0.009) 0 1px, transparent 1px 5px);
+}
+
+/* 档案信息板：白纸面 + 左侧学术蓝竖线 */
+.plate {
+  position: relative;
+  border: 1px solid #DCD5C4;
+  background: #FFFDF8;
+  padding: 11px 12px;
+}
+
+.plate::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #1B4F8C;
+}
+
+.plate .plate-k {
+  display: block;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #8C8677;
+}
+
+.plate .plate-v {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #1C1B18;
+}
+
+/* 章节标题：宋体主标 + 等宽英文副标 */
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  margin: 28px 0 12px;
+}
+
+.sec-head .t {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #1C1B18;
+}
+
+.sec-head .l {
+  margin-left: auto;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #8C8677;
+  text-transform: uppercase;
+}
+
+/* 发丝分隔线 */
+.hair {
+  height: 1px;
+  background: #DCD5C4;
+}
+
+.hair-strong {
+  height: 1px;
+  background: #C7BFA9;
+}
+
+/* 标签 */
+.chip {
+  display: inline-block;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 10px;
+  letter-spacing: 0.50px;
+  padding: 1px 5px;
+  border: 1px solid #C7BFA9;
+  border-radius: 2px;
+  color: #4A463D;
+}
+
+.chip-red {
+  color: #B23A32;
+  border-color: rgba(178, 58, 50, 0.45);
+  background: rgba(178, 58, 50, 0.1);
+}
+
+.chip-blue {
+  color: #1B4F8C;
+  border-color: rgba(27, 79, 140, 0.4);
+  background: rgba(27, 79, 140, 0.08);
+}
+
+/* 目录条目 */
+.entry {
+  display: flex;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid #DCD5C4;
+}
+
+.entry .n {
+  width: 24px;
+  flex: 0 0 auto;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 10px;
+  color: #8C8677;
+}
+
+.entry .col {
+  flex: 1;
+  min-width: 0;
+}
+
+.entry .nm {
+  display: block;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+  color: #1C1B18;
+}
+
+.entry .nm.small {
+  font-size: 14px;
+  letter-spacing: 0.50px;
+}
+
+.entry .sub {
+  display: block;
+  margin-top: 4px;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 10px;
+  letter-spacing: 0.50px;
+  color: #8C8677;
+}
+
+.entry .tail {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+/* 按钮 */
+.btn-ink {
+  background: #1C1B18;
+  color: #F7F4EC;
+  font-size: 14px;
+  letter-spacing: 2px;
+  padding: 11px 0;
+  text-align: center;
+  border-radius: 2px;
+}
+
+.btn-line {
+  border: 1px solid #1C1B18;
+  color: #1C1B18;
+  font-size: 14px;
+  letter-spacing: 2px;
+  padding: 10px 0;
+  text-align: center;
+  border-radius: 2px;
+}
+
+/* 空状态 */
+.empty {
+  padding: 35px 0;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: #8C8677;
+}
+
+/* 朱红核签章 */
+.stamp {
+  width: 70px;
+  height: 70px;
+  border: 1px solid #B23A32;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #B23A32;
+  transform: rotate(-8deg);
+  opacity: 0.85;
+  flex: 0 0 auto;
+}
+
+.stamp .t {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 12px;
+  letter-spacing: 1px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.stamp .t small {
+  display: block;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 8px;
+  letter-spacing: 0.50px;
+  margin-top: 2px;
+}
+
+@charset "UTF-8";
+/* ==========================================================================
+ * MSDS 安全智库 · 设计令牌
+ * 方案 B「皓白实验记录」：纸白底 / 墨色宋体标题 / 发丝分隔线 / 学术蓝 + 朱红
+ * 页面 scoped 样式请 @import "@/static/scss/vars.scss";
+ * ========================================================================== */
+/* ---------- 色板 ---------- */
+/* 纸底 */
+/* 卡片纸面 */
+/* 次级面 */
+/* 主文字 */
+/* 次文字 */
+/* 弱文字 */
+/* 发丝线 */
+/* 强发丝线 */
+/* 学术蓝 · 主强调 */
+/* 朱红 · 危险性语义 */
+/* ---------- 字体 ---------- */
+/* ---------- 圆角与间距阶 ---------- */
+.page-container {
+  min-height: 100vh;
+  position: relative;
+  background-color: #F5F2EA;
+}
+
+/* 导航栏 */
+.nav-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  background-color: rgba(245, 242, 234, 0.96);
+  border-bottom: 1px solid #DCD5C4;
+}
+
+.nav-inner {
+  height: 44px;
+  padding: 0 15px;
+  display: flex;
+  align-items: center;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-cn {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: #1C1B18;
+  line-height: 1.2;
+}
+
+.brand-en {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #1B4F8C;
+  margin-top: 4px;
+}
+
+.nav-btn {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #C7BFA9;
+  border-radius: 2px;
+}
+
+.content-area {
+  position: relative;
+  z-index: 1;
+  padding: 0 15px;
+}
+
+/* 主标题 */
+.hero {
+  padding: 19px 0 3px;
+}
+
+.hero-t {
+  display: block;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 29px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  line-height: 1.34;
+  color: #1C1B18;
+}
+
+.hero-t.accent {
+  color: #1B4F8C;
+}
+
+.hero-lead {
+  display: block;
+  margin-top: 9px;
+  font-size: 13px;
+  line-height: 1.9;
+  color: #4A463D;
+}
+
+/* 检索入口 */
+.search-line {
+  display: flex;
+  align-items: center;
+  margin-top: 18px;
+  padding: 11px 2px;
+  border-bottom: 1px solid #1C1B18;
+}
+
+.search-line .ph {
+  flex: 1;
+  margin-left: 6px;
+  font-size: 13.50px;
+  color: #8C8677;
+}
+
+.scan-btn {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #C7BFA9;
+  border-radius: 2px;
+}
+
+/* 指标行 */
+.metrics {
+  display: flex;
+  margin-top: 15px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #DCD5C4;
+}
+
+.metric {
+  flex: 1;
+}
+
+.metric + .metric {
+  padding-left: 13px;
+  border-left: 1px solid #DCD5C4;
+}
+
+.metric .num {
+  display: block;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 23px;
+  font-weight: 600;
+  color: #1C1B18;
+  line-height: 1.1;
+}
+
+.metric .lab {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  letter-spacing: 0.50px;
+  color: #8C8677;
+}
+
+/* 常用功能 */
+.acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid #DCD5C4;
+  border-left: 1px solid #DCD5C4;
+}
+
+.act {
+  padding: 12px 11px;
+  border-right: 1px solid #DCD5C4;
+  border-bottom: 1px solid #DCD5C4;
+  background-color: #FFFDF8;
+}
+
+.act-ic {
+  margin-bottom: 7px;
+}
+
+.act-t {
+  display: block;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: #1C1B18;
+}
+
+.act-d {
+  display: block;
+  margin-top: 4px;
+  font-size: 10.50px;
+  color: #8C8677;
+}
+
+.bottom-space {
+  height: calc(70px + env(safe-area-inset-bottom));
+}
+
+@charset "UTF-8";
+/* ==========================================================================
+ * MSDS 安全智库 · 认证页视觉系统
+ * 方向：GHS 危化品标识 + 深墨工业风（深炭黑 / 危险信号琥珀 / GHS 红）
+ * 使用方：pages/login.vue、pages/register.vue
+ * 注意：本文件只包含样式变量与类，不含业务逻辑；
+ *       page 级别背景必须写在各页面的非 scoped 样式块中。
+ * ========================================================================== */
+/* ---------- 色板 ---------- */
+/* ---------- 字体 ---------- */
+/* ==========================================================================
+ * 1. 页面骨架
+ * ========================================================================== */
+.auth-page {
+  position: relative;
+  min-height: 100vh;
+  background-color: #F5F2EA;
+  overflow-x: hidden;
+}
+
+.auth-shell {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-left: 20px;
+  padding-right: 20px;
+  padding-bottom: 20px;
+  padding-bottom: calc(20px + constant(safe-area-inset-bottom));
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+
+.auth-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+ * 2. 背景层（制图纸网格 / 双色辉光 / 巨型 GHS 水印 / 扫描光带）
+ * ========================================================================== */
+.bg-grid {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(0deg, rgba(28, 27, 24, 0.022) 0%, rgba(28, 27, 24, 0.022) 2.08%, transparent 2.08%, transparent 100%), repeating-linear-gradient(90deg, rgba(28, 27, 24, 0.022) 0%, rgba(28, 27, 24, 0.022) 2.08%, transparent 2.08%, transparent 100%);
+}
+
+.bg-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.bg-glow-amber {
+  background-image: radial-gradient(circle at 14% 6%, rgba(178, 58, 50, 0.17), transparent 52%);
+}
+
+.bg-glow-red {
+  background-image: radial-gradient(circle at 88% 94%, rgba(178, 58, 50, 0.13), transparent 48%);
+}
+
+.bg-diamond {
+  position: fixed;
+  top: 10%;
+  right: -105px;
+  width: 270px;
+  height: 270px;
+  z-index: 0;
+  pointer-events: none;
+  border: 1px solid rgba(178, 58, 50, 0.1);
+  border-radius: 10px;
+  transform: rotate(45deg);
+  animation: diamond-drift 20s ease-in-out infinite;
+}
+
+.bg-diamond::before {
+  content: "";
+  position: absolute;
+  top: 30px;
+  left: 30px;
+  right: 30px;
+  bottom: 30px;
+  border: 0.50px solid rgba(178, 58, 50, 0.06);
+  border-radius: 6px;
+}
+
+@keyframes diamond-drift {
+  0%, 100% {
+    transform: rotate(45deg) translate(0, 0);
+  }
+  50% {
+    transform: rotate(45deg) translate(-13px, 11px);
+  }
+}
+.bg-scan {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 130px;
+  z-index: 0;
+  pointer-events: none;
+  background-image: linear-gradient(180deg, transparent 0%, rgba(178, 58, 50, 0.05) 50%, transparent 100%);
+  animation: scan-sweep 7.5s linear infinite;
+}
+
+@keyframes scan-sweep {
+  0% {
+    transform: translateY(-130px);
+  }
+  100% {
+    transform: translateY(105vh);
+  }
+}
+/* ==========================================================================
+ * 3. 顶部系统标识条
+ * ========================================================================== */
+.sysbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  padding-bottom: 10px;
+  animation: auth-rise 0.7s cubic-bezier(0.22, 0.8, 0.26, 1) both;
+}
+
+.sysbar-left {
+  display: flex;
+  align-items: center;
+}
+
+.sysbar-logo {
+  width: 23px;
+  height: 23px;
+  margin-right: 8px;
+  border-radius: 5px;
+  background-color: #FFFDF8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 9px rgba(28, 27, 24, 0.1);
+}
+
+.sysbar-logo-img {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+}
+
+.sysbar-id {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 10px;
+  color: #8C8677;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.sysbar-ver {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 10px;
+  color: #B23A32;
+  letter-spacing: 1px;
+  opacity: 0.8;
+}
+
+/* ==========================================================================
+ * 4. 品牌区 + GHS 菱形标识
+ * ========================================================================== */
+.placard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 14px;
+  padding-bottom: 10px;
+  margin-top: auto;
+  animation: auth-rise 0.8s cubic-bezier(0.22, 0.8, 0.26, 1) 0.08s both;
+}
+
+.ghs {
+  position: relative;
+  width: 160px;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* GHS 象形图：白底 + 红边菱形（GB/T 5220 / GHS 通用标识样式） */
+.ghs-diamond {
+  width: 108px;
+  height: 108px;
+  background-color: #F7F4EC;
+  border: 4px solid #B23A32;
+  border-radius: 8px;
+  transform: rotate(45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 11px 30px rgba(178, 58, 50, 0.26);
+}
+
+.ghs-field {
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 叠压在菱形右下角的小标签 —— 破除中轴对称 */
+.ghs-badge {
+  position: absolute;
+  right: 9px;
+  bottom: 15px;
+  padding: 4px 7px;
+  border-radius: 4px;
+  background-color: #B23A32;
+  box-shadow: 0 5px 12px rgba(28, 27, 24, 0.14);
+}
+
+.ghs-badge-text {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #FFFDF8;
+  letter-spacing: 1.50px;
+}
+
+.brand-name {
+  display: block;
+  margin-top: 2px;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 29px;
+  font-weight: 800;
+  line-height: 1.12;
+  color: #1C1B18;
+  letter-spacing: 4px;
+  text-shadow: none;
+}
+
+.brand-desc {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #4A463D;
+  letter-spacing: 1px;
+}
+
+/* 危险警示胶带条 */
+.hazard-tape {
+  width: 88px;
+  height: 9px;
+  margin-top: 14px;
+  border-radius: 1.50px;
+  background-image: repeating-linear-gradient(45deg, #B23A32 0%, #B23A32 21%, #1C1B18 21%, #1C1B18 42%);
+  box-shadow: 0 0 13px rgba(178, 58, 50, 0.28);
+}
+
+/* ==========================================================================
+ * 5. 表单面板（技术图纸角标）
+ * ========================================================================== */
+.panel {
+  position: relative;
+  margin-top: 22px;
+  padding: 21px 18px 20px;
+  border-radius: 11px;
+  border: 0.50px solid rgba(28, 27, 24, 0.1);
+  background-color: #F2EEE4;
+  background-image: linear-gradient(180deg, rgba(24, 31, 41, 0.98), rgba(16, 21, 29, 0.98));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  animation: auth-rise 0.8s cubic-bezier(0.22, 0.8, 0.26, 1) 0.16s both;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  height: 1px;
+  background-image: linear-gradient(90deg, transparent 0%, rgba(178, 58, 50, 0.55) 50%, transparent 100%);
+}
+
+/* 四角裁切标记 */
+.panel-corner {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  pointer-events: none;
+  background-image: linear-gradient(#B23A32, #B23A32), linear-gradient(#B23A32, #B23A32), linear-gradient(#B23A32, #B23A32), linear-gradient(#B23A32, #B23A32), linear-gradient(#B23A32, #B23A32), linear-gradient(#B23A32, #B23A32), linear-gradient(#B23A32, #B23A32), linear-gradient(#B23A32, #B23A32);
+  background-repeat: no-repeat;
+  background-size: 15px 1px, 1px 15px, 15px 1px, 1px 15px, 15px 1px, 1px 15px, 15px 1px, 1px 15px;
+  background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom;
+  opacity: 0.75;
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 17px;
+  border-bottom: 0.50px solid rgba(28, 27, 24, 0.1);
+}
+
+.panel-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1C1B18;
+  letter-spacing: 2px;
+}
+
+.panel-title-en {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 9.50px;
+  color: #B23A32;
+  letter-spacing: 2px;
+  opacity: 0.72;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+ * 6. 输入字段
+ * ========================================================================== */
+.field {
+  margin-bottom: 15px;
+}
+
+.field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 2px;
+  margin-bottom: 7px;
+}
+
+.field-label {
+  font-size: 12.50px;
+  font-weight: 500;
+  color: #4A463D;
+  letter-spacing: 1.50px;
+}
+
+.field-tag {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 9.50px;
+  color: #B23A32;
+  letter-spacing: 1.50px;
+  opacity: 0.55;
+}
+
+.field-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  /* 原生 input 有固有宽度，不加 min-width:0 会撑破 flex 容器（验证码溢出面板） */
+  min-width: 0;
+  height: 54px;
+  padding: 0 13px;
+  border-radius: 6px;
+  border: 0.50px solid rgba(28, 27, 24, 0.16);
+  background-color: #EFEBE1;
+  transition: border-color 0.3s cubic-bezier(0.22, 0.8, 0.26, 1), background-color 0.3s cubic-bezier(0.22, 0.8, 0.26, 1), box-shadow 0.3s cubic-bezier(0.22, 0.8, 0.26, 1);
+}
+
+.field-box.is-focus {
+  border-color: rgba(178, 58, 50, 0.55);
+  background-color: #E4DFD2;
+  box-shadow: 0 0 0 2px rgba(178, 58, 50, 0.07);
+}
+
+/* 聚焦时从左侧生长的琥珀色下划线 */
+.field-box::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1.50px;
+  background-color: #B23A32;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.34s cubic-bezier(0.22, 0.8, 0.26, 1);
+}
+
+.field-box.is-focus::after {
+  transform: scaleX(1);
+}
+
+.field-icon {
+  width: 29px;
+  height: 29px;
+  margin-right: 10px;
+  border-radius: 5px;
+  background-color: rgba(28, 27, 24, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.field-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: 15.50px;
+  color: #1C1B18;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans CN", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  /* 原生 input 默认带白底，必须显式置空，否则 H5 / 小程序下会露出白色方块 */
+  background-color: transparent;
+  border: none;
+  outline: none;
+}
+
+.field-input-pwd {
+  padding-right: 10px;
+}
+
+.field-toggle {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* 验证码 */
+.field-captcha {
+  display: flex;
+  align-items: center;
+}
+
+.field-captcha .field-box {
+  flex: 1;
+  margin-right: 9px;
+}
+
+.captcha-plate {
+  width: 107px;
+  height: 54px;
+  padding: 3px;
+  border-radius: 6px;
+  border: 0.50px solid rgba(28, 27, 24, 0.16);
+  background-color: #F7F4EC;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.captcha-img {
+  width: 100%;
+  height: 100%;
+}
+
+/* ==========================================================================
+ * 7. 主按钮
+ * ========================================================================== */
+.btn-primary {
+  width: 100%;
+  height: 55px;
+  line-height: 55px;
+  margin: 4px 0 0;
+  padding: 0;
+  border-radius: 6px;
+  background-color: #B23A32;
+  background-image: repeating-linear-gradient(45deg, rgba(14, 19, 26, 0.07) 0%, rgba(14, 19, 26, 0.07) 25%, transparent 25%, transparent 50%);
+  color: #FFFDF8;
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 9px 22px rgba(178, 58, 50, 0.22);
+  transition: transform 0.18s cubic-bezier(0.22, 0.8, 0.26, 1), box-shadow 0.18s cubic-bezier(0.22, 0.8, 0.26, 1);
+}
+
+.btn-primary::after {
+  border: none;
+}
+
+.btn-label {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.btn-arrow {
+  margin-left: 7px;
+  transition: transform 0.18s cubic-bezier(0.22, 0.8, 0.26, 1);
+}
+
+.btn-primary.is-pressed {
+  transform: scale(0.985);
+  box-shadow: 0 4px 10px rgba(178, 58, 50, 0.18);
+}
+
+.btn-primary.is-pressed .btn-arrow {
+  transform: translateX(3px);
+}
+
+/* ==========================================================================
+ * 8. 协议 / 勾选 / 链接
+ * ========================================================================== */
+.agreements {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 17px;
+  animation: auth-rise 0.8s cubic-bezier(0.22, 0.8, 0.26, 1) 0.24s both;
+}
+
+.agreements-text {
+  font-size: 11.50px;
+  color: #8C8677;
+  letter-spacing: 0.50px;
+  text-align: center;
+  line-height: 1.8;
+}
+
+/* 协议链接单独成行，避免中文在《》中间断行 */
+.agreements-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.link {
+  color: #B23A32;
+  font-weight: 500;
+}
+
+.link-sep {
+  color: #B3AC9C;
+  margin: 0 5px;
+}
+
+/* 注册页的同意勾选 */
+.agree-box {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 15px;
+  animation: auth-rise 0.8s cubic-bezier(0.22, 0.8, 0.26, 1) 0.24s both;
+}
+
+.agree-check {
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  margin-right: 8px;
+  border-radius: 4px;
+  border: 0.50px solid rgba(28, 27, 24, 0.3);
+  background-color: rgba(28, 27, 24, 0.03);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.24s, border-color 0.24s;
+}
+
+.agree-check.is-checked {
+  background-color: #B23A32;
+  border-color: #B23A32;
+}
+
+.agree-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.agree-text {
+  display: block;
+  font-size: 11.50px;
+  line-height: 1.7;
+  color: #8C8677;
+}
+
+.agree-links {
+  display: flex;
+  align-items: center;
+  margin-top: 1px;
+}
+
+/* ==========================================================================
+ * 9. 密码强度
+ * ========================================================================== */
+.strength {
+  margin-top: 9px;
+  margin-bottom: 5px;
+}
+
+.strength-bars {
+  display: flex;
+}
+
+.strength-bar {
+  flex: 1;
+  height: 2.50px;
+  margin-right: 4px;
+  border-radius: 1.50px;
+  background-color: rgba(28, 27, 24, 0.09);
+  transition: background-color 0.3s;
+}
+
+.strength-bar:last-child {
+  margin-right: 0;
+}
+
+.strength-bar.is-weak {
+  background-color: #B23A32;
+}
+
+.strength-bar.is-medium {
+  background-color: #A8752B;
+}
+
+.strength-bar.is-strong {
+  background-color: #4A7C59;
+}
+
+.strength-text {
+  display: block;
+  margin-top: 5px;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 9.50px;
+  letter-spacing: 1px;
+}
+
+/* ==========================================================================
+ * 10. 页脚
+ * ========================================================================== */
+.footer {
+  margin-top: auto;
+  padding-top: 23px;
+  animation: auth-rise 0.8s cubic-bezier(0.22, 0.8, 0.26, 1) 0.3s both;
+}
+
+.footer-rule {
+  height: 0.50px;
+  background-color: rgba(28, 27, 24, 0.13);
+  margin-bottom: 10px;
+}
+
+.footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer-left {
+  font-size: 10.50px;
+  color: #8C8677;
+  letter-spacing: 0.50px;
+}
+
+.footer-right {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 9.50px;
+  color: #8C8677;
+  letter-spacing: 1px;
+}
+
+/* ==========================================================================
+ * 11. 动画与工具类
+ * ========================================================================== */
+@keyframes auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.opacity-hover {
+  opacity: 0.7;
+}
+
+.phone{position:relative;overflow:hidden}
+.phone .nav-bar,.phone .custom-navbar,.phone .paper-grain,.phone .bg-grid,.phone .bg-glow,.phone .bg-diamond,.phone .bg-scan{position:absolute!important}
+.phone svg{width:20px;height:20px}
+.act-ic svg,.cell-ic svg{width:21px;height:21px}
+.ghs-field svg{width:23px;height:23px}
+.btn-arrow svg{width:18px;height:18px}
+</style></head><body>
+<div class="board">
+<div class="phone"><div class="screen">
+  <div class="auth-page">
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-amber"></div>
+    <div class="bg-glow bg-glow-red"></div>
+    <div class="bg-diamond"></div>
+    <div class="bg-scan"></div>
+    <div class="auth-shell" style="padding-top:20px">
+      <div class="sysbar">
+        <div class="sysbar-left">
+          <div class="sysbar-logo"><div class="sysbar-logo-img" style="width:100%;height:100%;background:#B23A32;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-family:serif">安</div></div>
+          <span class="sysbar-id">SAFETY-DB / MSDS</span>
+        </div>
+        <span class="sysbar-ver">v1.0.0</span>
+      </div>
+      <div class="auth-body">
+        <div class="placard">
+          <div class="ghs">
+            <div class="ghs-diamond"><div class="ghs-field"><svg viewBox="0 0 24 24" fill="#1C1B18"><path d="M12 3c2 3 4.5 5 4.5 8.5 0 2-1.4 3.5-3 3.5-1 0-1.6-.4-2-.8-.4.8-1.2 1.3-2.2 1.3C7.6 15.5 6.5 13.8 6.5 12c0-1.6.7-2.6 1.7-3.5-.1.9.3 1.6.9 2 0-3 .3-5.6 2.9-7.5z"/></svg></div></div>
+            <div class="ghs-badge"><span class="ghs-badge-text">GHS</span></div>
+          </div>
+          <span class="brand-name">安全智库</span>
+          <span class="brand-desc">危险化学品安全技术说明书 · 检索与合规管理</span>
+          <div class="hazard-tape"></div>
+        </div>
+        <div class="panel">
+          <view class="panel-corner"></view>
+          <div class="panel-head"><span class="panel-title">身份验证</span><span class="panel-title-en">Authenticate</span></div>
+          <div class="field">
+            <div class="field-head"><span class="field-label">账号</span><span class="field-tag">ACC-01</span></div>
+            <div class="field-box"><div class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#8C8677" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19.5c1.3-3.8 3.7-5.6 7-5.6s5.7 1.8 7 5.6"/></svg></div><input class="field-input" placeholder="请输入账号" /></div>
+          </div>
+          <div class="field">
+            <div class="field-head"><span class="field-label">密码</span><span class="field-tag">PWD-02</span></div>
+            <div class="field-box"><div class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#8C8677" stroke-width="1.8"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/></svg></div><input class="field-input" placeholder="请输入密码" /></div>
+          </div>
+          <div class="field">
+            <div class="field-head"><span class="field-label">验证码</span><span class="field-tag">VER-03</span></div>
+            <div class="field-captcha">
+              <div class="field-box"><div class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#8C8677" stroke-width="1.7"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17l5-5 4.5 4.5 2.5-2.5 3 3"/></svg></div><input class="field-input" placeholder="请输入验证码" /></div>
+              <div class="captcha-plate"><div style="width:100%;height:100%;background:linear-gradient(90deg,#e9e4d9,#d8d2c4);display:flex;align-items:center;justify-content:center;font-family:monospace;font-size:13px;color:#6b6558;letter-spacing:3px">8F3K</div></div>
+            </div>
+          </div>
+          <button class="btn-primary"><span class="btn-label">登 录</span><span class="btn-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="#FFFDF8" stroke-width="2" stroke-linecap="round"><path d="M5 12h13m-5-6l6 6-6 6"/></svg></span></button>
+          <div class="agreements">
+            <span class="agreements-text">登录即代表您已阅读并同意</span>
+            <div class="agreements-links"><span class="link">《用户服务协议》</span><span class="link-sep">·</span><span class="link">《隐私政策》</span></div>
+          </div>
+          <div class="agreements"><span class="agreements-text">还没有账号？ <span class="link">立即注册</span></span></div>
+        </div>
+        <div class="footer">
+          <div class="footer-rule"></div>
+          <div class="footer-row"><span class="footer-left">安全智库 · v1.0.0</span><span class="footer-right">GB/T 16483 · 16 部分</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<div class="phone"><div class="screen">
+  <div class="page-container">
+    <div class="paper-grain"></div>
+    <div class="nav-bar" style="padding-top:20px">
+      <div class="nav-inner">
+        <div class="brand"><span class="brand-cn">安全智库</span><span class="brand-en">SAFETY ARCHIVE · MSDS_CN</span></div>
+        <div class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#1C1B18" stroke-width="1.8"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8L20 20"/></svg></div>
+      </div>
+    </div>
+    <div class="content-area" style="padding-top:116px">
+      <div class="plate"><span class="plate-k">COLLECTION · 档案编号</span><span class="plate-v">MSDS_CN 第四版 · 已收录 2,845 份安全技术说明书</span></div>
+      <div class="hero"><span class="hero-t">化学品安全</span><span class="hero-t accent">数据档案</span><span class="hero-lead">按名称、CAS 号或 UN 号检索档案，含 GHS 危险性分类、应急处置措施与法规依据条款。</span></div>
+      <div class="search-line"><span style="color:#8C8677;font-size:17px">⌕</span><span class="ph">搜索化学品名称或 CAS 号</span><div class="scan-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#1B4F8C" stroke-width="1.8"><path d="M4 8.5V6a2 2 0 012-2h2.5M15.5 4H18a2 2 0 012 2v2.5M20 15.5V18a2 2 0 01-2 2h-2.5M8.5 20H6a2 2 0 01-2-2v-2.5M4 12h16"/></svg></div></div>
+      <div class="metrics">
+        <div class="metric"><span class="num">2,845</span><span class="lab">文档总量</span></div>
+        <div class="metric"><span class="num">24</span><span class="lab">危险类别</span></div>
+        <div class="metric"><span class="num">6</span><span class="lab">通知公告</span></div>
+      </div>
+      <div class="sec-head"><span class="t">常用功能</span><span class="l">QUICK ACCESS</span></div>
+      <div class="acts">
+        <div class="act"><div class="act-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1B4F8C" stroke-width="1.8"><path d="M4 8.5V6a2 2 0 012-2h2.5M15.5 4H18a2 2 0 012 2v2.5M20 15.5V18a2 2 0 01-2 2h-2.5M8.5 20H6a2 2 0 01-2-2v-2.5M4 12h16"/></svg></div><span class="act-t">扫码查阅</span><span class="act-d">扫描化学品二维码</span></div>
+        <div class="act"><div class="act-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1C1B18" stroke-width="1.8"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8L20 20"/></svg></div><span class="act-t">检索文档</span><span class="act-d">按名称或 CAS 号查询</span></div>
+        <div class="act"><div class="act-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1C1B18" stroke-width="1.8"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8L20 20"/></svg></div><span class="act-t">我的收藏</span><span class="act-d">已归档的收藏条目</span></div>
+        <div class="act"><div class="act-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1B4F8C" stroke-width="1.8"><path d="M4 8.5V6a2 2 0 012-2h2.5M15.5 4H18a2 2 0 012 2v2.5M20 15.5V18a2 2 0 01-2 2h-2.5M8.5 20H6a2 2 0 01-2-2v-2.5M4 12h16"/></svg></div><span class="act-t">查阅历史</span><span class="act-d">历史浏览与扫码记录</span></div>
+      </div>
+      <div class="sec-head"><span class="t">最近查阅</span><span class="l">RECENT</span></div>
+      <div class="entry"><span class="n">01</span><div class="col"><span class="nm">硫酸</span><span class="sub">CAS 7664-93-9</span></div><span class="tail">›</span></div>
+      <div class="entry"><span class="n">02</span><div class="col"><span class="nm">乙醇（无水）</span><span class="sub">CAS 64-17-5</span></div><span class="tail">›</span></div>
+      <div class="entry"><span class="n">03</span><div class="col"><span class="nm">硝酸</span><span class="sub">CAS 7697-37-2</span></div><span class="tail">›</span></div>
+      <div class="sec-head"><span class="t">通知公告</span><span class="l">NOTICE</span></div>
+      <div class="entry"><div class="col"><span class="nm small">关于实验室安全准入教育的通知</span><span class="sub">公告 · 2024-03-12</span></div><span class="tail">›</span></div>
+    </div>
+  </div>
+</div></div></div>
+</body></html>

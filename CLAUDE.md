@@ -188,6 +188,76 @@ docker exec msdsmysql mysql -uroot -p<pwd> msds_dev -e "SELECT COUNT(*) FROM msd
 > 注意：库里可能**不存在**完全同名记录（例：搜「乙醇」无同名文档，最接近的是「乙醇[无水]」），
 > 这属于数据实况，不要靠改排序掩盖。
 
+**手机端登录/注册页改版：GHS 危化品标识 + 深墨工业风（2026-11-22）**
+
+认证页已从「紫色渐变 + 模糊圆球」模板重做为 **GHS 警示标识 + 深墨工业风**。
+样式全部集中在 `wechatapps/RuoYi-Msds-App/static/scss/auth.scss`，
+`pages/login.vue` 与 `pages/register.vue` 各自 `@import '@/static/scss/auth.scss'`。
+
+- **视觉**：深炭黑底 + 危险信号琥珀 `#FFB020` + GHS 红 `#E5484D`；
+  品牌标识用真实 GHS 象形图（白底红边菱形 + 火焰）替代原来的 logo 方块。
+- **`page` 选择器必须写在非 scoped 样式块**：`scoped` 编译后是 `page[data-v-x]`，
+  匹配不到小程序根节点 → 页面底色失效。登录/注册页各带一个 `<style lang="scss">`（无 scoped）。
+- **原生 `<input>` 必须显式 `background-color: transparent`**，否则 H5 / 小程序下会露出白色方块。
+- **flex 子项要写 `min-width: 0`**：`<input>` 有固有宽度，`flex: 1` 配 `min-width: auto`
+  会撑破容器（验证码图溢出面板就是这么来的）。
+- **自定义导航栏**：`pages.json` 中登录/注册页设 `navigationStyle: custom`，
+  页面内用 `uni.getSystemInfoSync().statusBarHeight` 补状态栏高度。
+- **安全**：移除了写死的 `admin / admin123` 预填，也删掉了只会弹 toast 的假「其他方式登录」入口。
+- 视觉稿（可直接浏览器打开）：`aboutproject/UX_Spec/preview/auth-login.html`、`auth-register.html`。
+
+- **注册入口开关是「后端为准」**：`config.js` 的 `appInfo.allowRegister` 只控制登录页显不显示「立即注册」，
+  真正的闸门在后端 `SysRegisterController` → `sys_config` 的 `sys.account.registerUser`。
+  实测（2026-11-22，库内值 `false`）：`POST /register` 返回 `{"code":500,"msg":"当前系统没有开启注册功能！"}`，
+  `utils/request.js` 在 `code===500` 时会 toast `res.data.msg`（`errorCode` 里没有 500 键，不会被覆盖），
+  用户能看到后端原话。两处开关必须同步改，否则会出现「前端有入口后端拒绝」或「前端无入口后端已开」的错配。
+  注意 `GET /system/config/configKey/{key}` 需要登录态，登录前拿不到该值 → 前端只能做配置镜像。
+- 已清理 `pages/login copy.vue`、`pages/register copy.vue` 两个旧紫色模板死文件（不在 `pages.json`、无任何引用）。
+> 登录页是深色、首页是浅色毛玻璃，属于「入口页与内容页分离」的刻意处理；
+> 若要统一风格，需要同时改首页/工作台/我的三页，别只改一半。
+
+### 手机端视觉体系 · L2「实验室准入证」（2026-11-22 全端定稿）
+
+**全端统一风格，不再另起第二套。** 设计稿留在 `aboutproject/UX_Spec/preview/`
+（`mobile-style-lab.html` 选型总览、`login-lab-options.html` 登录页六款）。
+登录页方向 = **L2 实验室准入证**（纸白卡面 + 朱红标头 + 学术蓝）。
+
+#### 样式分层（新增页面一律按此走）
+
+| 文件 | 层级 | 作用 |
+|---|---|---|
+| `static/scss/vars.scss` | 变量 | 色板/字体/圆角/间距，页面 scoped 块 `@import` |
+| `static/scss/theme.scss` | 全局类 | `page` 底色 + `.plate/.sec-head/.entry/.chip/.btn-ink/.empty/.stamp` |
+| `static/scss/auth-pass.scss` | 认证页 | 登录/注册共用（L2 准入证） |
+| `static/scss/bridge.scss` | 收口层 | 旧页面用 `!important` 统一到新风格（自带 `@import "vars"`） |
+
+`static/scss/index.scss` 引入顺序：`theme.scss → global.scss → colorui → iconfont`。
+
+#### 色板（全局唯一口径）
+
+纸白 `#F2EFE7` · 卡面 `#FFFDF8` · 次级面 `#EFEBE1` · 墨色 `#1C1B18` ·
+次级文字 `#4A463D` · 弱文字 `#8C8677` · 发丝线 `#D8D1BF` ·
+**学术蓝 `#1B4F8C`（主强调）** · **朱红 `#B23A32`（危险性语义）**
+
+#### 排版与语汇
+
+- 标题用 **宋体**（`$serif`），编号/英文副标用 **等宽**（`$mono`），正文黑体。
+  **禁用** Inter / Roboto / Arial 等通用 AI 味字体。
+- 分区标题 = 宋体中文 + 等宽英文副标（`.sec-head`）；档案信息板 = 白纸面 + 左侧学术蓝竖线（`.plate`）。
+- 圆角统一 4rpx（`$radius`），不用大圆角；列表用发丝线不用卡片。
+- 安全性语义一律朱红，正常操作一律学术蓝。
+- **档案字段（证号/编号/有效期等）一律空白待核验**，不填任何编造值。
+
+#### uni-app 实现坑（登录/注册页已踩）
+
+- `page` 背景必须写在**非 scoped** 样式块，`scoped` 下编译成 `page[data-v-x]` 不生效。
+- 原生 `<input>` 必须显式 `background-color: transparent` **且 `border: none`**，
+  否则 H5/小程序会露出白色方块与浏览器默认四边边框。
+- flex 子项要写 `min-width: 0`，否则 `<input>` 撑破容器（验证码溢出面板）。
+- 小程序**不支持内联 SVG**：GHS 菱形标识走静态 PNG `static/images/auth/ghs-mark.png`。
+- 渐变条纹要用**绝对长度**（`12rpx`），用百分比是相对斜线长度，条纹会只剩 1–2 条。
+- 认证页自绘导航需 `uni.getSystemInfoSync().statusBarHeight` 补状态栏高度。
+
 ### Port Mappings
 - Frontend (Nginx): `localhost:180` → container:80, `localhost:1443` → container:443
 - Frontend (dev): `localhost:8000` → container:8000
@@ -332,10 +402,33 @@ export function listMsds(params) {
 
 ### Development Environment Config
 
+后端地址配置在 `wechatapps/RuoYi-Msds-App/config.js` 的 `baseUrlList`，
+`utils/request.js` 会**按顺序探测**，第一个能连通 `/captchaImage` 的地址会被记住
+（缓存在 storage 的 `baseUrl` 键）：
+
 ```javascript
-// config.js - Point to Docker backend
-baseURL: 'http://192.168.x.x:8080'  // WSL2 LAN IP
+module.exports = {
+  baseUrlList: [
+    'http://192.168.1.215:18081',        // ① 手机真机（与电脑同一 Wi-Fi）
+    'http://localhost:18081',            // ② PC 端开发者工具 / 模拟器
+    'http://192.168.1.215:180/prod-api'  // ③ Nginx 统一入口备用
+  ],
+  baseUrl: ''   // 留空 = 走自动探测
+}
 ```
+
+### 手机端局域网真机调试（2026-11-22 实测）
+
+- **端口来源**：`msdsdocker/docker-compose.yml` 里 `msdsbackend` 的 `ports: "18081:8080"`，
+  绑定 `0.0.0.0`，所以手机可直接访问宿主机 18081。
+- **防火墙**：Windows 三个 profile 实测均为 `Enabled=False`，**无需**额外放行规则。
+- **合法域名**：`manifest.json` 的 `mp-weixin.setting.urlCheck = false` →
+  开发者工具勾选「不校验合法域名…」后，明文 HTTP 的局域网地址可真机调试。
+- **一键体检**：`powershell -ExecutionPolicy Bypass -File .\msdsdocker\lan-mobile-access.ps1`
+  （加 `-OpenFirewall` 且以管理员运行可放行端口；加 `-Ip` 可覆盖自动识别的 IP）。
+- **换 IP / 换 Wi-Fi 后**：小程序「我的 → 设置 → 网络 → 自动探测最佳地址」清缓存，
+  否则仍连上次记住的地址。
+- 完整步骤见 `wechatapps/RuoYi-Msds-App/msds小程序端运行环境.md` 第 13 节。
 
 ## CI/CD Pipeline
 

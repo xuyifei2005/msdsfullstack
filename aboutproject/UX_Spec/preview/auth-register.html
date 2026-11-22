@@ -1,0 +1,744 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MSDS 注册</title><style>html,body{margin:0;padding:0;background:#05070A;}.auth-page{width:375px;margin:0 auto;box-shadow:0 0 0 1px #23272e;}@charset "UTF-8";
+/* ==========================================================================
+ * MSDS 安全智库 · 认证页视觉系统
+ * 方向：GHS 危化品标识 + 深墨工业风（深炭黑 / 危险信号琥珀 / GHS 红）
+ * 使用方：pages/login.vue、pages/register.vue
+ * 注意：本文件只包含样式变量与类，不含业务逻辑；
+ *       page 级别背景必须写在各页面的非 scoped 样式块中。
+ * ========================================================================== */
+/* ---------- 色板 ---------- */
+/* ---------- 字体 ---------- */
+/* ==========================================================================
+ * 1. 页面骨架
+ * ========================================================================== */
+.auth-page {
+  position: relative;
+  min-height: 100vh;
+  background-color: #0B0F15;
+  overflow-x: hidden;
+}
+
+.auth-shell {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-left: 20px;
+  padding-right: 20px;
+  padding-bottom: 20px;
+  padding-bottom: calc(20px + 0px);
+  padding-bottom: calc(20px + 0px);
+}
+
+.auth-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+ * 2. 背景层（制图纸网格 / 双色辉光 / 巨型 GHS 水印 / 扫描光带）
+ * ========================================================================== */
+.bg-grid {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0%, rgba(255, 255, 255, 0.022) 2.08%, transparent 2.08%, transparent 100%), repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.022) 0%, rgba(255, 255, 255, 0.022) 2.08%, transparent 2.08%, transparent 100%);
+}
+
+.bg-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.bg-glow-amber {
+  background-image: radial-gradient(circle at 14% 6%, rgba(255, 176, 32, 0.17), transparent 52%);
+}
+
+.bg-glow-red {
+  background-image: radial-gradient(circle at 88% 94%, rgba(229, 72, 77, 0.13), transparent 48%);
+}
+
+.bg-diamond {
+  position: fixed;
+  top: 10%;
+  right: -105px;
+  width: 270px;
+  height: 270px;
+  z-index: 0;
+  pointer-events: none;
+  border: 1px solid rgba(255, 176, 32, 0.1);
+  border-radius: 10px;
+  transform: rotate(45deg);
+  animation: diamond-drift 20s ease-in-out infinite;
+}
+
+.bg-diamond::before {
+  content: "";
+  position: absolute;
+  top: 30px;
+  left: 30px;
+  right: 30px;
+  bottom: 30px;
+  border: 0.500px solid rgba(255, 176, 32, 0.06);
+  border-radius: 6px;
+}
+
+@keyframes diamond-drift {
+  0%, 100% {
+    transform: rotate(45deg) translate(0, 0);
+  }
+  50% {
+    transform: rotate(45deg) translate(-13px, 11px);
+  }
+}
+.bg-scan {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 130px;
+  z-index: 0;
+  pointer-events: none;
+  background-image: linear-gradient(180deg, transparent 0%, rgba(255, 176, 32, 0.05) 50%, transparent 100%);
+  animation: scan-sweep 7.5s linear infinite;
+}
+
+@keyframes scan-sweep {
+  0% {
+    transform: translateY(-130px);
+  }
+  100% {
+    transform: translateY(105vh);
+  }
+}
+/* ==========================================================================
+ * 3. 顶部系统标识条
+ * ========================================================================== */
+.sysbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  padding-bottom: 10px;
+  animation: auth-rise 0.7s cubic-bezier(0.22, 0.8, 0.26, 1) both;
+}
+
+.sysbar-left {
+  display: flex;
+  align-items: center;
+}
+
+.sysbar-logo {
+  width: 23px;
+  height: 23px;
+  margin-right: 8px;
+  border-radius: 5px;
+  background-color: #F2F5F8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.4);
+}
+
+.sysbar-logo-img {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+}
+
+.sysbar-id {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 10px;
+  color: #5F6B7A;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.sysbar-ver {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 10px;
+  color: #FFB020;
+  letter-spacing: 1px;
+  opacity: 0.8;
+}
+
+/* ==========================================================================
+ * 4. 品牌区 + GHS 菱形标识
+ * ========================================================================== */
+.placard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 14px;
+  padding-bottom: 10px;
+  margin-top: auto;
+  animation: auth-rise 0.8s cubic-bezier(0.22, 0.8, 0.26, 1) 0.08s both;
+}
+
+.ghs {
+  position: relative;
+  width: 160px;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* GHS 象形图：白底 + 红边菱形（GB/T 5220 / GHS 通用标识样式） */
+.ghs-diamond {
+  width: 108px;
+  height: 108px;
+  background-color: #F4F6F9;
+  border: 4px solid #E5484D;
+  border-radius: 8px;
+  transform: rotate(45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 11px 30px rgba(229, 72, 77, 0.26);
+}
+
+.ghs-field {
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 叠压在菱形右下角的小标签 —— 破除中轴对称 */
+.ghs-badge {
+  position: absolute;
+  right: 9px;
+  bottom: 15px;
+  padding: 4px 7px;
+  border-radius: 4px;
+  background-color: #FFB020;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.5);
+}
+
+.ghs-badge-text {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #10151C;
+  letter-spacing: 1.500px;
+}
+
+.brand-name {
+  display: block;
+  margin-top: 2px;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.12;
+  color: #EEF2F7;
+  letter-spacing: 4px;
+  text-shadow: 0 3px 17px rgba(0, 0, 0, 0.55);
+}
+
+.brand-desc {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #98A3B2;
+  letter-spacing: 1px;
+}
+
+/* 危险警示胶带条 */
+.hazard-tape {
+  width: 88px;
+  height: 9px;
+  margin-top: 14px;
+  border-radius: 1.500px;
+  background-image: repeating-linear-gradient(45deg, #FFB020 0%, #FFB020 21%, #0E131A 21%, #0E131A 42%);
+  box-shadow: 0 0 13px rgba(255, 176, 32, 0.28);
+}
+
+/* ==========================================================================
+ * 5. 表单面板（技术图纸角标）
+ * ========================================================================== */
+.panel {
+  position: relative;
+  margin-top: 22px;
+  padding: 21px 18px 20px;
+  border-radius: 11px;
+  border: 0.500px solid rgba(255, 255, 255, 0.08);
+  background-color: #191F29;
+  background-image: linear-gradient(180deg, rgba(24, 31, 41, 0.98), rgba(16, 21, 29, 0.98));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  animation: auth-rise 0.8s cubic-bezier(0.22, 0.8, 0.26, 1) 0.16s both;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  height: 1px;
+  background-image: linear-gradient(90deg, transparent 0%, rgba(255, 176, 32, 0.55) 50%, transparent 100%);
+}
+
+/* 四角裁切标记 */
+.panel-corner {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  pointer-events: none;
+  background-image: linear-gradient(#FFB020, #FFB020), linear-gradient(#FFB020, #FFB020), linear-gradient(#FFB020, #FFB020), linear-gradient(#FFB020, #FFB020), linear-gradient(#FFB020, #FFB020), linear-gradient(#FFB020, #FFB020), linear-gradient(#FFB020, #FFB020), linear-gradient(#FFB020, #FFB020);
+  background-repeat: no-repeat;
+  background-size: 15px 1px, 1px 15px, 15px 1px, 1px 15px, 15px 1px, 1px 15px, 15px 1px, 1px 15px;
+  background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom;
+  opacity: 0.75;
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 17px;
+  border-bottom: 0.500px solid rgba(255, 255, 255, 0.08);
+}
+
+.panel-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #EEF2F7;
+  letter-spacing: 2px;
+}
+
+.panel-title-en {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 9.500px;
+  color: #FFB020;
+  letter-spacing: 2px;
+  opacity: 0.72;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+ * 6. 输入字段
+ * ========================================================================== */
+.field {
+  margin-bottom: 15px;
+}
+
+.field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 2px;
+  margin-bottom: 7px;
+}
+
+.field-label {
+  font-size: 12.500px;
+  font-weight: 500;
+  color: #98A3B2;
+  letter-spacing: 1.500px;
+}
+
+.field-tag {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 9.500px;
+  color: #FFB020;
+  letter-spacing: 1.500px;
+  opacity: 0.55;
+}
+
+.field-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  /* 原生 input 有固有宽度，不加 min-width:0 会撑破 flex 容器（验证码溢出面板） */
+  min-width: 0;
+  height: 54px;
+  padding: 0 13px;
+  border-radius: 6px;
+  border: 0.500px solid rgba(255, 255, 255, 0.14);
+  background-color: #1E2530;
+  transition: border-color 0.3s cubic-bezier(0.22, 0.8, 0.26, 1), background-color 0.3s cubic-bezier(0.22, 0.8, 0.26, 1), box-shadow 0.3s cubic-bezier(0.22, 0.8, 0.26, 1);
+}
+
+.field-box.is-focus {
+  border-color: rgba(255, 176, 32, 0.55);
+  background-color: #263040;
+  box-shadow: 0 0 0 2px rgba(255, 176, 32, 0.07);
+}
+
+/* 聚焦时从左侧生长的琥珀色下划线 */
+.field-box::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1.500px;
+  background-color: #FFB020;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.34s cubic-bezier(0.22, 0.8, 0.26, 1);
+}
+
+.field-box.is-focus::after {
+  transform: scaleX(1);
+}
+
+.field-icon {
+  width: 29px;
+  height: 29px;
+  margin-right: 10px;
+  border-radius: 5px;
+  background-color: rgba(255, 255, 255, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.field-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: 15.500px;
+  color: #EEF2F7;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans CN", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  /* 原生 input 默认带白底，必须显式置空，否则 H5 / 小程序下会露出白色方块 */
+  background-color: transparent;
+  border: none;
+  outline: none;
+}
+
+.field-input-pwd {
+  padding-right: 10px;
+}
+
+.field-toggle {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* 验证码 */
+.field-captcha {
+  display: flex;
+  align-items: center;
+}
+
+.field-captcha .field-box {
+  flex: 1;
+  margin-right: 9px;
+}
+
+.captcha-plate {
+  width: 107px;
+  height: 54px;
+  padding: 3px;
+  border-radius: 6px;
+  border: 0.500px solid rgba(255, 255, 255, 0.14);
+  background-color: #F4F6F9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.captcha-img {
+  width: 100%;
+  height: 100%;
+}
+
+/* ==========================================================================
+ * 7. 主按钮
+ * ========================================================================== */
+.btn-primary {
+  width: 100%;
+  height: 55px;
+  line-height: 55px;
+  margin: 4px 0 0;
+  padding: 0;
+  border-radius: 6px;
+  background-color: #FFB020;
+  background-image: repeating-linear-gradient(45deg, rgba(14, 19, 26, 0.07) 0%, rgba(14, 19, 26, 0.07) 25%, transparent 25%, transparent 50%);
+  color: #10151C;
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 9px 22px rgba(255, 176, 32, 0.22);
+  transition: transform 0.18s cubic-bezier(0.22, 0.8, 0.26, 1), box-shadow 0.18s cubic-bezier(0.22, 0.8, 0.26, 1);
+}
+
+.btn-primary::after {
+  border: none;
+}
+
+.btn-label {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.btn-arrow {
+  margin-left: 7px;
+  transition: transform 0.18s cubic-bezier(0.22, 0.8, 0.26, 1);
+}
+
+.btn-primary.is-pressed {
+  transform: scale(0.985);
+  box-shadow: 0 4px 10px rgba(255, 176, 32, 0.18);
+}
+
+.btn-primary.is-pressed .btn-arrow {
+  transform: translateX(3px);
+}
+
+/* ==========================================================================
+ * 8. 协议 / 勾选 / 链接
+ * ========================================================================== */
+.agreements {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 17px;
+  animation: auth-rise 0.8s cubic-bezier(0.22, 0.8, 0.26, 1) 0.24s both;
+}
+
+.agreements-text {
+  font-size: 11.500px;
+  color: #5F6B7A;
+  letter-spacing: 0.500px;
+  text-align: center;
+  line-height: 1.8;
+}
+
+/* 协议链接单独成行，避免中文在《》中间断行 */
+.agreements-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.link {
+  color: #FFB020;
+  font-weight: 500;
+}
+
+.link-sep {
+  color: #414C5B;
+  margin: 0 5px;
+}
+
+/* 注册页的同意勾选 */
+.agree-box {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 15px;
+  animation: auth-rise 0.8s cubic-bezier(0.22, 0.8, 0.26, 1) 0.24s both;
+}
+
+.agree-check {
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  margin-right: 8px;
+  border-radius: 4px;
+  border: 0.500px solid rgba(255, 255, 255, 0.26);
+  background-color: rgba(255, 255, 255, 0.03);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.24s, border-color 0.24s;
+}
+
+.agree-check.is-checked {
+  background-color: #FFB020;
+  border-color: #FFB020;
+}
+
+.agree-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.agree-text {
+  display: block;
+  font-size: 11.500px;
+  line-height: 1.7;
+  color: #5F6B7A;
+}
+
+.agree-links {
+  display: flex;
+  align-items: center;
+  margin-top: 1px;
+}
+
+/* ==========================================================================
+ * 9. 密码强度
+ * ========================================================================== */
+.strength {
+  margin-top: 9px;
+  margin-bottom: 5px;
+}
+
+.strength-bars {
+  display: flex;
+}
+
+.strength-bar {
+  flex: 1;
+  height: 2.500px;
+  margin-right: 4px;
+  border-radius: 1.500px;
+  background-color: rgba(255, 255, 255, 0.09);
+  transition: background-color 0.3s;
+}
+
+.strength-bar:last-child {
+  margin-right: 0;
+}
+
+.strength-bar.is-weak {
+  background-color: #E5484D;
+}
+
+.strength-bar.is-medium {
+  background-color: #FF9500;
+}
+
+.strength-bar.is-strong {
+  background-color: #3FB950;
+}
+
+.strength-text {
+  display: block;
+  margin-top: 5px;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 9.500px;
+  letter-spacing: 1px;
+}
+
+/* ==========================================================================
+ * 10. 页脚
+ * ========================================================================== */
+.footer {
+  margin-top: auto;
+  padding-top: 23px;
+  animation: auth-rise 0.8s cubic-bezier(0.22, 0.8, 0.26, 1) 0.3s both;
+}
+
+.footer-rule {
+  height: 0.500px;
+  background-color: rgba(255, 255, 255, 0.13);
+  margin-bottom: 10px;
+}
+
+.footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer-left {
+  font-size: 10.500px;
+  color: #5F6B7A;
+  letter-spacing: 0.500px;
+}
+
+.footer-right {
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Courier New", monospace;
+  font-size: 9.500px;
+  color: #5F6B7A;
+  letter-spacing: 1px;
+}
+
+/* ==========================================================================
+ * 11. 动画与工具类
+ * ========================================================================== */
+@keyframes auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.opacity-hover {
+  opacity: 0.7;
+}
+</style></head><body>
+<div class="auth-page">
+  <div class="bg-grid"></div><div class="bg-glow bg-glow-amber"></div><div class="bg-glow bg-glow-red"></div>
+  <div class="bg-diamond"></div><div class="bg-scan"></div>
+  <div class="auth-shell" style="padding-top:20px">
+    <div class="sysbar">
+      <div class="sysbar-left"><div class="sysbar-logo"><img class="sysbar-logo-img" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgcng9IjI4IiBmaWxsPSIjMWEyM2QyIi8+PHRleHQgeD0iOTYiIHk9IjEzMiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjM2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9IiNmZmYiIGZvbnQtc2l6ZT0iOTYiIGZvbnQtd2VpZ2h0PSI5NiIgZm9udC1mYW1pbHk9ImFyaWFsIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Qcm88L3RleHQ+PC9zdmc+"/></div><span class="sysbar-id">SAFETY-DB / SIGNUP</span></div>
+      <span class="sysbar-ver">v1.2.0</span>
+    </div>
+    <div class="auth-body">
+      <div class="placard">
+        <div class="ghs"><div class="ghs-diamond"><div class="ghs-field"><svg viewBox="0 0 24 24" width="46" height="46" fill="#10151C"><path d="M13.4 1.2c.3 2.6-.7 4.3-2.1 5.9C9.3 9.2 7 11.3 7 14.8 7 18.7 9.8 22 13.3 22c3.4 0 6.2-2.9 6.2-6.6 0-2.4-1-4.4-2.4-6-.2 1.2-.8 2.2-1.8 2.7.5-3-.4-7.2-1.9-10.9z"/></svg></div></div><div class="ghs-badge"><span class="ghs-badge-text">GHS</span></div></div>
+        <span class="brand-name">安全智库</span>
+        <span class="brand-desc">创建账户 · 危险化学品安全技术说明书管理平台</span>
+        <div class="hazard-tape"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-corner"></div>
+        <div class="panel-head"><span class="panel-title">新建账户</span><span class="panel-title-en">New Account</span></div>
+        <div class="field"><div class="field-head"><span class="field-label">账号</span><span class="field-tag">ACC-01</span></div><div class="field-box"><div class="field-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="#7E8A9A"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z"/></svg></div><input class="field-input" placeholder="请输入账号"/></div></div>
+        <div class="field">
+          <div class="field-head"><span class="field-label">密码</span><span class="field-tag">PWD-02</span></div>
+          <div class="field-box"><div class="field-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="#7E8A9A"><path d="M12 2a5 5 0 0 0-5 5v3H5v12h14V10h-2V7a5 5 0 0 0-5-5zm3 8H9V7a3 3 0 0 1 6 0v3z"/></svg></div><input class="field-input" placeholder="请输入密码"/><div class="field-toggle"><svg viewBox="0 0 24 24" width="19" height="19" fill="#7E8A9A"><path d="M12 5c-5 0-9.27 3.11-11 7 1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg></div></div>
+          <div class="strength">
+            <div class="strength-bars">
+              <div class="strength-bar is-medium"></div><div class="strength-bar is-medium"></div>
+              <div class="strength-bar"></div><div class="strength-bar"></div>
+            </div>
+            <span class="strength-text" style="color:#FF9500">强度：中</span>
+          </div>
+        </div>
+        <div class="field"><div class="field-head"><span class="field-label">确认密码</span><span class="field-tag">PWD-03</span></div><div class="field-box"><div class="field-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="#7E8A9A"><path d="M12 2a5 5 0 0 0-5 5v3H5v12h14V10h-2V7a5 5 0 0 0-5-5zm3 8H9V7a3 3 0 0 1 6 0v3z"/></svg></div><input class="field-input" placeholder="请再次输入密码"/><div class="field-toggle"><svg viewBox="0 0 24 24" width="19" height="19" fill="#7E8A9A"><path d="M12 5c-5 0-9.27 3.11-11 7 1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg></div></div></div>
+        <div class="field">
+          <div class="field-head"><span class="field-label">验证码</span><span class="field-tag">VER-04</span></div>
+          <div class="field-captcha">
+            <div class="field-box"><div class="field-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="#7E8A9A"><path d="M3 5h18v14H3V5zm2 2v10h14V7H5zm2 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm9 8-3-3-3 3-1.5-1.5L6 18h13l-3-3.5z"/></svg></div><input class="field-input" placeholder="请输入验证码"/></div>
+            <div class="captcha-plate"><div class="captcha-img"><svg viewBox="0 0 120 40" width="100%" height="100%"><rect width="120" height="40" fill="#f2f4f7"/><text x="60" y="27" font-family="Georgia,serif" font-size="24" font-weight="bold" fill="#2a6fb0" text-anchor="middle" letter-spacing="6">8K4P</text><path d="M4 30 L40 8" stroke="#d0642a" stroke-width="1.5"/></svg></div></div>
+          </div>
+        </div>
+        <div class="agree-box">
+          <div class="agree-check is-checked"><svg viewBox="0 0 24 24" width="17" height="17" fill="#10151C"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></div>
+          <div class="agree-body">
+            <span class="agree-text">我已阅读并同意</span>
+            <div class="agree-links"><span class="link">《用户服务协议》</span><span class="link-sep">·</span><span class="link">《隐私政策》</span></div>
+          </div>
+        </div>
+        <button class="btn-primary"><span class="btn-label">注 册</span><span class="btn-arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="#10151C"><path d="M8.6 4.6 7.2 6l6 6-6 6 1.4 1.4L16 12z"/></svg></span></button>
+        <div class="agreements"><span class="agreements-text">已有账户？</span><div class="agreements-links"><span class="link">返回登录</span></div></div>
+      </div>
+      <div class="footer"><div class="footer-rule"></div><div class="footer-row"><span class="footer-left">安全智库 · v1.2.0</span><span class="footer-right">GB/T 16483 · 16 部分</span></div></div>
+    </div>
+  </div>
+</div><script>if(location.search.indexOf("static")>=0){var st=document.createElement("style");st.textContent="*{animation:none!important;transition:none!important}html,body{width:375px!important;max-width:375px!important;margin:0!important;padding:0!important;overflow-x:hidden!important;overflow-y:visible!important}.auth-page{width:375px!important;max-width:375px!important;margin:0!important;margin-left:0!important;margin-right:0!important}";document.head.appendChild(st);}</script></body></html>

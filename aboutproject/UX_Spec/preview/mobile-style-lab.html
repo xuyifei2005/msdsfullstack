@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>安全智库 · 移动端视觉方向提案（四选一）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0A0B0D;--pnl:#111316;--line:#23262B;--tx:#ECEEF1;--tx2:#9AA1AA;--tx3:#666D76;
+--mono:"SF Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif}
+html{-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);min-height:100vh}
+.wrap{max-width:1460px;margin:0 auto;padding:70px 48px 90px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:#7E8792;text-transform:uppercase}
+h1{font-family:var(--serif);font-size:44px;letter-spacing:4px;font-weight:600;margin:18px 0 14px}
+h1 em{font-style:normal;color:#C9A96A}
+.lead{font-size:15px;line-height:1.95;color:var(--tx2);max-width:860px}
+.rule{height:1px;background:var(--line);margin:38px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.card{border:1px solid var(--line);background:var(--pnl);display:flex;flex-direction:column;transition:border-color .35s,transform .35s}
+.card:hover{border-color:#3C424A;transform:translateY(-4px)}
+.thumb{position:relative;overflow:hidden;aspect-ratio:1/0.5959;border-bottom:1px solid var(--line);background:#0D0F12}
+.thumb img{position:absolute;left:0;top:-23.2%;width:100%;display:block}
+.meta{padding:26px 28px 28px;display:flex;flex-direction:column;gap:12px;flex:1}
+.row1{display:flex;align-items:baseline;gap:12px}
+.row1 b{font-family:var(--mono);font-size:13px;letter-spacing:.2em;color:#6E767F}
+.row1 h2{font-size:21px;font-weight:700;letter-spacing:1px}
+.tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;padding:3px 8px;border:1px solid var(--line);color:var(--tx3);margin-left:auto}
+.desc{font-size:13px;line-height:1.9;color:var(--tx2)}
+.pal{display:flex;gap:0;width:fit-content;border:1px solid var(--line)}
+.pal i{width:30px;height:16px;display:block}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags span{font-size:11px;color:var(--tx3);border:1px solid var(--line);padding:4px 9px}
+.link{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:#C9A96A;text-decoration:none;border-top:1px solid var(--line);padding-top:16px}
+.link:hover{color:#fff}
+.note{margin-top:56px;border:1px solid var(--line);background:#0E1013;padding:30px 34px}
+.note h3{font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:#C9A96A;text-transform:uppercase;margin-bottom:16px}
+.note p{font-size:13.5px;line-height:2;color:var(--tx2)}
+.note ul{margin-top:12px;padding-left:18px}
+.note li{font-size:13px;line-height:2;color:var(--tx2);list-style:none;position:relative}
+.note li::before{content:"—";position:absolute;left:-18px;color:#C9A96A}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<div class="wrap">
+ <div class="eyebrow">MSDS 安全智库 · Mobile Visual Direction · 4 Options</div>
+ <h1>移动端视觉方向 · <em>四选一</em></h1>
+ <p class="lead">四套都基于同一批真实业务内容（硫酸 CAS 7664-93-9、2,845 份文档、GHS 危险性分类、16 章节目录），差别只在气质：仪器 / 档案 / 警戒 / 标本。每套含首页、检索结果、MSDS 详情三屏。</p>
+ <div class="rule"></div>
+
+ <div class="grid">
+  <div class="card">
+   <div class="thumb"><img src="shot-a.png" alt="方案A 墨蓝仪器台"></div>
+   <div class="meta">
+    <div class="row1"><b>A</b><h2>墨蓝仪器台</h2><span class="tag">DEEP NAVY</span></div>
+    <p class="desc">深海军蓝 + 冷青仪表光。28px 工程网格、发丝线、等宽读数，像一台开着的检测仪器。信息密度最高，最"科技高校"。</p>
+    <div class="pal"><i style="background:#05080F"></i><i style="background:#0B1220"></i><i style="background:#49C7F5"></i><i style="background:#8FA3BC"></i><i style="background:#E5484D"></i></div>
+    <div class="tags"><span>深色</span><span>仪器/数据感</span><span>冷青单色</span><span>无衬线 + 等宽</span></div>
+    <a class="link" href="mobile-lab-a-instrument.html">打开完整设计板 →</a>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="thumb"><img src="shot-b.png" alt="方案B 皓白实验记录"></div>
+   <div class="meta">
+    <div class="row1"><b>B</b><h2>皓白实验记录</h2><span class="tag">PAPER ARCHIVE</span></div>
+    <p class="desc">纸白底 + 宋体大标题 + 发丝分隔线 + 目录点线引导 + 朱红核签章。把 MSDS 当成一份要被引用的学术档案，最贴近"高校实验室"。</p>
+    <div class="pal"><i style="background:#F5F2EA"></i><i style="background:#FFFDF8"></i><i style="background:#1C1B18"></i><i style="background:#1B4F8C"></i><i style="background:#B23A32"></i></div>
+    <div class="tags"><span>浅色</span><span>编辑排版感</span><span>学术蓝 + 朱红</span><span>宋体 + 等宽</span></div>
+    <a class="link" href="mobile-lab-b-paper.html">打开完整设计板 →</a>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="thumb"><img src="shot-c.png" alt="方案C 石墨警戒"></div>
+   <div class="meta">
+    <div class="row1"><b>C</b><h2>石墨警戒</h2><span class="tag">GRAPHITE / HAZARD</span></div>
+    <p class="desc">石墨黑 + 琥珀信号，顶部 45° 警戒斜纹贯穿全局，方角实心块与全大写等宽编号。延续登录页已有的 GHS 琥珀/红体系，工业安全分量最重。</p>
+    <div class="pal"><i style="background:#101114"></i><i style="background:#1D2025"></i><i style="background:#FFB020"></i><i style="background:#E5484D"></i><i style="background:#EFF1F4"></i></div>
+    <div class="tags"><span>深色</span><span>仓储/警示感</span><span>琥珀信号色</span><span>重黑体 + 等宽</span></div>
+    <a class="link" href="mobile-lab-c-hazard.html">打开完整设计板 →</a>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="thumb"><img src="shot-d.png" alt="方案D 青瓷标本"></div>
+   <div class="meta">
+    <div class="row1"><b>D</b><h2>青瓷标本</h2><span class="tag">CELADON SPECIMEN</span></div>
+    <p class="desc">墨青底 + 玉色细线 + 旧金分隔线，宋体标题配楷体展签，条目做成标本馆藏品卡片。最安静的一套，靠留白与字体气质取胜。</p>
+    <div class="pal"><i style="background:#0A1A17"></i><i style="background:#8FD9C4"></i><i style="background:#C9A96A"></i><i style="background:#EAF5F1"></i><i style="background:#6A8880"></i></div>
+    <div class="tags"><span>深色</span><span>博物馆/陈列感</span><span>玉色 + 旧金</span><span>宋体 + 楷体</span></div>
+    <a class="link" href="mobile-lab-d-reagent.html">打开完整设计板 →</a>
+   </div>
+  </div>
+ </div>
+
+ <div class="note">
+  <h3>选定之后的落地范围</h3>
+  <p>当前移动端是"入口页深色 / 内容页浅色毛玻璃"两套割裂风格。任选一套后，需要同步改造同一视觉系统下的全部页面，而不是只改首页：</p>
+  <ul>
+   <li>登录 / 注册页（现为 GHS 深墨工业风，需与所选方案统一或明确保留"入口页"定位）</li>
+   <li>首页 pages/index.vue、工作台 pages/work/index.vue、我的 pages/mine/index.vue 三页同改</li>
+   <li>检索页、详情页、收藏 / 历史 / 设置等二级页跟随同一套色板与字体令牌</li>
+   <li>统一后抽出一份 static/scss/theme.scss 作为全局令牌（背景、表面、描边、字号阶、间距阶），避免每页各写一套</li>
+  </ul>
+ </div>
+</div>
+</body></html>

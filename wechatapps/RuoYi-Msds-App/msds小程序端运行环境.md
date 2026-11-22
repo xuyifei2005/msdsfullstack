@@ -171,47 +171,47 @@ npm install --registry=https://registry.npmmirror.com
 
 #### 合法域名配置
 
-在微信公众平台配置以下域名:
+> 开发/局域网自测阶段**不需要**在微信公众平台配域名：`manifest.json` 里
+> `mp-weixin.setting.urlCheck = false`，微信开发者工具勾选「不校验合法域名…」后，
+> 明文 HTTP 的局域网地址即可真机调试。只有「上传/正式发布」才必须配 HTTPS 域名。
 
-- API接口域名: `http://localhost:18080` (开发环境)
-- 生产API域名: `https://your-api-domain.com`
-- 图片资源域名: `https://your-cdn-domain.com`
+正式发布时在微信公众平台配置以下域名:
+
+- API接口域名: `https://flymsds.cn` (生产)
+- 图片资源域名: `https://flymsds.cn` (生产)
+
+局域网自测地址（开发期，实测有效）:
+
+- PC 端开发者工具: `http://localhost:18081`
+- 手机真机（同 Wi-Fi）: `http://192.168.1.215:18081`
+- Nginx 备用入口: `http://192.168.1.215:180/prod-api`
 
 ### 4.2 项目配置文件
 
 #### config.js配置
 
-```javascript
-// 开发环境配置
-const config = {
-  baseUrl: 'http://localhost:18080', // 本地开发环境
-  timeout: 10000,
-  retry: 3,
-  retryDelay: 1000
-}
+实际生效的文件是 `wechatapps/RuoYi-Msds-App/config.js`。`baseUrlList` 会**按顺序探测**，
+第一个能连通 `/captchaImage` 的地址会被记住（缓存在 storage 的 `baseUrl` 键）：
 
-// 生产环境配置
-const prodConfig = {
-  baseUrl: 'https://api.msds.com', // 生产环境
-  timeout: 15000,
-  retry: 3,
-  retryDelay: 1000
+```javascript
+module.exports = {
+  baseUrlList: [
+    'http://192.168.1.215:18081',        // ① 手机真机（与电脑同一 Wi-Fi）
+    'http://localhost:18081',            // ② PC 端开发者工具 / 模拟器
+    'http://192.168.1.215:180/prod-api'  // ③ Nginx 统一入口备用
+  ],
+  baseUrl: '',   // 留空 = 走上面的自动探测
+  // ...
 }
 ```
+
+> 换了 Wi-Fi / IP 变了以后，务必在小程序里点
+> 「我的 → 设置 → 网络 → 自动探测最佳地址」清掉旧缓存，否则仍会连上次记住的地址。
 
 #### 环境变量配置
 
-创建 `.env`文件:
-
-```bash
-# 开发环境
-VUE_APP_ENV=development
-VUE_APP_BASE_API=http://localhost:18080
-
-# 生产环境
-VUE_APP_ENV=production
-VUE_APP_BASE_API=https://api.msds.com
-```
+> 本项目**未使用** `.env` 机制，后端地址统一在 `config.js` 的 `baseUrlList` 里配置，
+> 改完重新编译即可生效。
 
 ## 5. 编译运行流程
 
@@ -506,7 +506,69 @@ npm run lint:fix
 
 ---
 
-**文档版本**: v2.0
-**最后更新**: 2025年1月
+## 13. 手机端局域网真机调试（2026-11-22 实测）
+
+### 13.1 一键体检
+
+在仓库根目录执行（只读体检，不改系统设置）:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\msdsdocker\lan-mobile-access.ps1
+```
+
+脚本会依次输出：本机局域网 IP、`msdsbackend` 容器与端口发布状态、
+经局域网 IP 访问 `/captchaImage` 的自测结果、Windows 防火墙三档 profile 的开关状态。
+
+需要放行防火墙端口时（防火墙当前是 Public 且已启用才需要），**以管理员身份**加参数运行:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\msdsdocker\lan-mobile-access.ps1 -OpenFirewall
+```
+
+### 13.2 链路说明
+
+```
+手机微信小程序
+   │  http://192.168.1.215:18081
+   ▼
+宿主机 0.0.0.0:18081  ← docker-compose: "18081:8080"
+   ▼
+msdsbackend 容器 8080 (Spring Boot, SPRING_PROFILES_ACTIVE=dev)
+```
+
+`msdsbackend` 的 ports 已是 `18081:8080`（绑定 0.0.0.0），Windows 防火墙三个 profile
+当前均为 `Enabled=False`，因此**不需要**额外加规则，局域网直接可达。
+
+备用入口：`msdsnginx` 的 `180 -> 80`，`location /prod-api/` 反代后端，
+所以 `http://192.168.1.215:180/prod-api` 可作为第二候选（同样返回 200）。
+
+### 13.3 手机侧操作步骤
+
+1. 手机连**与电脑相同**的 Wi-Fi（访客网络 / 移动数据不行，路由器若开了 AP 隔离也会断）。
+2. 手机浏览器打开 `http://192.168.1.215:18081/captchaImage`，
+   能看到 `{"code":200,...}` 说明链路通了；打不开先在电脑上跑体检脚本。
+3. 微信开发者工具 → 详情 → 本地设置 → 勾选
+   **「不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」**。
+   `manifest.json` 的 `mp-weixin.setting.urlCheck` 已是 `false`，HBuilderX 编译时会写进
+   生成的 `project.config.json`；若报「不在合法域名列表中」，删掉
+   `unpackage/dist/dev/mp-weixin` 重新编译。
+4. HBuilderX → 运行 → 运行到小程序模拟器 → 微信开发者工具 → 预览 / 真机调试扫码。
+5. 小程序内「我的 → 设置 → 网络」确认「当前后端地址」是 `http://192.168.1.215:18081`，
+   不对就点「自动探测最佳地址」或用「自定义后端地址」手填。
+
+### 13.4 常见坑
+
+| 现象 | 原因 | 处理 |
+|------|------|------|
+| 手机上一直「后端接口连接异常」 | 走了 `localhost:18081`（手机自己的回环） | 点「自动探测最佳地址」；确认 config.js 第 ① 条是局域网 IP |
+| 改了 config.js 但行为没变 | `baseUrl` 被缓存在 storage | 设置页点「自动探测最佳地址」清除缓存 |
+| 「不在以下 request 合法域名列表中」 | `urlCheck` 没生效 | 勾选开发者工具「不校验合法域名…」；或删 `unpackage` 重编译 |
+| 手机浏览器也打不开 | 路由器 AP 隔离 / 手机用了不同 Wi-Fi | 换到同一网段；或用 USB + `adb reverse` 走端口转发 |
+| 电脑 IP 变了 | DHCP 重新分配 | 路由器上做 IP 保留；或改 config.js 后重编译 |
+
+---
+
+**文档版本**: v2.1
+**最后更新**: 2026年11月
 **维护者**: MSDS移动端开发团队
 **更新频率**: 每两周更新一次

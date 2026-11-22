@@ -143,6 +143,72 @@ MSDS 管理后台
 
 ---
 
+## Screens (Mini Program)
+
+### Screen: 认证页（登录 / 注册）
+**Route:** `/pages/login`、`/pages/register`
+**Purpose:** 账号密码登录与注册，是小程序的第一道门面。
+
+#### Layout
+```
+┌─────────────────────────────────┐
+│ [顶部标识条] logo | SAFETY-DB/MSDS | v1.2.0 │
+├─────────────────────────────────┤
+│                                 │
+│        ◇  GHS 菱形标识           │
+│         安全智库                 │
+│   危险化学品安全技术说明书…        │
+│        ▬▬▬ (警示胶带)            │
+│                                 │
+│ ┌─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐ │
+│ │ 身份验证          AUTHENTICATE │ │
+│ │ 账号                ACC-01    │ │
+│ │ [ 👤  请输入账号             ] │ │
+│ │ 密码                PWD-02    │ │
+│ │ [ 🔑  请输入密码         👁  ] │ │
+│ │ 验证码              VER-03    │ │
+│ │ [ ✉  请输入验证码 ] [验证码图 ] │ │
+│ │ [      登  录  →            ] │ │
+│ │ 登录即代表您已阅读并同意        │ │
+│ │ 《用户服务协议》·《隐私政策》   │ │
+│ └─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘ │
+│                                 │
+│ 安全智库 · v1.2.0   GB/T 16483 · 16 部分 │
+└─────────────────────────────────┘
+```
+
+#### 设计规范（GHS 深墨工业风）
+
+| 元素 | 规范 |
+|------|------|
+| 底色 | 深炭黑 `#0B0F15` + 制图纸网格 + 琥珀/红双辉光 |
+| 主强调色 | 危险信号琥珀 `#FFB020`（聚焦下划线、按钮、链接） |
+| GHS 标识 | 白底 `#F4F6F9` + 红边 `#E5484D` 菱形，内置火焰象形图 |
+| 主文字 / 次文字 | `#EEF2F7` / `#98A3B2` |
+| 面板 | `#191F29` 实底 + 1px 发丝边 + 四角技术裁切标记 |
+| 输入框 | `#1E2530` 底，聚焦时琥珀描边 + 底部下划线自左生长 |
+| 主按钮 | 琥珀实底 + 45° 斜纹（危险胶带质感）+ 深色文字 |
+| 等宽标签 | 字段右上角 `ACC-01 / PWD-02 / VER-03` 技术编号 |
+
+#### States
+| State | Appearance | Trigger |
+|-------|------------|---------|
+| Default | 页面加载，元素自下而上错峰浮现 | 页面进入 |
+| Focus | 输入框琥珀描边 + 底部下划线生长 + 图标转琥珀 | 字段聚焦 |
+| Press | 按钮缩放 0.985，箭头右移 | 按钮按下 |
+| Error | `$modal.msgError` 提示，验证码自动刷新 | 登录/注册校验失败 |
+
+#### 实现约定
+
+- 共享样式：`wechatapps/RuoYi-Msds-App/static/scss/auth.scss`（色板、字体栈、面板、字段、按钮）。
+- `page` 级背景写在**非 scoped** 样式块，否则 `page[data-v-x]` 匹配不到根节点。
+- 原生 `<input>` 需显式 `background-color: transparent`；flex 子项需 `min-width: 0`。
+- 登录/注册页 `navigationStyle: custom`，状态栏高度由 `uni.getSystemInfoSync().statusBarHeight` 补齐。
+- **注册入口**「立即注册」由 `config.js` 的 `appInfo.allowRegister` 控制（默认 `false`）；
+  权威开关在后端 `sys_config` 的 `sys.account.registerUser`，两处需同步——
+  后端为 `false` 时即便前端放出入口，`POST /register` 也会返回「当前系统没有开启注册功能！」。
+- 视觉稿：`aboutproject/UX_Spec/preview/auth-login.html`、`auth-register.html`（浏览器直接打开）。
+
 ## Future Evolution Features (未来演进)
 
 ### 1. IoT 硬件联动 (Smart Cabinet)
@@ -162,3 +228,4 @@ MSDS 管理后台
 - **Color**: 
   - 主色: RuoYi 蓝色 (#1890FF)
   - 警示色: 危险 (红色 #f5222d), 警告 (橙色 #faad14)
+  - 认证页（小程序）: 深炭黑底 `#0B0F15`，警示色升级为危险琥珀 `#FFB020` + GHS 红 `#E5484D`（与危化品语义对齐）

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方案 B · 皓白实验记录 | 安全智库 移动端视觉方案</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+ --paper:#F5F2EA; --card:#FFFDF8; --ink:#1C1B18; --ink2:#4A463D; --mute:#8C8677;
+ --rule:#DCD5C4; --rule2:#C7BFA9; --blue:#1B4F8C; --blue-soft:rgba(27,79,140,.08);
+ --red:#B23A32; --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+ --mono:"SF Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+}
+html{-webkit-font-smoothing:antialiased}
+body{background:#E6E1D6;font-family:var(--sans);color:var(--ink);min-height:100vh}
+.board{max-width:1400px;margin:0 auto;padding:64px 48px 96px}
+.bhead{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:end;padding-bottom:26px;border-bottom:1px solid var(--rule2)}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.26em;color:var(--blue);text-transform:uppercase}
+.bhead h1{font-family:var(--serif);font-size:42px;font-weight:700;letter-spacing:2px;margin:16px 0 12px}
+.bhead h1 em{font-style:normal;color:var(--blue)}
+.bhead p{max-width:620px;font-size:14px;line-height:1.85;color:var(--ink2)}
+.bmeta{font-family:var(--mono);font-size:10.5px;color:var(--mute);letter-spacing:.14em;text-align:right;line-height:2;white-space:nowrap}
+.sw{display:flex;gap:0;width:fit-content;margin-top:24px;border:1px solid var(--rule2)}
+.sw i{width:34px;height:34px;display:block}
+.phones{display:flex;gap:44px;justify-content:center;flex-wrap:wrap;margin:56px 0 8px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:18px}
+.cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
+.phone{width:375px;height:812px;border-radius:46px;background:#1b1a17;padding:11px;box-shadow:0 40px 80px -24px rgba(60,52,36,.55),0 0 0 1px rgba(0,0,0,.25)}
+.screen{width:100%;height:100%;border-radius:36px;overflow:hidden;position:relative;display:flex;flex-direction:column;
+ background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.scr{position:relative;z-index:2;display:flex;flex-direction:column;height:100%}
+.statusbar{height:44px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-family:var(--mono);font-size:12px;color:var(--ink2)}
+.sig{display:flex;align-items:center;gap:2.5px;color:var(--ink2)}
+.bar{display:block;width:2.5px;background:currentColor;border-radius:.5px}
+.b1{height:4px}.b2{height:6px}.b3{height:8px}.b4{height:10px}
+.navbar{flex:0 0 auto;padding:2px 22px 14px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:4px}
+.brand small{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.2em;color:var(--mute);font-weight:400;margin-top:4px;letter-spacing:.16em}
+.icbtn{width:32px;height:32px;display:grid;place-items:center;color:var(--ink2);border-bottom:1px solid var(--rule2)}
+.body{flex:1;overflow-y:auto;padding:0 22px 26px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.arch{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--mute);padding:10px 0 12px;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
+h2.hero{font-family:var(--serif);font-size:33px;line-height:1.35;font-weight:700;letter-spacing:3px;margin:26px 0 12px}
+h2.hero em{font-style:normal;color:var(--blue)}
+.lead{font-size:13px;line-height:1.9;color:var(--ink2);margin-bottom:24px}
+.search{display:flex;align-items:center;gap:10px;border-bottom:1.5px solid var(--ink);padding:11px 2px;color:var(--ink2)}
+.search input{flex:1;background:none;border:0;outline:0;font-family:var(--sans);font-size:14px;color:var(--ink)}
+.search input::placeholder{color:var(--mute)}
+.metrics{display:flex;margin:24px 0 28px;border-bottom:1px solid var(--rule)}
+.metrics div{flex:1;padding:0 0 16px}
+.metrics div+div{padding-left:16px;border-left:1px solid var(--rule)}
+.metrics b{display:block;font-family:var(--serif);font-size:26px;font-weight:700;letter-spacing:.5px}
+.metrics span{display:block;font-size:11px;color:var(--mute);margin-top:5px;letter-spacing:.06em}
+.sec{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}
+.sec h3{font-family:var(--serif);font-size:15.5px;font-weight:700;letter-spacing:2px}
+.sec em{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--mute);text-transform:uppercase}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;margin-bottom:28px;border-top:1px solid var(--rule)}
+.act{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid var(--rule);transition:padding .3s ease}
+.act:hover{padding-left:6px}
+.act .tx{font-size:13.5px}
+.act .tx small{display:block;font-size:10.5px;color:var(--mute);margin-top:3px;letter-spacing:.04em}
+.act .ic{color:var(--blue);flex:0 0 auto}
+.rec{display:flex;align-items:center;gap:13px;padding:13px 2px;border-bottom:1px solid var(--rule)}
+.rec .no{font-family:var(--mono);font-size:10px;color:var(--mute);width:16px}
+.rec .nm{font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:1px}
+.rec .en{font-family:var(--mono);font-size:9.5px;color:var(--mute);letter-spacing:.06em;margin-top:3px}
+.rec .cas{margin-left:auto;text-align:right;font-family:var(--mono);font-size:10px;color:var(--ink2);letter-spacing:.04em}
+.rec .cas small{display:block;color:var(--mute);font-size:9px;margin-top:4px}
+.ghs{display:inline-block;flex:0 0 auto}
+.ghs svg{width:100%;height:100%;display:block}
+.tag{font-family:var(--mono);font-size:9px;letter-spacing:.1em;padding:2px 6px;border:1px solid var(--rule2);color:var(--ink2);border-radius:2px;white-space:nowrap}
+.tag.r{color:var(--red);border-color:rgba(178,58,50,.45)}
+.tag.b{color:var(--blue);border-color:rgba(27,79,140,.4);background:var(--blue-soft)}
+.tabbar{flex:0 0 auto;height:76px;border-top:1px solid var(--ink);display:flex;background:rgba(245,242,234,.95);backdrop-filter:blur(14px)}
+.tabbar div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:10px;color:var(--mute);letter-spacing:.1em}
+.tabbar div.on{color:var(--blue)}
+.tabbar div.on .ic{filter:none}
+.navbar2{display:flex;align-items:center;gap:10px;padding:4px 22px 16px}
+.navbar2 .ttl{font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:2px}
+.navbar2 .icbtn{margin-left:auto}
+.crumb{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--mute);padding-bottom:14px;border-bottom:1px solid var(--rule);margin-bottom:6px}
+.filt{display:flex;flex-wrap:wrap;gap:14px;padding:12px 0 12px;font-size:12.5px;color:var(--mute);border-bottom:1px solid var(--rule)}
+.filt .on{color:var(--ink);font-weight:600}
+.filt .dot{color:var(--rule2)}
+.res{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--mute);display:flex;justify-content:space-between;padding:14px 0 4px}
+.entry{padding:15px 2px;border-bottom:1px solid var(--rule);display:flex;gap:12px;align-items:flex-start;transition:background .3s}
+.entry:hover{background:rgba(27,79,140,.04)}
+.entry .nm{font-family:var(--serif);font-size:16.5px;font-weight:700;letter-spacing:1px}
+.entry .en{font-family:var(--mono);font-size:9.5px;color:var(--mute);letter-spacing:.05em;margin-top:4px}
+.entry .tags{display:flex;gap:6px;margin-top:8px}
+.title{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:4px;margin:20px 0 4px}
+.sub{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ink2)}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin:18px 0 20px;border-top:1px solid var(--ink)}
+.meta div{padding:11px 0;border-bottom:1px solid var(--rule)}
+.meta dt{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--mute)}
+.meta dd{font-size:13px;margin-top:5px}
+.ghsbox{display:flex;gap:16px;align-items:center;padding:16px;border:1px solid var(--rule2);background:var(--card);margin-bottom:20px}
+.ghsbox .nm2{font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:2px}
+.ghsbox .code{font-family:var(--mono);font-size:9.5px;color:var(--mute);letter-spacing:.12em;margin-top:5px}
+.ghsbox .h{text-align:right}
+.ghsbox .h b{font-family:var(--mono);font-size:13px;color:var(--red)}
+.ghsbox .h span{display:block;font-size:10.5px;color:var(--ink2);margin-top:4px;white-space:nowrap}
+.hp{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--rule);font-size:12.5px;align-items:baseline}
+.hp .c{font-family:var(--mono);font-size:11px;color:var(--blue);width:104px;flex:0 0 auto}
+.hp .t{color:var(--ink2)}
+.toc{display:flex;align-items:baseline;gap:8px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:13px}
+.toc .n{font-family:var(--mono);font-size:10px;color:var(--blue);width:20px}
+.toc .lead2{flex:1;border-bottom:1px dotted var(--rule2);transform:translateY(-3px)}
+.toc .pg{font-family:var(--mono);font-size:10px;color:var(--mute)}
+.stamp{width:74px;height:74px;border:1.5px solid var(--red);border-radius:50%;display:grid;place-items:center;text-align:center;color:var(--red);transform:rotate(-9deg);opacity:.82;flex:0 0 auto}
+.stamp span{font-family:var(--serif);font-size:12px;letter-spacing:1px;line-height:1.4;display:block}
+.stamp small{font-family:var(--mono);font-size:7px;letter-spacing:.1em}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:64px;background:var(--rule2);border:1px solid var(--rule2)}
+.notes section{background:var(--paper);padding:28px 26px}
+.notes h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;color:var(--blue);text-transform:uppercase;margin-bottom:14px}
+.notes p{font-size:13px;line-height:1.9;color:var(--ink2)}
+.notes li{font-size:12.5px;line-height:1.9;color:var(--ink2);list-style:none;padding-left:15px;position:relative}
+.notes li::before{content:"§";position:absolute;left:0;color:var(--blue)}
+@media(max-width:1200px){.phones{gap:26px}.notes{grid-template-columns:1fr}}
+
+/* ---------- 入场动效（分级上浮） ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.slot{opacity:0;animation:rise .75s cubic-bezier(.22,.85,.24,1) forwards}
+.slot:nth-of-type(1){animation-delay:.06s}
+.slot:nth-of-type(2){animation-delay:.20s}
+.slot:nth-of-type(3){animation-delay:.34s}
+.body>*{opacity:0;animation:rise .6s cubic-bezier(.22,.85,.24,1) forwards}
+.body>*:nth-child(1){animation-delay:.05s}
+.body>*:nth-child(2){animation-delay:.11s}
+.body>*:nth-child(3){animation-delay:.17s}
+.body>*:nth-child(4){animation-delay:.23s}
+.body>*:nth-child(5){animation-delay:.29s}
+.body>*:nth-child(6){animation-delay:.35s}
+.body>*:nth-child(n+7){animation-delay:.41s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important}}
+html.static *{animation:none!important;opacity:1!important;transition:none!important}
+
+</style>
+</head>
+<body>
+<script>if(location.search.indexOf('static')>-1){document.documentElement.classList.add('static')}</script>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.6"/><path d="M15.8 15.8L20.5 20.5"/></symbol>
+ <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5V6a2 2 0 012-2h2.5M15.5 4H18a2 2 0 012 2v2.5M20 15.5V18a2 2 0 01-2 2h-2.5M8.5 20H6a2 2 0 01-2-2v-2.5M4 12h16"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.8l2.5 5.1 5.6.8-4 4 .9 5.6L12 16.6 6.9 19.3l1-5.6-4.1-4 5.7-.8z"/></symbol>
+ <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 16.5h4"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.4L12 4l8 6.4V19a1.6 1.6 0 01-1.6 1.6H5.6A1.6 1.6 0 014 19z"/><path d="M9.6 20.6v-5.4h4.8v5.4"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="6.4" height="6.4" rx="1.3"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="1.3"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="1.3"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="1.3"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="3.7"/><path d="M4.6 20c1.4-4.1 4-6.1 7.4-6.1s6 2 7.4 6.1"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5L8 12l6.5 7"/></symbol>
+ <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h9M18.5 7H20M4 12h3.5M13 12h7M4 17h8.5M17.5 17H20"/><circle cx="15.4" cy="7" r="2.1"/><circle cx="9.9" cy="12" r="2.1"/><circle cx="14.9" cy="17" r="2.1"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4.2-4.2M12 15l4.2-4.2M5 17.5v1a2 2 0 002 2h10a2 2 0 002-2v-1"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.2A2.2 2.2 0 016.2 3H20v16H6.2A2.2 2.2 0 004 21.2z"/><path d="M4 19a2.2 2.2 0 012.2-2.2H20"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.4-2.9 8.2-7 9.8-4.1-1.6-7-5.4-7-9.8V5.8z"/><path d="M9.2 12l2 2 3.8-4"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.4V12l3.2 2"/></symbol>
+ <symbol id="i-wifi" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 7.5a15 15 0 0120 0M6.2 12a9.4 9.4 0 0111.6 0M10.3 16.3a4.2 4.2 0 013.4 0"/></symbol>
+ <symbol id="i-batt" viewBox="0 0 26 13" fill="none" stroke="currentColor"><rect x=".6" y=".6" width="21" height="11.8" rx="3"/><rect x="2.6" y="2.6" width="15" height="7.8" rx="1.4" fill="currentColor" stroke="none"/><path d="M23.4 4.6v3.8" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="ghs-flame" viewBox="0 0 100 100"><path d="M50 14c9 12 18 19 18 33 0 6-1.7 11.5-4.6 15.6 1.2-7.4-1-13.8-5.4-19-5.4 7.4-9.8 11.6-13 17.8-3.2 6.2-2 13.4 2.2 18.6-10.6-2.2-17.2-10.8-17.2-21.2 0-6.4 2.2-11.6 5.6-16.8-.2 4.2 1 7.4 4 10-1.2-12.6.8-25 10.4-38z" fill="#111"/></symbol>
+ <symbol id="ghs-excl" viewBox="0 0 100 100"><rect x="42" y="16" width="16" height="42" rx="2" fill="#111"/><circle cx="50" cy="74" r="9" fill="#111"/></symbol>
+ <symbol id="ghs-oxid" viewBox="0 0 100 100"><path d="M50 8c7 9 14 15 14 25 0 4.4-1.2 8.4-3.2 11.6.9-5.2-.7-9.8-3.8-13.4-3.8 5.2-6.9 8.2-9.2 12.6-2.2 4.4-1.4 9.4 1.6 13-7.4-1.6-12-7.6-12-15 0-4.6 1.6-8.2 4-11.8-.2 3 .8 5.2 2.8 7-1-9 1-18 7.8-29z" fill="#111"/><circle cx="50" cy="74" r="15" fill="none" stroke="#111" stroke-width="6"/></symbol>
+ <symbol id="ghs-corr" viewBox="0 0 100 100"><g stroke="#111" stroke-width="6" fill="none" stroke-linecap="round"><path d="M26 20v26a16 16 0 0016 16"/><path d="M26 46h20"/></g><path d="M42 62c2 4 3 6 3 8a3 3 0 01-6 0c0-2 1-4 3-8z" fill="#111"/><path d="M50 70c1.6 3 2.4 4.4 2.4 6a2.4 2.4 0 01-4.8 0c0-1.6.8-3 2.4-6z" fill="#111"/><path d="M20 84h60v8H20z" fill="#111"/><path d="M26 84l6 8M42 84l6 8M58 84l6 8" stroke="#fff" stroke-width="2.5"/></symbol>
+ <symbol id="ghs-env" viewBox="0 0 100 100"><g stroke="#111" stroke-width="6" fill="none" stroke-linecap="round"><path d="M28 86V56"/><path d="M28 62l-12-10M28 70l13-11M28 78l-14-8"/></g><path d="M40 86h34" stroke="#111" stroke-width="6" stroke-linecap="round"/><path d="M52 74c0-8 7-13 16-13 8 0 13 5 13 11 0 7-6 12-15 12-4 0-7-1-9-2l-7 4z" fill="#111"/></symbol>
+</defs></svg>
+<div class="board">
+ <header class="bhead">
+  <div>
+   <div class="eyebrow">MSDS 安全智库 · Mobile Style Study 02</div>
+   <h1>方案 B · <em>皓白实验记录</em></h1>
+   <p>把 MSDS 当成一份要被引用、被归档的学术档案。纸白底、衬线标题、发丝分隔线、编号与目录系统，像一本装订好的实验记录册——最像"高校实验室"的一条路。</p>
+   <div class="sw"><i style="background:#F5F2EA"></i><i style="background:#FFFDF8"></i><i style="background:#1C1B18"></i><i style="background:#1B4F8C"></i><i style="background:#B23A32"></i><i style="background:#8C8677"></i></div>
+  </div>
+  <div class="bmeta">ACCENT · #1B4F8C<br>SURFACE · PAPER / HAIRLINE RULE<br>TYPE · SERIF TITLE + MONO LABEL<br>MOTION · 03</div>
+ </header>
+
+ <div class="phones">
+  <div class="slot"><div class="cap">01 · 首页 / HOME</div><div class="phone"><div class="screen"><div class="scr">
+   <div class="statusbar"><span>9:41</span><span class="sig"><i class="bar b1"></i><i class="bar b2"></i><i class="bar b3"></i><i class="bar b4"></i><svg width="14" height="11" style="margin:0 4px"><use href="#i-wifi"/></svg><svg width="24" height="12"><use href="#i-batt"/></svg></span></div>
+   <div class="navbar"><div class="brand">安全智库<small>SAFETY ARCHIVE · NO. 2845</small></div><span class="icbtn"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-sliders"/></svg></span></div>
+   <div class="body">
+    <div class="arch"><span>MSDS_CN · 第四版</span><span>2024 修订</span></div>
+    <h2 class="hero">化学品安全<br><em>数据档案</em></h2>
+    <p class="lead">全库收录 2,845 份安全技术说明书，随查随引。支持名称、CAS 号与 UN 号检索，含 GHS 危险性分类、应急处置与法规依据。</p>
+    <div class="search"><svg class="ic " width="17" height="17" aria-hidden="true"><use href="#i-search"/></svg><input placeholder="搜索化学品名称或 CAS 号"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-scan"/></svg></div>
+    <div class="metrics">
+     <div><b>2,845</b><span>文档总量</span></div>
+     <div><b>1,206</b><span>危化品</span></div>
+     <div><b>12,846</b><span>本月检索</span></div>
+    </div>
+    <div class="sec"><h3>常用功能</h3><em>Quick Access</em></div>
+    <div class="acts">
+     <div class="act"><svg class="ic ic" width="19" height="19" aria-hidden="true"><use href="#i-scan"/></svg><div class="tx">扫码查阅<small>扫描化学品二维码</small></div></div>
+     <div class="act"><svg class="ic ic" width="19" height="19" aria-hidden="true"><use href="#i-search"/></svg><div class="tx">分类检索<small>按危险性类别筛选</small></div></div>
+     <div class="act"><svg class="ic ic" width="19" height="19" aria-hidden="true"><use href="#i-star"/></svg><div class="tx">我的收藏<small>已收藏 12 份文档</small></div></div>
+     <div class="act"><svg class="ic ic" width="19" height="19" aria-hidden="true"><use href="#i-book"/></svg><div class="tx">法规标准<small>GB / GHS 依据条文</small></div></div>
+    </div>
+    <div class="sec"><h3>最近查阅</h3><em>Recent</em></div>
+    <div class="rec"><span class="no">01</span><span class="ghs" style="width:24px;height:24px"><svg viewBox="0 0 100 100"><g transform="rotate(45 50 50)"><rect x="13" y="13" width="74" height="74" fill="#fff" stroke="#E5484D" stroke-width="5"/></g><g transform="translate(12 12) scale(0.76)"><use href="#ghs-corr"/></g></svg></span><div><div class="nm">硫酸</div><div class="en">SULFURIC ACID</div></div><div class="cas">7664-93-9<small>11-24 查阅</small></div></div>
+    <div class="rec"><span class="no">02</span><span class="ghs" style="width:24px;height:24px"><svg viewBox="0 0 100 100"><g transform="rotate(45 50 50)"><rect x="13" y="13" width="74" height="74" fill="#fff" stroke="#E5484D" stroke-width="5"/></g><g transform="translate(12 12) scale(0.76)"><use href="#ghs-flame"/></g></svg></span><div><div class="nm">乙醇（无水）</div><div class="en">ETHANOL</div></div><div class="cas">64-17-5<small>11-23 查阅</small></div></div>
+    <div class="rec"><span class="no">03</span><span class="ghs" style="width:24px;height:24px"><svg viewBox="0 0 100 100"><g transform="rotate(45 50 50)"><rect x="13" y="13" width="74" height="74" fill="#fff" stroke="#E5484D" stroke-width="5"/></g><g transform="translate(12 12) scale(0.76)"><use href="#ghs-oxid"/></g></svg></span><div><div class="nm">硝酸</div><div class="en">NITRIC ACID</div></div><div class="cas">7697-37-2<small>11-21 查阅</small></div></div>
+   </div>
+   <div class="tabbar"><div class="on"><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-home"/></svg><span>首页</span></div><div class=""><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-search"/></svg><span>检索</span></div><div class=""><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg><span>工作台</span></div><div class=""><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-user"/></svg><span>我的</span></div></div>
+  </div></div></div></div>
+
+  <div class="slot"><div class="cap">02 · 检索结果 / SEARCH</div><div class="phone"><div class="screen"><div class="scr">
+   <div class="statusbar"><span>9:41</span><span class="sig"><i class="bar b1"></i><i class="bar b2"></i><i class="bar b3"></i><i class="bar b4"></i><svg width="14" height="11" style="margin:0 4px"><use href="#i-wifi"/></svg><svg width="24" height="12"><use href="#i-batt"/></svg></span></div>
+   <div class="navbar2"><span class="icbtn"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-back"/></svg></span><span class="ttl">检索结果</span><span class="icbtn"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-sliders"/></svg></span></div>
+   <div class="body">
+    <div class="search" style="margin-bottom:4px"><svg class="ic " width="17" height="17" aria-hidden="true"><use href="#i-search"/></svg><input value="硫酸"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-scan"/></svg></div>
+    <div class="filt"><span class="on">全部 12</span><span class="dot">·</span><span>腐蚀</span><span class="dot">·</span><span>易燃</span><span class="dot">·</span><span>氧化剂</span></div>
+    <div class="res"><span>12 RESULTS</span><span>相关度 ↓</span></div>
+    <div class="entry"><span class="no" style="font-family:var(--mono);font-size:10px;color:var(--mute);margin-top:5px">01</span><span class="ghs" style="width:26px;height:26px"><svg viewBox="0 0 100 100"><g transform="rotate(45 50 50)"><rect x="13" y="13" width="74" height="74" fill="#fff" stroke="#E5484D" stroke-width="5"/></g><g transform="translate(12 12) scale(0.76)"><use href="#ghs-corr"/></g></svg></span><div><div class="nm">硫酸</div><div class="en">SULFURIC ACID · CAS 7664-93-9</div><div class="tags"><span class="tag r">GHS05 腐蚀</span><span class="tag">H314</span></div></div></div>
+    <div class="entry"><span class="no" style="font-family:var(--mono);font-size:10px;color:var(--mute);margin-top:5px">02</span><span class="ghs" style="width:26px;height:26px"><svg viewBox="0 0 100 100"><g transform="rotate(45 50 50)"><rect x="13" y="13" width="74" height="74" fill="#fff" stroke="#E5484D" stroke-width="5"/></g><g transform="translate(12 12) scale(0.76)"><use href="#ghs-env"/></g></svg></span><div><div class="nm">硫酸镉</div><div class="en">CADMIUM SULFATE · CAS 10101-97-0</div><div class="tags"><span class="tag r">GHS09 环境危害</span><span class="tag">H410</span></div></div></div>
+    <div class="entry"><span class="no" style="font-family:var(--mono);font-size:10px;color:var(--mute);margin-top:5px">03</span><span class="ghs" style="width:26px;height:26px"><svg viewBox="0 0 100 100"><g transform="rotate(45 50 50)"><rect x="13" y="13" width="74" height="74" fill="#fff" stroke="#E5484D" stroke-width="5"/></g><g transform="translate(12 12) scale(0.76)"><use href="#ghs-corr"/></g></svg></span><div><div class="nm">硫酸亚铁</div><div class="en">FERROUS SULFATE · CAS 7722-99-7</div><div class="tags"><span class="tag r">GHS05 腐蚀</span><span class="tag">H302</span></div></div></div>
+    <div class="entry"><span class="no" style="font-family:var(--mono);font-size:10px;color:var(--mute);margin-top:5px">04</span><span class="ghs" style="width:26px;height:26px"><svg viewBox="0 0 100 100"><g transform="rotate(45 50 50)"><rect x="13" y="13" width="74" height="74" fill="#fff" stroke="#E5484D" stroke-width="5"/></g><g transform="translate(12 12) scale(0.76)"><use href="#ghs-flame"/></g></svg></span><div><div class="nm">硫酸亚铁铵</div><div class="en">MOHO'S SALT · CAS 10101-97-0</div><div class="tags"><span class="tag">H315</span></div></div></div>
+    <div class="entry"><span class="no" style="font-family:var(--mono);font-size:10px;color:var(--mute);margin-top:5px">05</span><span class="ghs" style="width:26px;height:26px"><svg viewBox="0 0 100 100"><g transform="rotate(45 50 50)"><rect x="13" y="13" width="74" height="74" fill="#fff" stroke="#E5484D" stroke-width="5"/></g><g transform="translate(12 12) scale(0.76)"><use href="#ghs-corr"/></g></svg></span><div><div class="nm">硫酸镁</div><div class="en">MAGNESIUM SULFATE · CAS 7487-88-9</div><div class="tags"><span class="tag b">低危</span></div></div></div>
+   </div>
+   <div class="tabbar"><div class=""><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-home"/></svg><span>首页</span></div><div class="on"><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-search"/></svg><span>检索</span></div><div class=""><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg><span>工作台</span></div><div class=""><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-user"/></svg><span>我的</span></div></div>
+  </div></div></div></div>
+
+  <div class="slot"><div class="cap">03 · MSDS 详情 / DETAIL</div><div class="phone"><div class="screen"><div class="scr">
+   <div class="statusbar"><span>9:41</span><span class="sig"><i class="bar b1"></i><i class="bar b2"></i><i class="bar b3"></i><i class="bar b4"></i><svg width="14" height="11" style="margin:0 4px"><use href="#i-wifi"/></svg><svg width="24" height="12"><use href="#i-batt"/></svg></span></div>
+   <div class="navbar2"><span class="icbtn"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-back"/></svg></span><span class="ttl">安全技术说明书</span><span class="icbtn"><svg class="ic " width="18" height="18" aria-hidden="true"><use href="#i-down"/></svg></span></div>
+   <div class="body">
+    <div class="arch"><span>DOC · MS-2024-0371</span><span>版本 2024.3</span></div>
+    <div style="display:flex;gap:14px;align-items:flex-start;margin-top:18px">
+     <div style="flex:1">
+      <div class="title" style="margin-top:0">硫酸</div>
+      <div class="sub">SULFURIC ACID · CAS 7664-93-9</div>
+     </div>
+     <div class="stamp"><span>安全智库<small>VERIFIED</small></span></div>
+    </div>
+    <dl class="meta">
+     <div><dt>CAS 编号</dt><dd>7664-93-9</dd></div>
+     <div><dt>UN 编号</dt><dd>UN 1830</dd></div>
+     <div><dt>化学类别</dt><dd>无机酸</dd></div>
+     <div><dt>签发日期</dt><dd>2024-03-12</dd></div>
+    </dl>
+    <div class="ghsbox">
+     <span class="ghs" style="width:46px;height:46px"><svg viewBox="0 0 100 100"><g transform="rotate(45 50 50)"><rect x="13" y="13" width="74" height="74" fill="#fff" stroke="#E5484D" stroke-width="5"/></g><g transform="translate(12 12) scale(0.76)"><use href="#ghs-corr"/></g></svg></span>
+     <div><div class="nm2">腐蚀</div><div class="code">GHS05 · SKIN CORROSION</div></div>
+     <div class="h" style="margin-left:auto"><b>H314</b><span>严重皮肤灼伤</span></div>
+    </div>
+    <div class="sec"><h3>危险性说明</h3><em>Hazard</em></div>
+    <div class="hp"><span class="c">H314</span><span class="t">造成严重皮肤灼伤和眼损伤</span></div>
+    <div class="sec" style="margin-top:20px"><h3>防范说明</h3><em>Precaution</em></div>
+    <div class="hp"><span class="c">P280</span><span class="t">戴防护手套、防护眼罩 / 防护服</span></div>
+    <div class="hp"><span class="c">P305+P351</span><span class="t">如进入眼睛，用水小心冲洗几分钟</span></div>
+    <div class="hp"><span class="c">P310</span><span class="t">立即呼叫解毒中心 / 医生</span></div>
+    <div class="sec" style="margin-top:20px"><h3>章节目录</h3><em>16 Sections</em></div>
+    <div class="toc"><span class="n">01</span><span>化学品及企业标识</span><span class="lead2"></span><span class="pg">P1</span></div>
+    <div class="toc"><span class="n">02</span><span>危险性概述</span><span class="lead2"></span><span class="pg">P2</span></div>
+    <div class="toc"><span class="n">05</span><span>消防措施</span><span class="lead2"></span><span class="pg">P5</span></div>
+    <div class="toc"><span class="n">16</span><span>其他信息</span><span class="lead2"></span><span class="pg">P16</span></div>
+   </div>
+   <div class="tabbar"><div class=""><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-home"/></svg><span>首页</span></div><div class="on"><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-search"/></svg><span>检索</span></div><div class=""><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg><span>工作台</span></div><div class=""><svg class="ic " width="20" height="20" aria-hidden="true"><use href="#i-user"/></svg><span>我的</span></div></div>
+  </div></div></div></div>
+ </div>
+
+ <div class="notes">
+  <section><h4>视觉主张</h4><p>纸白底 + 墨色宋体标题，像一份被认真装订的学术档案。不靠阴影与渐变，全靠发丝线、留白、编号和一点朱红印章建立"贵气"。</p></section>
+  <section><h4>质感来源</h4><ul><li>5% 纸纹噪点叠加，模拟扫描件</li><li>目录式点线引导（leader dot）排版</li><li>宋体大标题 + 等宽小标签的双字体系统</li><li>朱红圆章作为唯一暖色与"已核验"信号</li></ul></section>
+  <section><h4>动效与交互</h4><ul><li>列表条目 hover 浮起淡蓝底</li><li>功能项左移 4px，纸面翻动感</li><li>印章常驻微斜，强化"人工核签"</li></ul></section>
+ </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,892 @@
+/* ==========================================================================
+ * 旧版页面 → L2「实验室准入证」统一收口层
+ * 用法：在页面 scoped 样式块内 @import 本文件
+ * 作用：抹掉旧版渐变/毛玻璃/外网背景图/大圆角/通用西文字体，
+ *       统一为纸白底 + 发丝线 + 宋体标题 + 学术蓝/朱红
+ * 注意：本层用 !important 压过页面 scoped 样式，属一次性收口，
+ *       新增页面请直接用 theme.scss 的全局类，不要依赖本文件。
+ * ========================================================================== */
+@import "./vars.scss";
+
+/* ==========================================================================
+ * 0. 页面骨架：纸白底 + 中文字体栈
+ * ========================================================================== */
+.page-container,
+.with-back,
+.scan-page,
+.about-container,
+.help-container,
+.about-detail-container,
+.help-detail-container,
+.pwd-retrieve-container,
+.notice-detail-container,
+.favorites-container,
+.history-container {
+  background-color: $paper !important;
+  /* 旧页面写死了 Roboto / Helvetica / Arial，统一回中文黑体栈 */
+  font-family: $sans !important;
+  color: $ink !important;
+}
+
+/* 内容容器：统一内边距与层级 */
+.content,
+.content-area,
+.content-wrapper,
+.container {
+  position: relative;
+  z-index: 1;
+  background-color: transparent !important;
+  padding: 30rpx !important;
+  padding-bottom: calc(60rpx + env(safe-area-inset-bottom)) !important;
+}
+
+/* 外网背景图 / 渐变 / 毛玻璃：一律抹平 */
+.unsplash,
+.glass-bg,
+.bg-gradient,
+.header-bg-anim,
+.scan-overlay {
+  background-image: none !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+/* ==========================================================================
+ * 1. 导航栏
+ * ========================================================================== */
+.custom-navbar,
+.nav-bar {
+  background-color: rgba(242, 239, 231, 0.96) !important;
+  border-bottom: 1px solid $rule !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.navbar-content,
+.nav-content {
+  background: transparent !important;
+  height: 88rpx !important;
+}
+
+.nav-title {
+  color: $ink !important;
+  font-family: $serif !important;
+  font-weight: 600 !important;
+  letter-spacing: 4rpx !important;
+}
+
+.back-text {
+  color: $ink-2 !important;
+  font-size: 26rpx !important;
+  font-family: $sans !important;
+}
+
+.nav-left,
+.nav-right {
+  width: 72rpx !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.back-btn,
+.control-btn {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* ==========================================================================
+ * 2. 卡片层：白纸面 + 发丝线，不用大圆角白卡
+ * ========================================================================== */
+.glass-card,
+.glass-card-sm,
+.glass-card-top,
+.info-card,
+.document-section,
+.section-container,
+.settings-group,
+.list-card,
+.category-section,
+.recent-searches,
+.history-section,
+.form-container,
+.section-group,
+.result-card,
+.favorite-card,
+.history-card,
+.notice-header,
+.document-header,
+.chemical-header {
+  background-color: $paper-2 !important;
+  border: 1px solid $rule !important;
+  border-radius: $radius !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 详情页头：原为蓝底渐变大圆角 */
+.chemical-header {
+  color: $ink !important;
+  padding: 30rpx !important;
+  margin-bottom: 30rpx !important;
+}
+
+.header-top-row {
+  margin-bottom: 20rpx !important;
+}
+
+.name-section {
+  margin-bottom: 16rpx !important;
+}
+
+/* ==========================================================================
+ * 3. 标题层：宋体中文 + 弱化英文副标
+ * ========================================================================== */
+.card-header,
+.section-header,
+.header-basic,
+.header-physical,
+.header-danger,
+.category-head {
+  background: transparent !important;
+  color: $ink !important;
+  border-bottom: 1px solid $rule !important;
+  box-shadow: none !important;
+}
+
+.section-title,
+.title,
+.app-name,
+.about-title,
+.question-title,
+.notice-title,
+.settings-group-title {
+  color: $ink !important;
+  font-family: $serif !important;
+  font-weight: 600 !important;
+  letter-spacing: 2rpx !important;
+}
+
+.subtitle,
+.category-tip,
+.about-meta,
+.question-meta,
+.notice-info,
+.settings-subtitle {
+  color: $ink-3 !important;
+  font-family: $mono !important;
+  font-size: 19rpx !important;
+  letter-spacing: 2rpx !important;
+}
+
+/* ==========================================================================
+ * 4. 列表行：发丝线，不做卡片
+ * ========================================================================== */
+.result-item,
+.recent-item,
+.doc-item,
+.history-item,
+.faq-item,
+.notice-item,
+.help-item,
+.about-item,
+.list-item,
+.date-group,
+.section-item,
+.safety-item,
+.aid-item,
+.first-aid-item {
+  background-color: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid $rule !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* 详情页的急救/防护块保留纸面感 */
+.aid-item,
+.first-aid-item {
+  background: $paper-2 !important;
+  border: 1px solid rgba(178, 58, 50, 0.30) !important;
+}
+
+/* 目录式条目 */
+.section-item {
+  padding: 20rpx 0 !important;
+}
+
+.item-dot {
+  background-color: $blue !important;
+  width: 8rpx !important;
+  height: 8rpx !important;
+  border-radius: 50% !important;
+}
+
+/* 日期分组标题 */
+.date-header {
+  border-bottom: 1px solid $rule !important;
+  padding-bottom: 12rpx !important;
+}
+
+.date-title {
+  font-family: $serif !important;
+  color: $ink !important;
+}
+
+.date-count,
+.date-line {
+  color: $ink-3 !important;
+  font-family: $mono !important;
+}
+
+/* ==========================================================================
+ * 5. 图标底色：去掉彩色渐变块
+ * ========================================================================== */
+.header-icon,
+.icon-circle,
+.grid-icon-bg,
+.feature-icon-wrapper,
+.settings-icon,
+.edit-icon,
+.function-icon,
+.row-ic,
+.cell-ic,
+.action-icon-circle,
+.alert-icon,
+.safety-icon,
+.chem-icon-placeholder {
+  background-color: $blue-08 !important;
+  border: 1px solid rgba(27, 79, 140, 0.22) !important;
+  border-radius: $radius !important;
+  box-shadow: none !important;
+}
+
+/* ==========================================================================
+ * 6. 输入与按钮
+ * ========================================================================== */
+.search-box,
+.search-input,
+.search-field,
+.input-box,
+.form-input,
+.form-container input,
+.form-container textarea,
+.custom-row input {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid $rule-2 !important;
+  border-radius: 0 !important;
+  color: $ink !important;
+  font-family: $sans !important;
+  font-size: 28rpx !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: $ink-faint !important;
+}
+
+.search-button,
+.btn-primary,
+.primary-button,
+.submit-btn,
+.confirm-btn,
+.login-btn,
+.action-btn,
+.action-button,
+.btn-download,
+.btn,
+.primary {
+  background-color: $ink !important;
+  color: #F7F4EC !important;
+  border-radius: $radius !important;
+  box-shadow: none !important;
+  border: none !important;
+  font-family: $sans !important;
+  letter-spacing: 4rpx !important;
+}
+
+.secondary-button,
+.btn-line,
+.cancel-btn,
+.secondary,
+.btn-favorite {
+  background: transparent !important;
+  color: $ink !important;
+  border: 1px solid $ink !important;
+  border-radius: $radius !important;
+  box-shadow: none !important;
+}
+
+/* 收藏态：朱红 */
+.btn-favorite.is-active,
+.btn-favorite.is-active .btn-text {
+  color: $red !important;
+  border-color: $red !important;
+}
+
+.btn-group,
+.action-buttons,
+.action-icons,
+.bottom-toolbar {
+  border-top: 1px solid $rule !important;
+  background-color: $paper-2 !important;
+}
+
+.action-icon-btn {
+  background-color: transparent !important;
+  border: 1px solid $rule !important;
+  border-radius: $radius !important;
+  box-shadow: none !important;
+}
+
+/* ==========================================================================
+ * 7. 文字层级
+ * ========================================================================== */
+.result-title,
+.item-title,
+.doc-title,
+.document-title,
+.chemical-name,
+.history-title,
+.faq-title,
+.help-title,
+.chem-name,
+.app-version,
+.copyright,
+.version-info {
+  font-family: $serif !important;
+  color: $ink !important;
+  letter-spacing: 2rpx !important;
+}
+
+.result-subtitle,
+.item-cas,
+.document-subtitle,
+.cas-number,
+.item-time,
+.scan-cas,
+.scan-time,
+.qr-cas,
+.chemical-meta,
+.meta-item,
+.meta-label,
+.meta-value,
+.property-label,
+.property-name,
+.notice-time,
+.notice-type,
+.favorite-time,
+.visit-info,
+.settings-value,
+.tag-info {
+  font-family: $mono !important;
+  color: $ink-3 !important;
+  font-size: 21rpx !important;
+}
+
+.name-en,
+.chem-name-en {
+  color: $ink-3 !important;
+  font-family: $mono !important;
+}
+
+/* ==========================================================================
+ * 8. 标签 / 危险性语义（朱红）
+ * ========================================================================== */
+.result-tag,
+.document-tag,
+.header-tag,
+.category-tag,
+.tag,
+.chip,
+.hazard-tag,
+.chemical-tags .tag,
+.tag-danger,
+.tag-warning {
+  background: transparent !important;
+  border: 1px solid $rule-2 !important;
+  color: $ink-2 !important;
+  border-radius: $radius !important;
+  font-family: $mono !important;
+  font-size: 19rpx !important;
+  box-shadow: none !important;
+}
+
+/* 危险性标签：朱红描边 */
+.tag-danger,
+.danger-level-badge,
+.danger-text {
+  background: $red-10 !important;
+  color: $red !important;
+  border: 1px solid rgba(178, 58, 50, 0.40) !important;
+  border-radius: $radius !important;
+  box-shadow: none !important;
+}
+
+.tag-warning {
+  background: rgba(168, 117, 43, 0.10) !important;
+  color: $amber !important;
+  border: 1px solid rgba(168, 117, 43, 0.38) !important;
+}
+
+.hazard-alert,
+.danger-indicator,
+.hazard-overview-box {
+  background: $red-10 !important;
+  border: 1px solid rgba(178, 58, 50, 0.35) !important;
+  border-left: 4rpx solid $red !important;
+  border-radius: $radius !important;
+  box-shadow: none !important;
+}
+
+.hazard-alert .alert-title,
+.danger-title {
+  color: $red !important;
+}
+
+.hazard-alert .alert-desc,
+.danger-desc,
+.safety-text {
+  color: $ink-2 !important;
+}
+
+.danger-dot.high   { background-color: $red !important; }
+.danger-dot.medium { background-color: $amber !important; }
+.danger-dot.low    { background-color: $green !important; }
+
+/* ==========================================================================
+ * 9. 分类 / 统计 / 其它
+ * ========================================================================== */
+.category-card {
+  background-color: $paper-2 !important;
+  border: 1px solid $rule !important;
+  border-radius: $radius !important;
+  box-shadow: none !important;
+}
+.category-card.active {
+  border-color: $blue !important;
+  background-color: $blue-08 !important;
+}
+
+.card-name {
+  font-family: $serif !important;
+  color: $ink !important;
+}
+
+.card-count,
+.count-text,
+.stat-label {
+  font-family: $mono !important;
+  color: $ink-3 !important;
+}
+
+.count-number,
+.stat-number {
+  font-family: $serif !important;
+  font-weight: 600 !important;
+  color: $ink !important;
+}
+
+.sub-chip,
+.category-tab {
+  background-color: transparent !important;
+  border: 1px solid $rule-2 !important;
+  border-radius: $radius !important;
+  color: $ink-2 !important;
+  font-family: $mono !important;
+  box-shadow: none !important;
+}
+.sub-chip.active,
+.category-tab.active {
+  background-color: $blue !important;
+  border-color: $blue !important;
+  color: #FFFDF8 !important;
+}
+
+.result-count {
+  border-bottom: 1px solid $rule !important;
+  padding-bottom: 14rpx !important;
+}
+
+/* 设置页行 */
+.settings-item {
+  background-color: transparent !important;
+  border-bottom: 1px solid $rule !important;
+}
+
+.settings-title {
+  color: $ink !important;
+}
+
+.user-name {
+  font-family: $serif !important;
+  color: $ink !important;
+}
+
+.user-email {
+  font-family: $mono !important;
+  color: $ink-3 !important;
+}
+
+/* 提示条 */
+.tips {
+  background-color: $blue-08 !important;
+  border: 1px solid rgba(27, 79, 140, 0.22) !important;
+  border-radius: $radius !important;
+}
+.tips-text {
+  color: $ink-2 !important;
+}
+
+/* 分隔线 */
+.divider {
+  background-color: $rule !important;
+  height: 1px !important;
+}
+
+/* 扫码页 */
+.scan-page {
+  background-color: $paper !important;
+}
+.scan-frame {
+  border-color: $blue !important;
+  background: transparent !important;
+}
+.corner {
+  border-color: $blue !important;
+}
+.scan-line {
+  background-color: $blue !important;
+}
+.scan-tips,
+.tip-title {
+  color: $ink !important;
+  font-family: $serif !important;
+}
+.tip-desc {
+  color: $ink-3 !important;
+}
+.result-mask {
+  background-color: rgba(28, 27, 24, 0.45) !important;
+}
+
+/* 空状态 / 加载 */
+.empty-state,
+.empty,
+.no-data,
+.loading-container {
+  color: $ink-3 !important;
+  font-family: $sans !important;
+}
+
+/* ==========================================================================
+ * 10. 详情页（pages/detail、pages/document）
+ * ========================================================================== */
+.card-content,
+.section-content,
+.hazard-section,
+.protection-section {
+  background-color: $paper-2 !important;
+  border: 1px solid $rule !important;
+  border-radius: $radius !important;
+  box-shadow: none !important;
+}
+
+.section-label,
+.header-supplier {
+  font-family: $serif !important;
+  color: $ink !important;
+  letter-spacing: 2rpx !important;
+}
+
+.property-row {
+  border-bottom: 1px solid $rule !important;
+  padding: 18rpx 0 !important;
+}
+
+.property-value {
+  font-family: $mono !important;
+  color: $ink !important;
+}
+
+.hazard-tags,
+.tags-row,
+.document-tags,
+.header-tags {
+  gap: 10rpx !important;
+}
+
+.warning-word-badge {
+  background: $red-10 !important;
+  color: $red !important;
+  border: 1px solid rgba(178, 58, 50, 0.40) !important;
+  border-radius: $radius !important;
+  font-family: $mono !important;
+  box-shadow: none !important;
+}
+
+.bg-red {
+  background-color: $red-10 !important;
+}
+.bg-orange {
+  background-color: rgba(168, 117, 43, 0.10) !important;
+}
+
+/* GHS 危险性图标卡 */
+.ghs-icons-container {
+  gap: 16rpx !important;
+}
+.ghs-icon-card {
+  background-color: $paper-2 !important;
+  border: 1px solid $rule !important;
+  border-radius: $radius !important;
+  box-shadow: none !important;
+}
+.ghs-icon-wrapper {
+  background-color: $blue-08 !important;
+  border: 1px solid rgba(27, 79, 140, 0.22) !important;
+  border-radius: $radius !important;
+  box-shadow: none !important;
+}
+.ghs-label {
+  color: $ink-2 !important;
+  font-family: $mono !important;
+  font-size: 19rpx !important;
+}
+
+/* 急救措施 */
+.first-aid-grid {
+  gap: 16rpx !important;
+}
+.aid-icon-box {
+  background-color: $red-10 !important;
+  border: 1px solid rgba(178, 58, 50, 0.30) !important;
+  border-radius: $radius !important;
+  box-shadow: none !important;
+}
+.aid-info {
+  background-color: $paper-2 !important;
+  border: 1px solid $rule !important;
+  border-radius: $radius !important;
+}
+.aid-title {
+  font-family: $serif !important;
+  color: $ink !important;
+}
+.aid-desc {
+  color: $ink-2 !important;
+}
+
+/* 医生建议 */
+.doctor-advice-box {
+  background-color: $blue-08 !important;
+  border: 1px solid rgba(27, 79, 140, 0.22) !important;
+  border-radius: $radius !important;
+}
+.da-header {
+  font-family: $serif !important;
+  color: $blue !important;
+  letter-spacing: 2rpx !important;
+}
+.da-item {
+  border-bottom: 1px solid $rule !important;
+}
+.da-dot {
+  background-color: $blue !important;
+}
+
+/* 供应商 */
+.supplier-card {
+  background-color: $paper-2 !important;
+  border: 1px solid $rule !important;
+  border-radius: $radius !important;
+  box-shadow: none !important;
+}
+.supplier-name {
+  font-family: $serif !important;
+  color: $ink !important;
+}
+.supplier-phone {
+  font-family: $mono !important;
+  color: $blue !important;
+}
+.btn-contact {
+  background-color: $blue !important;
+  color: #FFFDF8 !important;
+  border-radius: $radius !important;
+  box-shadow: none !important;
+}
+
+/* 相关文档 */
+.related-item {
+  background-color: transparent !important;
+  border-bottom: 1px solid $rule !important;
+}
+.related-name {
+  font-family: $serif !important;
+  color: $ink !important;
+}
+.related-cas {
+  font-family: $mono !important;
+  color: $ink-3 !important;
+}
+
+/* 二维码弹层 */
+.qr-popup-content {
+  background-color: $paper-2 !important;
+  border: 1px solid $rule !important;
+  border-radius: $radius !important;
+}
+.qr-title {
+  font-family: $serif !important;
+  color: $ink !important;
+}
+.qr-close-btn {
+  background-color: transparent !important;
+  border: none !important;
+}
+
+/* ==========================================================================
+ * 11. 收藏 / 历史：选择框、工具条、空状态
+ * ========================================================================== */
+.select-checkbox {
+  border: 1px solid $rule-2 !important;
+  border-radius: 2rpx !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+.select-checkbox.checked {
+  background-color: $blue !important;
+  border-color: $blue !important;
+}
+
+.stats-grid {
+  border-top: 1px solid $rule !important;
+  border-bottom: 1px solid $rule !important;
+}
+.stat-item {
+  border-left: 1px solid $rule !important;
+}
+.stat-divider {
+  background-color: $rule !important;
+}
+
+.toolbar-btn,
+.sort-btn,
+.sort-option,
+.more-tab {
+  background-color: transparent !important;
+  border: 1px solid $rule-2 !important;
+  border-radius: $radius !important;
+  color: $ink-2 !important;
+  font-family: $mono !important;
+  box-shadow: none !important;
+}
+.sort-option.active,
+.more-tab.active {
+  background-color: $blue !important;
+  border-color: $blue !important;
+  color: #FFFDF8 !important;
+}
+
+.empty-title {
+  font-family: $serif !important;
+  color: $ink !important;
+}
+.empty-desc {
+  color: $ink-3 !important;
+}
+.empty-action-btn {
+  background-color: $ink !important;
+  color: #F7F4EC !important;
+  border-radius: $radius !important;
+}
+.empty-icon-bg {
+  background-color: $blue-08 !important;
+  border: 1px solid rgba(27, 79, 140, 0.22) !important;
+}
+
+/* ==========================================================================
+ * 12. 检索 / 关于 / 帮助 / 个人信息
+ * ========================================================================== */
+.header-section {
+  background-color: transparent !important;
+}
+.search-container {
+  background-color: transparent !important;
+}
+.recent-header {
+  border-bottom: 1px solid $rule !important;
+}
+.item-text,
+.scan-name {
+  font-family: $serif !important;
+  color: $ink !important;
+}
+.scan-item {
+  background-color: $paper-2 !important;
+  border: 1px solid $rule !important;
+  border-radius: $radius !important;
+}
+
+.about-content,
+.answer-content,
+.notice-content {
+  font-size: 27rpx !important;
+  line-height: 1.95 !important;
+  color: $ink-2 !important;
+}
+
+.logo {
+  border-radius: $radius !important;
+  box-shadow: none !important;
+  border: 1px solid $rule !important;
+}
+
+.user-profile {
+  background-color: $paper-2 !important;
+  border: 1px solid $rule !important;
+  border-radius: $radius !important;
+}
+.user-avatar {
+  border-radius: 50% !important;
+  border: 1px solid $rule !important;
+}
+.action-btn-group {
+  display: flex !important;
+  gap: 20rpx !important;
+}
+
+/* ==========================================================================
+ * 13. 扫码页
+ * ========================================================================== */
+.camera-view {
+  background-color: $ink !important;
+}
+.top-controls {
+  background-color: transparent !important;
+}
+.scan-area {
+  border-color: $blue !important;
+}
+.result-container {
+  background-color: transparent !important;
+}
+.result-header {
+  font-family: $serif !important;
+  color: $ink !important;
+}
+.close-btn {
+  background-color: transparent !important;
+  border: 1px solid $rule !important;
+  border-radius: $radius !important;
+}
+.detail-row {
+  border-bottom: 1px solid $rule !important;
+}
