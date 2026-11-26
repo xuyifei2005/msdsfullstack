@@ -33,6 +33,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="remark"               column="remark"               />
         <result property="categoryCodes"        column="category_codes"        />
         <result property="categoryNames"        column="category_names"        />
+        <result property="hazardCategory"       column="hazard_category"       />
     </resultMap>
     
         <sql id="selectMsdsMainVo">
@@ -48,7 +49,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             (select group_concat(c.short_name order by c.sort_no separator ',')
                from msds_chemical_category_tag t
                join msds_regulatory_category c on c.category_code = t.category_code and c.is_active = 1
-              where t.msds_id = msds_main.id) as category_names
+              where t.msds_id = msds_main.id) as category_names,
+            (select h.hazard_category from msds_hazard h where h.msds_id = msds_main.id limit 1) as hazard_category
         from msds_main
     </sql>
 

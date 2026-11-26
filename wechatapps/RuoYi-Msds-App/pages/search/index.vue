@@ -138,9 +138,9 @@ export default {
       // 保存历史记录
       this.saveHistory(this.keyword);
       
-      // 跳转到结果页
+      // 跳转到全部功能模块页（带分类标签与配额提示）
       uni.navigateTo({
-        url: `/pages/search/results?keyword=${encodeURIComponent(this.keyword)}`
+        url: `/pages/msds/all?keyword=${encodeURIComponent(this.keyword)}`
       });
     },
     clickHistory(item) {

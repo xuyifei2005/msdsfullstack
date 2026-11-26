@@ -134,6 +134,9 @@
   color: $ink !important;
   padding: 30rpx !important;
   margin-bottom: 30rpx !important;
+  /* 页面里若写 background: linear-gradient(...)，只压 background-color 压不掉渐变图，
+     必须同时清 background-image，否则会出现「墨色字压蓝渐变」的看不清问题 */
+  background-image: none !important;
 }
 
 .header-top-row {

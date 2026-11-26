@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.MsdsPaymentOrderMapper">
+
+    <resultMap type="MsdsPaymentOrder" id="MsdsPaymentOrderResult">
+        <result property="orderId"       column="order_id"       />
+        <result property="outTradeNo"    column="out_trade_no"   />
+        <result property="transactionId" column="transaction_id" />
+        <result property="userId"        column="user_id"        />
+        <result property="userName"      column="user_name"      />
+        <result property="planCode"      column="plan_code"      />
+        <result property="planName"      column="plan_name"      />
+        <result property="amount"        column="amount"         />
+        <result property="days"          column="days"           />
+        <result property="channel"       column="channel"        />
+        <result property="status"        column="status"         />
+        <result property="prepayId"      column="prepay_id"      />
+        <result property="openid"        column="openid"         />
+        <result property="expireTime"    column="expire_time"    />
+        <result property="paidTime"      column="paid_time"      />
+        <result property="closeTime"     column="close_time"     />
+        <result property="notifyBody"    column="notify_body"    />
+        <result property="wxOrderId"     column="wx_order_id"     />
+        <result property="payScene"      column="pay_scene"       />
+        <result property="productId"     column="product_id"      />
+        <result property="attach"        column="attach"         />
+        <result property="remark"        column="remark"         />
+        <result property="createBy"      column="create_by"      />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"      column="update_by"      />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectOrderVo">
+        select order_id, out_trade_no, transaction_id, user_id, user_name, plan_code, plan_name,
+               amount, days, channel, status, prepay_id, openid, expire_time, paid_time, close_time,
+               notify_body, wx_order_id, pay_scene, product_id, attach,
+               remark, create_by, create_time, update_by, update_time
+        from msds_payment_order
+    </sql>
+
+    <select id="selectMsdsPaymentOrderList" parameterType="MsdsPaymentOrder" resultMap="MsdsPaymentOrderResult">
+        <include refid="selectOrderVo"/>
+        <where>
+            <if test="outTradeNo != null and outTradeNo != ''">
+                and out_trade_no like concat('%', #{outTradeNo}, '%')
+            </if>
+            <if test="transactionId != null and transactionId != ''">
+                and transaction_id = #{transactionId}
+            </if>
+            <if test="userId != null">
+                and user_id = #{userId}
+            </if>
+            <if test="userName != null and userName != ''">
+                and user_name like concat('%', #{userName}, '%')
+            </if>
+            <if test="planCode != null and planCode != ''">
+                and plan_code = #{planCode}
+            </if>
+            <if test="channel != null and channel != ''">
+                and channel = #{channel}
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''">
+                and date_format(create_time,'%Y-%m-%d') &gt;= date_format(#{params.beginTime},'%Y-%m-%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''">
+                and date_format(create_time,'%Y-%m-%d') &lt;= date_format(#{params.endTime},'%Y-%m-%d')
+            </if>
+        </where>
+        order by create_time desc, order_id desc
+    </select>
+
+    <select id="selectMsdsPaymentOrderById" parameterType="Long" resultMap="MsdsPaymentOrderResult">
+        <include refid="selectOrderVo"/>
+        where order_id = #{orderId}
+    </select>
+
+    <select id="selectMsdsPaymentOrderByOutTradeNo" parameterType="String" resultMap="MsdsPaymentOrderResult">
+        <include refid="selectOrderVo"/>
+        where out_trade_no = #{outTradeNo}
+    </select>
+
+    <select id="selectMsdsPaymentOrderByWxOrderId" parameterType="String" resultMap="MsdsPaymentOrderResult">
+        <include refid="selectOrderVo"/>
+        where wx_order_id = #{wxOrderId}
+    </select>
+
+    <insert id="insertMsdsPaymentOrder" parameterType="MsdsPaymentOrder" useGeneratedKeys="true" keyProperty="orderId">
+        insert into msds_payment_order (
+            out_trade_no, transaction_id, user_id, user_name, plan_code, plan_name, amount, days,
+            channel, status, prepay_id, openid, expire_time, paid_time, close_time, notify_body,
+            wx_order_id, pay_scene, product_id, attach,
+            remark, create_by, create_time, update_by, update_time
+        ) values (
+            #{outTradeNo}, #{transactionId}, #{userId}, #{userName}, #{planCode}, #{planName}, #{amount}, #{days},
+            #{channel}, #{status}, #{prepayId}, #{openid}, #{expireTime}, #{paidTime}, #{closeTime}, #{notifyBody},
+            #{wxOrderId}, #{payScene}, #{productId}, #{attach},
+            #{remark}, #{createBy}, sysdate(), #{updateBy}, sysdate()
+        )
+    </insert>
+
+    <update id="updateMsdsPaymentOrder" parameterType="MsdsPaymentOrder">
+        update msds_payment_order
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="transactionId != null and transactionId != ''">transaction_id = #{transactionId},</if>
+            <if test="planCode != null and planCode != ''">plan_code = #{planCode},</if>
+            <if test="planName != null and planName != ''">plan_name = #{planName},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="days != null">days = #{days},</if>
+            <if test="channel != null and channel != ''">channel = #{channel},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="prepayId != null and prepayId != ''">prepay_id = #{prepayId},</if>
+            <if test="openid != null and openid != ''">openid = #{openid},</if>
+            <if test="expireTime != null">expire_time = #{expireTime},</if>
+            <if test="paidTime != null">paid_time = #{paidTime},</if>
+            <if test="closeTime != null">close_time = #{closeTime},</if>
+            <if test="notifyBody != null">notify_body = #{notifyBody},</if>
+            <if test="wxOrderId != null and wxOrderId != ''">wx_order_id = #{wxOrderId},</if>
+            <if test="payScene != null and payScene != ''">pay_scene = #{payScene},</if>
+            <if test="productId != null and productId != ''">product_id = #{productId},</if>
+            <if test="attach != null">attach = #{attach},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </trim>
+        where order_id = #{orderId}
+    </update>
+
+    <update id="updatePrepayInfo">
+        update msds_payment_order
+        set prepay_id = #{prepayId},
+            openid = #{openid},
+            expire_time = #{expireTime},
+            update_time = sysdate()
+        where order_id = #{orderId}
+    </update>
+
+    <update id="occupyForProcessing">
+        update msds_payment_order
+        set status = 'PROCESSING',
+            update_time = sysdate()
+        where out_trade_no = #{outTradeNo}
+          and status in ('PENDING', 'CLOSED', 'FAILED')
+    </update>
+
+    <update id="markSuccess">
+        update msds_payment_order
+        set status = 'SUCCESS',
+            transaction_id = #{transactionId},
+            paid_time = #{paidTime},
+            notify_body = #{notifyBody},
+            update_time = sysdate()
+        where out_trade_no = #{outTradeNo}
+    </update>
+
+    <update id="markStatus">
+        update msds_payment_order
+        set status = #{status},
+            close_time = if(#{status} = 'CLOSED', sysdate(), close_time),
+            remark = #{remark},
+            update_time = sysdate()
+        where out_trade_no = #{outTradeNo}
+    </update>
+
+    <delete id="deleteMsdsPaymentOrderByIds" parameterType="String">
+        delete from msds_payment_order where order_id in
+        <foreach item="orderId" collection="array" open="(" separator="," close=")">
+            #{orderId}
+        </foreach>
+    </delete>
+
+</mapper>

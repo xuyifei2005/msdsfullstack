@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.MsdsUserSubscriptionMapper">
+
+    <resultMap type="MsdsUserSubscription" id="MsdsUserSubscriptionResult">
+        <result property="subscriptionId" column="subscription_id" />
+        <result property="userId"         column="user_id"         />
+        <result property="userName"       column="user_name"       />
+        <result property="planCode"       column="plan_code"       />
+        <result property="planName"       column="plan_name"       />
+        <result property="status"         column="status"          />
+        <result property="startTime"      column="start_time"      />
+        <result property="expireTime"     column="expire_time"     />
+        <result property="quotaLimit"     column="quota_limit"     />
+        <result property="renewCount"     column="renew_count"     />
+        <result property="lastRenewTime"  column="last_renew_time"  />
+        <result property="source"         column="source"          />
+        <result property="remainDays"     column="remain_days"     />
+        <result property="remark"         column="remark"          />
+        <result property="createBy"       column="create_by"       />
+        <result property="createTime"     column="create_time"     />
+        <result property="updateBy"       column="update_by"       />
+        <result property="updateTime"     column="update_time"     />
+    </resultMap>
+
+    <resultMap type="MsdsSubscriptionRecord" id="MsdsSubscriptionRecordResult">
+        <result property="recordId"   column="record_id"   />
+        <result property="userId"     column="user_id"     />
+        <result property="userName"   column="user_name"   />
+        <result property="planCode"   column="plan_code"   />
+        <result property="planName"   column="plan_name"   />
+        <result property="actionType" column="action_type" />
+        <result property="days"       column="days"        />
+        <result property="amount"     column="amount"      />
+        <result property="operator"   column="operator"    />
+        <result property="remark"     column="remark"      />
+        <result property="createTime" column="create_time" />
+    </resultMap>
+
+    <!-- 订阅基础字段：状态按到期时间实时校正（ACTIVE 且已过期 → EXPIRED） -->
+    <sql id="selectSubscriptionVo">
+        select s.subscription_id,
+               s.user_id,
+               coalesce(u.user_name, s.user_name) as user_name,
+               s.plan_code,
+               s.plan_name,
+               case when s.status = 'ACTIVE' and s.expire_time is not null and s.expire_time &lt; now()
+                    then 'EXPIRED' else s.status end as status,
+               s.start_time,
+               s.expire_time,
+               s.quota_limit,
+               s.renew_count,
+               s.last_renew_time,
+               s.source,
+               s.remark,
+               s.create_by,
+               s.create_time,
+               s.update_by,
+               s.update_time,
+               case when s.expire_time is null then null
+                    when s.expire_time &lt; now() then 0
+                    else datediff(s.expire_time, now()) end as remain_days
+        from msds_user_subscription s
+        left join sys_user u on u.user_id = s.user_id
+    </sql>
+
+    <select id="selectMsdsUserSubscriptionList" parameterType="MsdsUserSubscription" resultMap="MsdsUserSubscriptionResult">
+        <include refid="selectSubscriptionVo"/>
+        <where>
+            <if test="userName != null and userName != ''">
+                and (u.user_name like concat('%', #{userName}, '%') or s.user_name like concat('%', #{userName}, '%'))
+            </if>
+            <if test="planCode != null and planCode != ''">
+                and s.plan_code = #{planCode}
+            </if>
+            <if test="status != null and status != ''">
+                and (case when s.status = 'ACTIVE' and s.expire_time is not null and s.expire_time &lt; now()
+                          then 'EXPIRED' else s.status end) = #{status}
+            </if>
+        </where>
+        order by s.update_time desc, s.subscription_id desc
+    </select>
+
+    <select id="selectMsdsUserSubscriptionById" parameterType="Long" resultMap="MsdsUserSubscriptionResult">
+        <include refid="selectSubscriptionVo"/>
+        where s.subscription_id = #{subscriptionId}
+    </select>
+
+    <select id="selectMsdsUserSubscriptionByUserId" parameterType="Long" resultMap="MsdsUserSubscriptionResult">
+        <include refid="selectSubscriptionVo"/>
+        where s.user_id = #{userId}
+        limit 1
+    </select>
+
+    <insert id="insertMsdsUserSubscription" parameterType="MsdsUserSubscription" useGeneratedKeys="true" keyProperty="subscriptionId">
+        insert into msds_user_subscription (
+            <trim suffixOverrides=",">
+                <if test="userId != null">user_id,</if>
+                <if test="userName != null and userName != ''">user_name,</if>
+                <if test="planCode != null and planCode != ''">plan_code,</if>
+                <if test="planName != null and planName != ''">plan_name,</if>
+                <if test="status != null and status != ''">status,</if>
+                <if test="startTime != null">start_time,</if>
+                <if test="expireTime != null">expire_time,</if>
+                <if test="quotaLimit != null">quota_limit,</if>
+                <if test="renewCount != null">renew_count,</if>
+                <if test="lastRenewTime != null">last_renew_time,</if>
+                <if test="source != null and source != ''">source,</if>
+                <if test="remark != null">remark,</if>
+                <if test="createBy != null and createBy != ''">create_by,</if>
+                <if test="createTime != null">create_time,</if>
+            </trim>
+        ) values (
+            <trim suffixOverrides=",">
+                <if test="userId != null">#{userId},</if>
+                <if test="userName != null and userName != ''">#{userName},</if>
+                <if test="planCode != null and planCode != ''">#{planCode},</if>
+                <if test="planName != null and planName != ''">#{planName},</if>
+                <if test="status != null and status != ''">#{status},</if>
+                <if test="startTime != null">#{startTime},</if>
+                <if test="expireTime != null">#{expireTime},</if>
+                <if test="quotaLimit != null">#{quotaLimit},</if>
+                <if test="renewCount != null">#{renewCount},</if>
+                <if test="lastRenewTime != null">#{lastRenewTime},</if>
+                <if test="source != null and source != ''">#{source},</if>
+                <if test="remark != null">#{remark},</if>
+                <if test="createBy != null and createBy != ''">#{createBy},</if>
+                <if test="createTime != null">#{createTime},</if>
+            </trim>
+        )
+    </insert>
+
+    <update id="updateMsdsUserSubscription" parameterType="MsdsUserSubscription">
+        update msds_user_subscription
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userName != null and userName != ''">user_name = #{userName},</if>
+            <if test="planCode != null and planCode != ''">plan_code = #{planCode},</if>
+            <if test="planName != null and planName != ''">plan_name = #{planName},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            expire_time = #{expireTime},
+            <if test="quotaLimit != null">quota_limit = #{quotaLimit},</if>
+            <if test="renewCount != null">renew_count = #{renewCount},</if>
+            <if test="lastRenewTime != null">last_renew_time = #{lastRenewTime},</if>
+            <if test="source != null and source != ''">source = #{source},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </trim>
+        where subscription_id = #{subscriptionId}
+    </update>
+
+    <delete id="deleteMsdsUserSubscriptionByIds" parameterType="String">
+        delete from msds_user_subscription where subscription_id in
+        <foreach item="subscriptionId" collection="array" open="(" separator="," close=")">
+            #{subscriptionId}
+        </foreach>
+    </delete>
+
+    <insert id="insertMsdsSubscriptionRecord" parameterType="MsdsSubscriptionRecord" useGeneratedKeys="true" keyProperty="recordId">
+        insert into msds_subscription_record (
+            user_id, user_name, plan_code, plan_name, action_type, days, amount, operator, remark, create_time
+        ) values (
+            #{userId}, #{userName}, #{planCode}, #{planName}, #{actionType}, #{days}, #{amount}, #{operator}, #{remark},
+            <choose>
+                <when test="createTime != null">#{createTime}</when>
+                <otherwise>sysdate()</otherwise>
+            </choose>
+        )
+    </insert>
+
+    <select id="selectMsdsSubscriptionRecordList" resultMap="MsdsSubscriptionRecordResult">
+        select record_id, user_id, user_name, plan_code, plan_name, action_type, days, amount, operator, remark, create_time
+        from msds_subscription_record
+        <where>
+            <if test="userId != null">and user_id = #{userId}</if>
+        </where>
+        order by create_time desc, record_id desc
+    </select>
+
+</mapper>

@@ -1,5 +1,11 @@
 {
   "pages": [{
+    "path": "pages/index",
+    "style": {
+      "navigationBarTitleText": "MSDS仓库",
+      "navigationStyle": "custom"
+    }
+  }, {
     "path": "pages/login",
     "style": {
       "navigationBarTitleText": "登录",
@@ -18,12 +24,6 @@
       "backgroundColorBottom": "#EDE9DE"
     }
   }, {
-    "path": "pages/index",
-    "style": {
-      "navigationBarTitleText": "首页",
-      "navigationStyle": "custom"
-    }
-  }, {
     "path": "pages/search/index",
     "style": {
       "navigationBarTitleText": "搜索",
@@ -33,6 +33,12 @@
     "path": "pages/search/results",
     "style": {
       "navigationBarTitleText": "搜索结果",
+      "navigationStyle": "custom"
+    }
+  }, {
+    "path": "pages/msds/all",
+    "style": {
+      "navigationBarTitleText": "MSDS文档库",
       "navigationStyle": "custom"
     }
   }, {
@@ -69,6 +75,30 @@
     "path": "pages/mine/index",
     "style": {
       "navigationBarTitleText": "我的",
+      "navigationStyle": "custom"
+    }
+  }, {
+    "path": "pages/mine/member",
+    "style": {
+      "navigationBarTitleText": "会员中心",
+      "navigationStyle": "custom"
+    }
+  }, {
+    "path": "pages/mine/renew",
+    "style": {
+      "navigationBarTitleText": "会员套餐",
+      "navigationStyle": "custom"
+    }
+  }, {
+    "path": "pages/pay/confirm",
+    "style": {
+      "navigationBarTitleText": "确认订单",
+      "navigationStyle": "custom"
+    }
+  }, {
+    "path": "pages/pay/result",
+    "style": {
+      "navigationBarTitleText": "支付结果",
       "navigationStyle": "custom"
     }
   }, {

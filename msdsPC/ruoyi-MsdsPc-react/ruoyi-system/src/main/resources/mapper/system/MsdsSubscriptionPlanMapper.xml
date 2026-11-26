@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.MsdsSubscriptionPlanMapper">
+
+    <resultMap type="MsdsSubscriptionPlan" id="MsdsSubscriptionPlanResult">
+        <result property="planId"       column="plan_id"       />
+        <result property="planCode"     column="plan_code"     />
+        <result property="planName"     column="plan_name"     />
+        <result property="price"        column="price"         />
+        <result property="days"         column="days"          />
+        <result property="quotaLimit"   column="quota_limit"   />
+        <result property="status"       column="status"        />
+        <result property="sortOrder"    column="sort_order"    />
+        <result property="agreementUrl" column="agreement_url" />
+        <result property="productId"     column="product_id"     />
+        <result property="remark"       column="remark"        />
+        <result property="createBy"     column="create_by"     />
+        <result property="createTime"   column="create_time"   />
+        <result property="updateBy"     column="update_by"     />
+        <result property="updateTime"   column="update_time"   />
+    </resultMap>
+
+    <sql id="selectPlanVo">
+        select plan_id, plan_code, plan_name, price, days, quota_limit, status, sort_order,
+               agreement_url, product_id, remark, create_by, create_time, update_by, update_time
+        from msds_subscription_plan
+    </sql>
+
+    <select id="selectMsdsSubscriptionPlanList" parameterType="MsdsSubscriptionPlan" resultMap="MsdsSubscriptionPlanResult">
+        <include refid="selectPlanVo"/>
+        <where>
+            <if test="planCode != null and planCode != ''">
+                and plan_code like concat('%', #{planCode}, '%')
+            </if>
+            <if test="planName != null and planName != ''">
+                and plan_name like concat('%', #{planName}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+        </where>
+        order by sort_order asc, plan_id asc
+    </select>
+
+    <select id="selectMsdsSubscriptionPlanById" parameterType="Long" resultMap="MsdsSubscriptionPlanResult">
+        <include refid="selectPlanVo"/>
+        where plan_id = #{planId}
+    </select>
+
+    <select id="selectMsdsSubscriptionPlanByCode" parameterType="String" resultMap="MsdsSubscriptionPlanResult">
+        <include refid="selectPlanVo"/>
+        where plan_code = #{planCode}
+    </select>
+
+    <select id="selectEnabledPlans" resultMap="MsdsSubscriptionPlanResult">
+        <include refid="selectPlanVo"/>
+        where status = '0'
+        order by sort_order asc, plan_id asc
+    </select>
+
+    <insert id="insertMsdsSubscriptionPlan" parameterType="MsdsSubscriptionPlan" useGeneratedKeys="true" keyProperty="planId">
+        insert into msds_subscription_plan (
+            plan_code, plan_name, price, days, quota_limit, status, sort_order, agreement_url, product_id,
+            remark, create_by, create_time, update_by, update_time
+        ) values (
+            #{planCode}, #{planName}, #{price}, #{days}, #{quotaLimit}, #{status}, #{sortOrder}, #{agreementUrl},
+            #{productId}, #{remark}, #{createBy}, sysdate(), #{updateBy}, sysdate()
+        )
+    </insert>
+
+    <update id="updateMsdsSubscriptionPlan" parameterType="MsdsSubscriptionPlan">
+        update msds_subscription_plan
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="planName != null and planName != ''">plan_name = #{planName},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="days != null">days = #{days},</if>
+            <if test="quotaLimit != null">quota_limit = #{quotaLimit},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="agreementUrl != null">agreement_url = #{agreementUrl},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </trim>
+        where plan_id = #{planId}
+    </update>
+
+    <delete id="deleteMsdsSubscriptionPlanByIds" parameterType="String">
+        delete from msds_subscription_plan where plan_id in
+        <foreach item="planId" collection="array" open="(" separator="," close=")">
+            #{planId}
+        </foreach>
+    </delete>
+
+</mapper>

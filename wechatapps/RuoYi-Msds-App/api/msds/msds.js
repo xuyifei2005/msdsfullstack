@@ -87,3 +87,114 @@ export function getMsdsHandlingStorageByMsdsId(msdsId) {
     method: 'get'
   })
 }
+
+// ==========================================================================
+// 公共只读接口（游客可访问；带登录态时后端会识别用户身份并放开配额）
+// ==========================================================================
+
+// 公共检索列表：未续费用户单次最多返回 3 条，quota 字段返回真实配额与提示
+export function publicListMsds(query) {
+  return request({
+    url: '/system/msds/public/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 公共详情（游客可读）
+export function publicGetMsds(id) {
+  return request({
+    url: '/system/msds/public/' + id,
+    method: 'get'
+  })
+}
+
+// 公共分类标签与真实数量：全部 / 易制毒 / 易制爆 / 剧毒 / 一般
+export function publicListCategories(query) {
+  return request({
+    url: '/system/msds/public/categories',
+    method: 'get',
+    params: query
+  })
+}
+
+// 公共统计：文档总量、已打标、未分类、分类数
+export function publicStatistics() {
+  return request({
+    url: '/system/msds/public/statistics',
+    method: 'get'
+  })
+}
+
+// ==========================================================================
+// 会员订阅
+// ==========================================================================
+
+// 当前登录用户的会员状态与检索配额
+export function getMySubscription() {
+  return request({
+    url: '/system/msds/subscription/my',
+    method: 'get'
+  })
+}
+
+// ==========================================================================
+// 公共章节接口（游客可读，详情页各章节）
+// ==========================================================================
+
+export function publicGetComponentByMsdsId(msdsId) {
+  return request({
+    url: '/system/msds/public/component/msds/' + msdsId,
+    method: 'get'
+  })
+}
+
+export function publicGetFirstAidByMsdsId(msdsId) {
+  return request({
+    url: '/system/msds/public/firstaid/msds/' + msdsId,
+    method: 'get'
+  })
+}
+
+export function publicGetLeakResponseByMsdsId(msdsId) {
+  return request({
+    url: '/system/msds/public/leakResponse/msds/' + msdsId,
+    method: 'get'
+  })
+}
+
+export function publicGetPhysicalChemicalByMsdsId(msdsId) {
+  return request({
+    url: '/system/msds/public/physicalchemical/msds/' + msdsId,
+    method: 'get'
+  })
+}
+
+export function publicGetHazardByMsdsId(msdsId) {
+  return request({
+    url: '/system/msds/public/hazard/msds/' + msdsId,
+    method: 'get'
+  })
+}
+
+export function publicGetExposureControlByMsdsId(msdsId) {
+  return request({
+    url: '/system/msds/public/exposure/msds/' + msdsId,
+    method: 'get'
+  })
+}
+
+export function publicGetHandlingStorageByMsdsId(msdsId) {
+  return request({
+    url: '/system/msds/public/handling/msds/' + msdsId,
+    method: 'get'
+  })
+}
+
+export function publicGetDisposalByMsdsId(msdsId) {
+  return request({
+    url: '/system/msds/public/disposal/msds/' + msdsId,
+    method: 'get'
+  })
+}
+

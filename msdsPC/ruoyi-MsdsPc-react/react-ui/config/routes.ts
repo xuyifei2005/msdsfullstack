@@ -199,6 +199,27 @@ export default [
         component: './Msds/Suggestion',
         icon: 'profile',
       },
+      // 新增：会员订阅与续费管理
+      {
+        name: '会员管理',
+        path: '/msds/subscription',
+        component: './Msds/Subscription',
+        icon: 'money',
+      },
+      // 新增：会员套餐与价格维护（支付金额以套餐表为准）
+      {
+        name: '套餐管理',
+        path: '/msds/plan',
+        component: './Msds/Plan',
+        icon: 'tags',
+      },
+      // 新增：会员支付订单与退款
+      {
+        name: '支付订单',
+        path: '/msds/payment',
+        component: './Msds/Payment',
+        icon: 'shopping-cart',
+      },
       // 新增：MSDS 预览页面路由
       {
         name: 'MSDS预览',

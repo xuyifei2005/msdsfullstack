@@ -6,11 +6,11 @@
     <view class="nav-bar" :style="{ paddingTop: statusBarHeight + 'px' }">
       <view class="nav-inner">
         <view class="brand">
-          <text class="brand-cn">安全智库</text>
+          <text class="brand-cn">MSDS仓库</text>
           <text class="brand-en">SAFETY ARCHIVE · MSDS_CN</text>
         </view>
-        <view class="nav-btn" @click="goSearch">
-          <uni-icons type="search" color="#1C1B18" size="19"></uni-icons>
+        <view class="nav-btn" @click="goMine">
+          <uni-icons :type="isLogin ? 'person' : 'person-filled'" color="#1C1B18" size="19"></uni-icons>
         </view>
       </view>
     </view>
@@ -27,17 +27,45 @@
       <view class="hero">
         <text class="hero-t">化学品安全</text>
         <text class="hero-t accent">数据档案</text>
-        <text class="hero-lead">按名称、CAS 号或 UN 号检索档案，含 GHS 危险性分类、应急处置措施与法规依据条款。</text>
+        <text class="hero-lead">按名称、CAS 号或 UN 号检索档案，含 GHS 危险性分类、应急处置措施与法规依据条款。未登录也可查阅。</text>
       </view>
 
       <!-- 检索入口 -->
-      <view class="search-line" @click="goSearch">
-        <uni-icons type="search" color="#8C8677" size="17"></uni-icons>
-        <text class="ph">搜索化学品名称或 CAS 号</text>
-        <view class="scan-btn" @click.stop="handleScan">
-          <uni-icons type="scan" color="#1B4F8C" size="18"></uni-icons>
+      <view class="search-box">
+        <input
+          v-model="keyword"
+          type="text"
+          class="search-input"
+          placeholder="请输入 CAS 号、化学品名称查询"
+          placeholder-class="search-ph"
+          confirm-type="search"
+          @confirm="onSearch"
+        />
+        <view class="search-go" @click="onSearch">
+          <uni-icons type="search" color="#1B4F8C" size="19"></uni-icons>
         </view>
       </view>
+      <view class="search-btn" @click="onSearch">
+        <text class="search-btn-t">查询</text>
+      </view>
+
+      <!-- 查看全部：进入系统全部功能模块 -->
+      <view class="see-all" @click="goAllDocs">
+        <text class="see-all-t">查看全部</text>
+        <uni-icons type="right" color="#1B4F8C" size="14"></uni-icons>
+      </view>
+
+      <!-- 监管分类快捷入口（数量全部来自真实接口） -->
+      <view class="sec-head"><text class="t">监管分类</text><text class="l">CATEGORY</text></view>
+      <view class="cat-grid" v-if="categoryCards.length">
+        <view class="cat-card" v-for="cat in categoryCards" :key="cat.categoryCode" @click="goCategory(cat.categoryCode)">
+          <view class="cat-bar" :style="{ backgroundColor: cat.color }"></view>
+          <text class="cat-name">{{ cat.label }}</text>
+          <text class="cat-count">{{ cat.count }}</text>
+          <text class="cat-unit">份文档</text>
+        </view>
+      </view>
+      <view class="empty" v-else>分类数据加载中…</view>
 
       <!-- 指标行：全部取自真实接口 -->
       <view class="metrics">
@@ -46,19 +74,19 @@
           <text class="lab">文档总量</text>
         </view>
         <view class="metric">
-          <text class="num">{{ stats.categories }}</text>
+          <text class="num">{{ stats.categoryCount }}</text>
           <text class="lab">危险类别</text>
         </view>
         <view class="metric">
-          <text class="num">{{ stats.notices }}</text>
-          <text class="lab">通知公告</text>
+          <text class="num">{{ stats.tagged }}</text>
+          <text class="lab">名录命中</text>
         </view>
       </view>
 
-      <!-- 常用功能 -->
+      <!-- 常用功能（收藏与历史需登录） -->
       <view class="sec-head"><text class="t">常用功能</text><text class="l">QUICK ACCESS</text></view>
       <view class="acts">
-        <view class="act" v-for="f in features" :key="f.name" @click="go(f.path)">
+        <view class="act" v-for="f in features" :key="f.name" @click="go(f)">
           <view class="act-ic">
             <uni-icons :type="f.icon" color="#1B4F8C" size="21"></uni-icons>
           </view>
@@ -67,32 +95,34 @@
         </view>
       </view>
 
-      <!-- 最近查阅 -->
-      <view class="sec-head"><text class="t">最近查阅</text><text class="l">RECENT</text></view>
-      <view v-if="recentList.length">
-        <view class="entry" v-for="(item, index) in recentList" :key="index" @click="openDoc(item)">
-          <text class="n">{{ pad(index + 1) }}</text>
-          <view class="col">
-            <text class="nm">{{ item.name }}</text>
-            <text class="sub">CAS {{ item.cas || '未登记' }}</text>
+      <!-- 最近查阅（登录后显示） -->
+      <block v-if="isLogin">
+        <view class="sec-head"><text class="t">最近查阅</text><text class="l">RECENT</text></view>
+        <view v-if="recentList.length">
+          <view class="entry" v-for="(item, index) in recentList" :key="item.id" @click="openDoc(item)">
+            <text class="n">{{ pad(index + 1) }}</text>
+            <view class="col">
+              <text class="nm">{{ item.name }}</text>
+              <text class="sub">CAS {{ item.cas || '未登记' }}</text>
+            </view>
+            <uni-icons type="arrowright" color="#C7BFA9" size="14" class="tail"></uni-icons>
           </view>
-          <uni-icons type="arrowright" color="#C7BFA9" size="14" class="tail"></uni-icons>
         </view>
-      </view>
-      <view class="empty" v-else>暂无查阅记录</view>
+        <view class="empty" v-else>暂无查阅记录</view>
 
-      <!-- 通知公告 -->
-      <view class="sec-head"><text class="t">通知公告</text><text class="l">NOTICE</text></view>
-      <view v-if="noticeList.length">
-        <view class="entry" v-for="n in noticeList" :key="n.noticeId" @click="openNotice(n)">
-          <view class="col">
-            <text class="nm small">{{ n.noticeTitle }}</text>
-            <text class="sub">{{ n.noticeType || '公告' }} · {{ n.noticeTime || n.createTime || '' }}</text>
+        <!-- 通知公告 -->
+        <view class="sec-head"><text class="t">通知公告</text><text class="l">NOTICE</text></view>
+        <view v-if="noticeList.length">
+          <view class="entry" v-for="n in noticeList" :key="n.noticeId" @click="openNotice(n)">
+            <view class="col">
+              <text class="nm small">{{ n.noticeTitle }}</text>
+              <text class="sub">{{ n.noticeType || '公告' }} · {{ n.noticeTime || n.createTime || '' }}</text>
+            </view>
+            <uni-icons type="arrowright" color="#C7BFA9" size="14" class="tail"></uni-icons>
           </view>
-          <uni-icons type="arrowright" color="#C7BFA9" size="14" class="tail"></uni-icons>
         </view>
-      </view>
-      <view class="empty" v-else>暂无公告</view>
+        <view class="empty" v-else>暂无公告</view>
+      </block>
 
       <view class="bottom-space"></view>
     </view>
@@ -101,21 +131,33 @@
 
 <script>
 import { getToken } from '@/utils/auth'
+import { requireLogin } from '@/utils/guard'
 import { listNotice } from '@/api/system/notice'
-import { listMsds, listRegulatoryCategories } from '@/api/msds/msds'
+import { publicListMsds, publicListCategories, publicStatistics } from '@/api/msds/msds'
+
+// 标签页与后端分类代码的对应关系（「一般」= 未命中三部监管名录）
+const CATEGORY_LABEL = {
+  PRECURSOR: '易制毒',
+  EXPLOSIVE: '易制爆',
+  TOXIC: '剧毒',
+  UNCLASSIFIED: '一般'
+}
 
 export default {
   data() {
     return {
       statusBarHeight: 20,
+      keyword: '',
       recentList: [],
       noticeList: [],
-      stats: { total: 0, categories: 0, notices: 0 },
+      isLogin: false,
+      stats: { total: 0, categoryCount: 0, tagged: 0, unclassified: 0 },
+      categoryCards: [],
       features: [
-        { name: '扫码查阅', desc: '扫描化学品二维码', icon: 'scan', path: '/pages/scan/index' },
-        { name: '检索文档', desc: '按名称或 CAS 号查询', icon: 'search', path: '/pages/search/index' },
-        { name: '我的收藏', desc: '已归档的收藏条目', icon: 'star-filled', path: '/pages/favorites/index' },
-        { name: '查阅历史', desc: '历史浏览与扫码记录', icon: 'refresh-filled', path: '/pages/mine/history/index' }
+        { name: '扫码查阅', desc: '扫描化学品二维码', icon: 'scan', path: '/pages/scan/index', needLogin: false },
+        { name: '我的收藏', desc: '已归档的收藏条目', icon: 'star-filled', path: '/pages/favorites/index', needLogin: true },
+        { name: '查阅历史', desc: '历史浏览与扫码记录', icon: 'refresh-filled', path: '/pages/mine/history/index', needLogin: true },
+        { name: '会员中心', desc: '订阅状态与续费', icon: 'medal-filled', path: '/pages/mine/member', needLogin: true }
       ]
     };
   },
@@ -124,69 +166,91 @@ export default {
     this.statusBarHeight = systemInfo.statusBarHeight || 20;
   },
   onShow() {
-    if (!getToken()) {
-      uni.reLaunch({ url: '/pages/login' });
-      return;
+    this.isLogin = !!getToken();
+    this.loadCategories();
+    this.loadStatistics();
+    if (this.isLogin) {
+      this.loadRecent();
+      this.loadNotices();
     }
-    this.loadData();
   },
   methods: {
-    loadData() {
-      // 文档总量与最近查阅：真实列表接口
-      listMsds({ pageNum: 1, pageSize: 5 }).then(res => {
+    loadStatistics() {
+      publicStatistics().then(res => {
+        const data = (res && res.data) || {};
+        this.stats = {
+          total: data.total || 0,
+          categoryCount: data.categoryCount || 0,
+          tagged: data.tagged || 0,
+          unclassified: data.unclassified || 0
+        };
+      }).catch(() => {});
+    },
+    loadCategories() {
+      publicListCategories({}).then(res => {
+        const list = (res && res.data) || [];
+        this.categoryCards = list
+          .filter(item => CATEGORY_LABEL[item.categoryCode])
+          .map(item => ({
+            categoryCode: item.categoryCode,
+            label: CATEGORY_LABEL[item.categoryCode],
+            count: item.count || 0,
+            color: item.color || '#1B4F8C'
+          }));
+      }).catch(() => {
+        this.categoryCards = [];
+      });
+    },
+    loadRecent() {
+      publicListMsds({ pageNum: 1, pageSize: 5 }).then(res => {
         const rows = (res && res.rows) || [];
-        this.stats.total = (res && res.total) || rows.length;
         this.recentList = rows.map(item => ({
           id: item.id,
           name: item.productName,
           cas: item.casNumber
         }));
       }).catch(() => {});
-      // 危险类别：真实监管分类接口
-      listRegulatoryCategories({}).then(res => {
-        const cats = (res && res.data) || [];
-        this.stats.categories = Array.isArray(cats) ? cats.length : 0;
-      }).catch(() => {});
-      // 公告
+    },
+    loadNotices() {
       listNotice({ pageNum: 1, pageSize: 3 }).then(res => {
         const rows = (res && res.rows) || [];
-        this.stats.notices = (res && res.total) || rows.length;
         this.noticeList = rows;
       }).catch(() => {});
     },
-    go(path) {
-      if (!path) return;
+    onSearch() {
+      if (!this.keyword.trim()) {
+        uni.showToast({ title: '请输入 CAS 号或化学品名称', icon: 'none' });
+        return;
+      }
       uni.navigateTo({
-        url: path,
+        url: '/pages/msds/all?keyword=' + encodeURIComponent(this.keyword.trim())
+      });
+    },
+    goAllDocs() {
+      uni.navigateTo({ url: '/pages/msds/all' });
+    },
+    goCategory(code) {
+      uni.navigateTo({ url: '/pages/msds/all?category=' + code });
+    },
+    goMine() {
+      if (!requireLogin('查看个人中心')) return;
+      uni.switchTab({ url: '/pages/mine/index' });
+    },
+    go(f) {
+      if (f.needLogin && !requireLogin(f.name)) return;
+      uni.navigateTo({
+        url: f.path,
         fail: () => uni.showToast({ title: '页面暂不可用', icon: 'none' })
       });
     },
-    goSearch() {
-      this.go('/pages/search/index');
-    },
     openDoc(item) {
-      this.go('/pages/document/detail?id=' + item.id);
+      uni.navigateTo({ url: '/pages/detail/index?id=' + item.id });
     },
     openNotice(n) {
-      this.go('/pages/common/notice/detail?noticeId=' + n.noticeId);
+      uni.navigateTo({ url: '/pages/common/notice/detail?noticeId=' + n.noticeId });
     },
     pad(n) {
       return n < 10 ? '0' + n : '' + n;
-    },
-    handleScan() {
-      uni.scanCode({
-        success: (res) => {
-          uni.showLoading({ title: '解析中...' });
-          setTimeout(() => {
-            uni.hideLoading();
-            uni.navigateTo({
-              url: '/pages/document/detail?code=' + res.result,
-              fail: () => uni.showToast({ title: '无法识别的二维码', icon: 'none' })
-            });
-          }, 500);
-        },
-        fail: () => {}
-      });
     }
   }
 };
@@ -258,8 +322,8 @@ export default {
   font-size: 58rpx;
   font-weight: 600;
   letter-spacing: 8rpx;
-  line-height: 1.34;
   color: $ink;
+  line-height: 1.34;
 }
 .hero-t.accent { color: $blue; }
 .hero-lead {
@@ -271,27 +335,107 @@ export default {
 }
 
 /* 检索入口 */
-.search-line {
+.search-box {
   display: flex;
   align-items: center;
   margin-top: 36rpx;
-  padding: 22rpx 4rpx;
-  border-bottom: 1px solid $ink;
+  padding: 0 4rpx 0 20rpx;
+  background-color: $paper-2;
+  border: 1px solid $rule-2;
+  border-radius: $radius;
 }
-.search-line .ph {
+.search-input {
   flex: 1;
-  margin-left: 12rpx;
-  font-size: 27rpx;
-  color: $ink-3;
+  min-width: 0;
+  height: 84rpx;
+  font-size: 28rpx;
+  color: $ink;
+  background-color: transparent;
+  border: none;
 }
-.scan-btn {
-  width: 60rpx;
-  height: 60rpx;
+.search-ph { color: $ink-faint; }
+.search-go {
+  width: 72rpx;
+  height: 84rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid $rule-2;
+}
+.search-btn {
+  margin-top: 24rpx;
+  height: 84rpx;
+  background-color: $blue;
   border-radius: $radius;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.search-btn-t {
+  font-family: $serif;
+  font-size: 32rpx;
+  letter-spacing: 8rpx;
+  color: #FFFDF8;
+}
+.search-btn:active { opacity: 0.88; }
+
+/* 查看全部 */
+.see-all {
+  margin-top: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.see-all-t {
+  font-family: $serif;
+  font-size: 28rpx;
+  letter-spacing: 4rpx;
+  color: $blue;
+  border-bottom: 1px solid $blue;
+  padding-bottom: 4rpx;
+}
+
+/* 监管分类卡片 */
+.cat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid $rule;
+  border-left: 1px solid $rule;
+}
+.cat-card {
+  position: relative;
+  padding: 26rpx 22rpx 24rpx;
+  border-right: 1px solid $rule;
+  border-bottom: 1px solid $rule;
+  background-color: $paper-2;
+}
+.cat-bar {
+  width: 48rpx;
+  height: 6rpx;
+  margin-bottom: 16rpx;
+}
+.cat-name {
+  display: block;
+  font-family: $serif;
+  font-size: 30rpx;
+  letter-spacing: 2rpx;
+  color: $ink;
+}
+.cat-count {
+  display: block;
+  margin-top: 10rpx;
+  font-family: $serif;
+  font-size: 44rpx;
+  font-weight: 600;
+  color: $blue;
+  line-height: 1.1;
+}
+.cat-unit {
+  display: block;
+  margin-top: 6rpx;
+  font-family: $mono;
+  font-size: 19rpx;
+  letter-spacing: 1rpx;
+  color: $ink-3;
 }
 
 /* 指标行 */

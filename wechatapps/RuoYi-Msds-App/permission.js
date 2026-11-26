@@ -2,9 +2,15 @@ import { getToken } from '@/utils/auth'
 
 // 登录页面
 const loginPage = "/pages/login"
-  
-// 页面白名单
+    
+// 页面白名单：未登录（游客）也可浏览的公开查阅页面
 const whiteList = [
+  '/pages/index',
+  '/pages/msds/all',
+  '/pages/search/index',
+  '/pages/search/results',
+  '/pages/detail/index',
+  '/pages/document/detail',
   '/pages/login', '/pages/register', '/pages/common/webview/index'
 ]
 

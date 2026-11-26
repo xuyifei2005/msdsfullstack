@@ -196,6 +196,9 @@ public class MsdsMain extends BaseEntity
     /** 该 MSDS 命中的监管分类短名，逗号分隔（用于列表直接展示） */
     private String categoryNames;
 
+    /** 危险货物类别（真实来源 msds_hazard.hazard_category，如「第6.1类毒害品」） */
+    private String hazardCategory;
+
 
     public Long getId()
     {
@@ -672,6 +675,16 @@ public class MsdsMain extends BaseEntity
     public String getCategoryNames()
     {
         return categoryNames;
+    }
+
+    public String getHazardCategory()
+    {
+        return hazardCategory;
+    }
+
+    public void setHazardCategory(String hazardCategory)
+    {
+        this.hazardCategory = hazardCategory;
     }
 
     public void setCategoryNames(String categoryNames)

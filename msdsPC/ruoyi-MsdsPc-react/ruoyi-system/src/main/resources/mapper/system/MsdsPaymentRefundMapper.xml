@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.MsdsPaymentRefundMapper">
+
+    <resultMap type="MsdsPaymentRefund" id="MsdsPaymentRefundResult">
+        <result property="refundId"        column="refund_id"        />
+        <result property="refundNo"        column="refund_no"        />
+        <result property="outTradeNo"      column="out_trade_no"      />
+        <result property="transactionId"   column="transaction_id"    />
+        <result property="userId"          column="user_id"           />
+        <result property="userName"        column="user_name"         />
+        <result property="refundAmount"    column="refund_amount"     />
+        <result property="refundReason"    column="refund_reason"     />
+        <result property="status"          column="status"            />
+        <result property="channelRefundNo" column="channel_refund_no" />
+        <result property="notifyBody"      column="notify_body"       />
+        <result property="operator"        column="operator"          />
+        <result property="refundTime"      column="refund_time"       />
+        <result property="remark"          column="remark"            />
+        <result property="createBy"        column="create_by"         />
+        <result property="createTime"      column="create_time"       />
+        <result property="updateBy"        column="update_by"         />
+        <result property="updateTime"      column="update_time"       />
+    </resultMap>
+
+    <sql id="selectRefundVo">
+        select refund_id, refund_no, out_trade_no, transaction_id, user_id, user_name,
+               refund_amount, refund_reason, status, channel_refund_no, notify_body, operator,
+               refund_time, remark, create_by, create_time, update_by, update_time
+        from msds_payment_refund
+    </sql>
+
+    <select id="selectMsdsPaymentRefundList" parameterType="MsdsPaymentRefund" resultMap="MsdsPaymentRefundResult">
+        <include refid="selectRefundVo"/>
+        <where>
+            <if test="refundNo != null and refundNo != ''">
+                and refund_no like concat('%', #{refundNo}, '%')
+            </if>
+            <if test="outTradeNo != null and outTradeNo != ''">
+                and out_trade_no = #{outTradeNo}
+            </if>
+            <if test="userId != null">
+                and user_id = #{userId}
+            </if>
+            <if test="userName != null and userName != ''">
+                and user_name like concat('%', #{userName}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''">
+                and date_format(create_time,'%Y-%m-%d') &gt;= date_format(#{params.beginTime},'%Y-%m-%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''">
+                and date_format(create_time,'%Y-%m-%d') &lt;= date_format(#{params.endTime},'%Y-%m-%d')
+            </if>
+        </where>
+        order by create_time desc, refund_id desc
+    </select>
+
+    <select id="selectMsdsPaymentRefundById" parameterType="Long" resultMap="MsdsPaymentRefundResult">
+        <include refid="selectRefundVo"/>
+        where refund_id = #{refundId}
+    </select>
+
+    <select id="selectMsdsPaymentRefundByRefundNo" parameterType="String" resultMap="MsdsPaymentRefundResult">
+        <include refid="selectRefundVo"/>
+        where refund_no = #{refundNo}
+    </select>
+
+    <insert id="insertMsdsPaymentRefund" parameterType="MsdsPaymentRefund" useGeneratedKeys="true" keyProperty="refundId">
+        insert into msds_payment_refund (
+            refund_no, out_trade_no, transaction_id, user_id, user_name, refund_amount, refund_reason,
+            status, channel_refund_no, notify_body, operator, refund_time, remark,
+            create_by, create_time, update_by, update_time
+        ) values (
+            #{refundNo}, #{outTradeNo}, #{transactionId}, #{userId}, #{userName}, #{refundAmount}, #{refundReason},
+            #{status}, #{channelRefundNo}, #{notifyBody}, #{operator}, #{refundTime}, #{remark},
+            #{createBy}, sysdate(), #{updateBy}, sysdate()
+        )
+    </insert>
+
+    <update id="updateMsdsPaymentRefund" parameterType="MsdsPaymentRefund">
+        update msds_payment_refund
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="transactionId != null and transactionId != ''">transaction_id = #{transactionId},</if>
+            <if test="userName != null and userName != ''">user_name = #{userName},</if>
+            <if test="refundAmount != null">refund_amount = #{refundAmount},</if>
+            <if test="refundReason != null">refund_reason = #{refundReason},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="channelRefundNo != null and channelRefundNo != ''">channel_refund_no = #{channelRefundNo},</if>
+            <if test="notifyBody != null">notify_body = #{notifyBody},</if>
+            <if test="operator != null and operator != ''">operator = #{operator},</if>
+            <if test="refundTime != null">refund_time = #{refundTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </trim>
+        where refund_id = #{refundId}
+    </update>
+
+    <delete id="deleteMsdsPaymentRefundByIds" parameterType="String">
+        delete from msds_payment_refund where refund_id in
+        <foreach item="refundId" collection="array" open="(" separator="," close=")">
+            #{refundId}
+        </foreach>
+    </delete>
+
+</mapper>

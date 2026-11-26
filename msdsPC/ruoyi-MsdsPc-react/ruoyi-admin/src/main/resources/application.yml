@@ -136,6 +136,40 @@ xss:
   # 过滤开关
   enabled: true
   # 排除链接（多个用逗号分隔）
-  excludes: /system/notice
+  # /system/msds/pay/notify 与 /system/msds/pay/refundNotify 必须排除：
+  # XSS 过滤器会改写 JSON 请求体（EscapeUtil.clean + trim），
+  # 微信支付回调报文被改动会导致验签失败、回调一直重试
+  # /system/msds/pay/deliver 是虚拟支付的消息推送入口，同样不能被改写报文
+  excludes: /system/notice,/system/msds/pay/notify,/system/msds/pay/refundNotify,/system/msds/pay/deliver
   # 匹配链接
   urlPatterns: /system/*,/monitor/*,/tool/*
+
+# MSDS 会员自助续费支付配置
+# 密钥红线：APIv3 密钥 / 商户私钥 / 小程序 AppSecret 只允许走环境变量或容器挂载文件，
+# 禁止写入 sys_config（超管后台可见）与数据库
+msds:
+  pay:
+    # 小程序 AppID（公开信息）
+    app-id: ${MSDS_PAY_APP_ID:wx4929a8cceb740827}
+    # 小程序 AppSecret（敏感）
+    app-secret: ${MSDS_PAY_APP_SECRET:}
+    # 微信支付商户号
+    mch-id: ${MSDS_PAY_MCH_ID:}
+    # APIv3 密钥（敏感，32 字节）
+    api-v3-key: ${MSDS_PAY_API_V3_KEY:}
+    # 商户 API 证书序列号（请求签名用）
+    mch-cert-serial-no: ${MSDS_PAY_MCH_CERT_SERIAL_NO:}
+    # 商户 API 私钥文件路径（容器内挂载，如 /app/pay/apiclient_key.pem）
+    mch-private-key-path: ${MSDS_PAY_MCH_PRIVATE_KEY_PATH:}
+    # 微信支付公钥 / 平台证书公钥文件路径（应答与回调验签用）
+    platform-public-key-path: ${MSDS_PAY_PLATFORM_PUBLIC_KEY_PATH:}
+    # 微信支付公钥 ID / 平台证书序列号
+    platform-serial-no: ${MSDS_PAY_PLATFORM_SERIAL_NO:}
+    # 小程序虚拟支付 · 现网 AppKey（敏感，仅走环境变量）
+    app-key: ${MSDS_PAY_APP_KEY:}
+    # 小程序虚拟支付 · 沙箱 AppKey（敏感，仅开发调试，禁止进生产）
+    sandbox-app-key: ${MSDS_PAY_SANDBOX_APP_KEY:}
+    # 小程序消息推送 Token（敏感，只参与入站验签，不是虚拟支付 AppKey）
+    push-token: ${MSDS_PAY_PUSH_TOKEN:}
+    # 小程序消息推送 EncodingAESKey（敏感，安全模式解密用）
+    encoding-aes-key: ${MSDS_PAY_ENCODING_AES_KEY:}

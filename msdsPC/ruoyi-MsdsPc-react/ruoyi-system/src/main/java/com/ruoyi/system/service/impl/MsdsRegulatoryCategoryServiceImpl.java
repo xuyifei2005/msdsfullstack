@@ -79,6 +79,18 @@ public class MsdsRegulatoryCategoryServiceImpl implements IMsdsRegulatoryCategor
     }
 
     @Override
+    public int countMsdsByQuery(MsdsMain query)
+    {
+        return categoryMapper.countMsdsByQuery(query == null ? new MsdsMain() : query);
+    }
+
+    @Override
+    public int countUnclassifiedByQuery(MsdsMain query)
+    {
+        return categoryMapper.countUnclassifiedByQuery(query == null ? new MsdsMain() : query);
+    }
+
+    @Override
     public List<MsdsRegulatoryCategory> selectMsdsCategoryItems(Long msdsId)
     {
         if (msdsId == null)

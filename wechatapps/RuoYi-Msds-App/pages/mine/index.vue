@@ -65,6 +65,7 @@ export default {
     return {
       statusBarHeight: 20,
       funcList: [
+        { title: '会员中心', desc: '订阅状态与续费', icon: 'medal-filled', path: '/pages/mine/member' },
         { title: '我的收藏', desc: '已归档的收藏条目', icon: 'star-filled', path: '/pages/favorites/index' },
         { title: '浏览历史', desc: '历史查阅记录', icon: 'eye-filled', path: '/pages/mine/history/index' },
         { title: '修改密码', desc: '更新登录凭据', icon: 'auth-filled', path: '/pages/mine/pwd/index' }

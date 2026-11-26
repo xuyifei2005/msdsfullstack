@@ -258,6 +258,214 @@ docker exec msdsmysql mysql -uroot -p<pwd> msds_dev -e "SELECT COUNT(*) FROM msd
 - 渐变条纹要用**绝对长度**（`12rpx`），用百分比是相对斜线长度，条纹会只剩 1–2 条。
 - 认证页自绘导航需 `uni.getSystemInfoSync().statusBarHeight` 补状态栏高度。
 
+### 化学品详情页改版 · L2「档案卷宗」风（2026-11-23）
+
+`pages/detail/index.vue` 已从旧蓝渐变风整页重做为 L2 口径（纸白 + 学术蓝 + 朱红 + 宋体/等宽）。
+设计稿与实拍：`aboutproject/UX_Spec/preview/shot-detail-l2.png`（整页）、`shot-detail-l2-top.png`（首屏）。
+
+- **封面 = 准入证**：朱红标头（安全技术说明书 / SAFETY DATA SHEET）+ 危险性 chip + 宋体品名
+  + 等宽英文名 + CAS/分子式行 + 底部「危险性」提示条。
+- **章节 = 档案卷宗**：卡片标题为 `01 基本信息 / BASIC` 形式（等宽蓝色编号 + 宋体中文 + 等宽英文），
+  正文用「等宽键 + 宋体值」档案字段行；危险性长段落用蓝色小标签 + 正文块。
+- **GHS 象形图**：白底朱红菱形（CSS `rotate(45deg)` + 图标反向旋转），只依据
+  `hazardCategory` / `warningWord` 判定（GHS01/02/03/05/06/08/09）；
+  **不要**拿健康危害/燃爆等长段落做关键词判定，否则「本品可燃」会被误判成易燃象形图。
+  监管名录标签（易制毒/易制爆/剧毒）不是 GHS 象形图，只作 chip 显示。
+- **收口层陷阱**：`bridge.scss` 压 `.chemical-header` 时只写 `background-color`，
+  页面里 `background: linear-gradient(...)` 的**渐变图不会被压掉** →
+  出现「墨色字压在蓝渐变上」的看不清（与 11-19 那个 bug 同款成因）。
+  现在 `.chemical-header` 补了 `background-image: none !important`；新页面直接写原生 L2 样式，别依赖 bridge。
+- **假数据清理**：急救「对医生的提示」原来在接口为空时硬塞三条医学结论，现已删除，
+  改为「本档未登记「对医生的提示」」空态；「相关推荐」实为最新列表，已改名「最新收录 / NEWEST」，
+  且 CAS 行不再错用 `productAlias`。
+- **H5 调试注意**：`App.vue#checkLogin` 在 H5 启动时无条件 `reLaunch('/pages/login')`，
+  游客在 H5 直接访问 `/pages/detail/index` 会被踢到登录页（与「游客可浏览」口径冲突，待修）。
+  做无头截图验证时需先注入登录态：登录接口拿 token → 写入 `localStorage['App-Token']`（键名见 `utils/auth.js`）。
+
+### 手机端「MSDS 百科」入口重构 + 会员续费体系（2026-11-22）
+
+**默认入口不再是登录页**：小程序启动直接进 `pages/index`（MSDS 百科检索落地页），游客可读。
+`pages.json` 的 pages 数组**首项 = 启动页**（原来首项是 `pages/login`）。
+
+| 页面 | 作用 | 游客 |
+|---|---|---|
+| `pages/index` | MSDS 百科落地页（搜索框 + 查询 + 查看全部 + 监管分类卡片） | ✅ 可浏览 |
+| `pages/msds/all` | 系统全部功能模块页：全部/易制毒/易制爆/剧毒/一般 五个标签页 | ✅ 可浏览 |
+| `pages/search/index` | 搜索页（结果跳 msds/all） | ✅ 可浏览 |
+| `pages/search/results` | 旧结果页，保留为跳转入口（redirectTo → msds/all） | ✅ 可浏览 |
+| `pages/detail/index` | 化学品详情（各章节走公共只读接口） | 浏览可，下载/分享/收藏需登录 |
+| `pages/mine/member` | 会员中心（订阅状态、到期时间、续费说明） | 需登录 |
+
+**五个标签页数量（真实接口 `/system/msds/public/categories`）**
+
+`ALL 2845` · `PRECURSOR 易制毒 12` · `EXPLOSIVE 易制爆 69` · `TOXIC 剧毒 133` · `UNCLASSIFIED 一般 2632`
+（「一般」= 未命中三部监管名录；后端 `UNCLASSIFIED` 分支即 `not exists msds_chemical_category_tag`）
+
+**配额口径（2026-11-22 用户确认）**
+
+- 游客与**未续费**用户：单次检索**最多返回 3 条**（`sys_config.msds.member.free.quota` 可后台调），
+  `total` 仍返回真实命中总数，前端据此显示续费引导。
+- 订阅有效：不限量。
+- **裁剪必须在后端做**（`MsdsPublicController#list`），前端只负责展示；
+  移动端走 `/system/msds/public/**`，PC 端走 `/system/msds/list`，互不影响。
+
+**后端新增**
+
+- `MsdsPublicController`（`/system/msds/public`，类上 `@Anonymous`）：list / {id} / categories /
+  statistics，以及各章节只读端点（component / firstaid / leakResponse / physicalchemical /
+  hazard / exposure / handling / disposal）。带 token 时可识别用户身份。
+- `MsdsSubscriptionController`（`/system/msds/subscription`）：`/my` + 后台
+  list/add/edit/remove/renew/records，权限 `system:msds:subscription:*`（菜单 2200-2205，仅超管）。
+- 表：`msds_user_subscription`（一人一条，`uk_msds_subscription_user`）、
+  `msds_subscription_record`（开通/续费流水）。
+- 补丁脚本：`aboutproject/msdsdatabases/msds_ext_subscription_patch.sql`（幂等，不含 DROP）。
+
+**踩坑**
+
+- **配额查询必须放在 `PageHelper.startPage()` 之前**：它要查库，放在前面会把分页吃掉
+  （`startPage()` 之后的第一条 SQL 必须就是列表查询）。
+- 后端分页参数名是 **`current`** 而不是 `pageNum`（`TableSupport.PAGE_NUM`），
+  公共接口显式同时兼容 `pageNum` / `current`。
+- `msds_main` **没有** `dangerous_goods_number` / `risk_level` / `file_path` 列：
+  结果页原来的「危险等级」是写死的，详情页的分类标签是按名称猜的（硫酸→易制毒）。
+  现已改为真实来源：`msds_hazard.hazard_category`（危险货物类别）与
+  `msds_chemical_category_tag`（监管名录标签）。
+- 详情页下载改为真实 `POST /system/msds/exportPdf?id=`
+  （`uni.request` + `arraybuffer` + `wx.getFileSystemManager`），
+  游客先经 `utils/guard.js` 的 `requireLogin` 拦截。
+- 微信小程序内分享无法真正拦截，改为 `onShareAppMessage` 在未登录时分享落地页并引导注册。
+
+### 会员自助续费 · 支付接入（P1–P4 已落地，2026-11-23）
+
+方案文档：`aboutproject/PRD/PRD_会员自助续费支付接入方案.md`；增量补丁：`aboutproject/msdsdatabases/msds_ext_payment_patch.sql`（幂等，已执行）。
+
+**通道**：**双通道**。`sys_config.msds.pay.channel` = `VIRTUAL`（小程序虚拟支付，个人主体，当前默认）
+| `JSAPI`（标准微信支付，企业主体；公司主体到位后**一行配置切回**，JSAPI 实现全部保留）。
+PC 端保留管理员代开/代续费/退款。
+
+> **重要偏离原方案**：**没有引入 `weixin-java-pay` SDK**，改为自实现微信支付 APIv3 客户端
+> （`MsdsWxPayClient`，JDK HttpClient + Jackson + JDK crypto）。三个原因：
+> ① 4.8.0 **没有 `createOrderSign`**，JSAPI 调起签名与回调验签解密本来就得自己写；
+> ② `weixin-java-common` 会传递引入 jedis / jedis-lock / redisson / spring-data-redis / xstream
+> 等重依赖，与本项目 Redis(Lettuce) + Spring Boot 3 有冲突风险；
+> ③ 零新增第三方依赖，构建更快、类路径更干净。SDK 当时只被当作 API 参考（用 `javap` 逐类核实）。
+
+**数据模型**
+
+| 表 | 用途 |
+|---|---|
+| `msds_subscription_plan` | 套餐（price/days/quota_limit/status/agreement_url），**订单金额唯一来源** |
+| `msds_payment_order` | 支付订单（`out_trade_no` 唯一 = 幂等锚点） |
+| `msds_payment_refund` | 退款单（`refund_no` 唯一） |
+| `msds_subscription_record` | **复用**，支付流水 `action_type='PAY'`，退款回收写 `CANCEL` |
+
+菜单：2210-2213 套餐管理、2220-2222 支付订单（仅超管）。初始套餐 PRO_MONTH 29.90/30d、PRO_QUARTER 79.00/90d、PRO_YEAR 299.00/365d。
+
+**接口**
+
+- 小程序侧（`/system/msds/pay`）：`GET /plans`、`GET /config`（匿名）、`POST /prepay`、`GET /order/{outTradeNo}`（前端轮询）
+- 微信回调（匿名）：`POST /notify`、`POST /refundNotify`
+- 后台（`/system/msds/payment`）：订单列表/详情、退款列表、`POST /refund`、`POST /order/close`、`POST /reconcile`
+- 后台套餐（`/system/msds/plan`）：CRUD，权限 `system:msds:plan:*`
+
+**幂等（三重）**：`out_trade_no` 唯一索引 + **条件更新占位**（仅 PENDING/CLOSED/FAILED 可抢成 PROCESSING，受影响行数=1 才继续）+ 同事务完成「订单状态 + 权益发放 + 流水写入」。重复回调受影响行数为 0 → 按幂等成功返回。**未用 Redis 锁**：DB 行锁 + 条件更新已足够，少一层依赖少一类故障。
+
+**密钥红线**：APIv3 密钥 / 商户私钥 / AppSecret **只进环境变量 + 挂载文件**，禁止进 `sys_config`（超管后台可见）。
+`msdsdocker/docker-compose.yml` 已加 `MSDS_PAY_*` 变量与 `msdspay_keys:/app/pay` 命名卷；生产用 `.env.prod` 注入。
+
+**三个必须记住的坑**
+
+1. **`xss.excludes` 必须包含回调地址**：RuoYi 的 XSS 过滤器会清洗 JSON 请求体
+   （`EscapeUtil.clean(...).trim()`），微信回调报文被改动 → **验签必失败、回调一直重试**。
+   已配 `/system/msds/pay/notify,/system/msds/pay/refundNotify,/system/msds/pay/deliver`（虚拟支付推送入口同样不能被改写报文）。
+2. **Java 15+ 的 `"\s"` 是「空格字符」字面量**（JEP 378），不是正则空白类 —— 用它清不掉 PEM 换行，
+   会报 `Illegal base64 character a`（0x0A 的十六进制就是 a）。清 PEM 请用白名单
+   `replaceAll("[^A-Za-z0-9+/=]", "")`。
+3. **微信支付公钥与商户证书序列号是两个东西**：请求签名用**商户证书序列号**，
+   应答/回调验签用**平台公钥（或平台证书序列号）**。
+
+**iOS 策略（2026-11-23 已反转）**：~~iOS 小程序不支持虚拟支付~~ —— **该结论已过时**。
+微信现已支持 iOS 虚拟支付（走 Apple 支付 / Apple IAP）。现行做法：移动端**不再隐藏支付入口**，
+改为拉起前校验**微信客户端 ≥ 8.0.68**，不满足则提示升级（文案取 `msds.pay.iosTip`）；
+后端**禁止对 iOS 订单调 `refund_order`**（开发者无主动退款权限，退款引导用户走 App Store 申请），
+判定依据是 `query_order` 返回的 `order.order_type == 7`。
+
+**实测结论（2026-11-23，本地生成临时测试密钥 + 自签回调报文验证）**
+
+- 匿名套餐列表 3 条、支付配置开关/回调地址/iOS 提示正确；下单（mock）→ 订单 SUCCESS → 查单 `paid=true` → 会员 `limit=null`（不限量）、到期时间 +30 天。
+- **真实签名回调链路**：篡改签名 → HTTP 500 拒绝；合法回调 → 200 SUCCESS，订单落 `transaction_id`、会员时长顺延 90 天；**重复回调 → 仍 200 SUCCESS 且会员时长只加一次、流水只有一条 PAY**。
+- **退款**：订单 → REFUNDED、退款单 SUCCESS、会员时长回收 90 天、流水写 `CANCEL days=-90 amount=-79.00`。
+- 联调数据已清理，`msds.pay.mock` 还原为 `false`，验证码开关还原为 `true`。
+
+
+### 小程序虚拟支付 · 个人主体通道（2026-11-23，V2 改造已落地）
+
+方案文档同篇 §18；增量补丁：`aboutproject/msdsdatabases/msds_ext_virtualpay_patch.sql`（幂等，已执行）。
+
+**为什么换通道**：现有小程序 `wx4929a8cceb740827` 是**个人主体**，开不了微信支付商户号；
+微信自 2026-08-31 起向个人主体开放虚拟支付（服务类目须含「工具」）。个人主体月限额 10 万元；
+Android 费率 1%、iOS 12%（Apple 佣金）；Android 结算 T+3、iOS 约 45–60 天。
+
+**与 JSAPI 是两套完全独立的链路（别混用）**
+
+| 维度 | 标准微信支付 | 小程序虚拟支付 |
+|---|---|---|
+| 前端 API | `wx.requestPayment` | `wx.requestVirtualPayment` |
+| 商品形态 | 任意金额 | **只能是道具**，价格由 MP 道具管理定义 |
+| 出站签名 | RSA-2048 + APIv3 密钥 | **HMAC-SHA256(AppKey)**：`paySig = hex(hmac_sha256(appKey, uri + "&" + postBody))` |
+| 用户态签名 | 无 | `signature = hex(hmac_sha256(sessionKey, signData))` |
+| 入站验签 | APIv3 加密体 + `Wechatpay-Signature` 头 | **小程序「消息推送」协议**：Token SHA1 验签（明文 / 安全模式两种） |
+| 发货依据 | 支付结果回调 | **发货推送 `xpay_goods_deliver_notify`** |
+| 查单兜底 | `/v3/pay/transactions/...` | `POST /xpay/query_order`，**`order.status` 是数字**，2 = 已支付待发货 |
+| 退款 | `/v3/refund/domestic/refunds` | `POST /xpay/refund_order`，**errcode=0 只表示受理** |
+
+**新增端点**：`GET/POST /system/msds/pay/deliver`（匿名）
+
+- GET：MP 后台保存推送 URL 时的校验，验签通过**原样返回 `echostr`**；
+- POST：收 `xpay_*` 推送，按 `Event` 分流 `xpay_goods_deliver_notify` / `xpay_refund_notify` /
+  `xpay_subscribe_ios_refund_query_notify`；应答格式**跟随推送格式**（XML 推 XML，JSON 推 JSON）。
+
+**新增类**：`MsdsWxVirtualPayClient`（access_token 缓存 + 双签名 + buildPayData + queryOrder + refundOrder）、
+`MsdsWxPushVerifier`（消息推送入站验签 + AES-256-CBC 解密 + appid 校验）、
+`MsdsWxPushPayload`（XML/JSON 统一摊平取值，XXE 安全）。
+
+**新增字段**：`msds_subscription_plan.product_id`（套餐 ↔ 道具）、
+`msds_payment_order.wx_order_id`（平台单号，唯一索引 `uk_msds_pay_wx_order`）/ `pay_scene` / `product_id` / `attach`。
+
+**配置**：`sys_config` 内 `msds.pay.channel`（VIRTUAL / JSAPI）、`msds.pay.offerId`、`msds.pay.env`（0 现网 / 1 沙箱）；
+**密钥**仍只走环境变量：`MSDS_PAY_APP_KEY`、`MSDS_PAY_SANDBOX_APP_KEY`、`MSDS_PAY_PUSH_TOKEN`、`MSDS_PAY_ENCODING_AES_KEY`。
+
+**虚拟支付五个必须记住的坑**
+
+1. **入站验签 ≠ 出站 pay_sig**。`pay_sig` 只用于本服务调 `/xpay/*`；微信推给你的是小程序「消息推送」协议：
+   Token、timestamp、nonce 字典序拼接做 **SHA1**（**不是** HMAC），安全模式还要用 EncodingAESKey
+   做 AES-256-CBC 解密，明文布局 `random(16B) + msg_len(4B 网络序) + msg + appid`。
+   **Token / EncodingAESKey / AppKey 三者互不通用。**
+2. **`query_order` 的 `order.status` 是数字**，不是字符串 `"paid"`。只认 **2 = 已支付待发货** 才补发货；
+   3 = 发货中（勿重复）、4 = 已发货（幂等跳过）、6 = 已关闭。**不要把 5 与 8 当成同一种退款完成态。**
+3. **退款受理 ≠ 退款完成**。`refund_order` 的 `errcode=0` 只表示任务启动；完成看
+   `xpay_refund_notify` 的 **`RetCode == 0`** 且 `MchRefundId` 对上退款单。
+   推送应答里的 `ErrCode` 只表示「已收下推送」。
+4. **发货推送的字段口径**：`OutTradeNo` = 业务订单号（定位订单），
+   `WeChatPayInfo.MchOrderNo` = 微信支付商户单号（落 `wx_order_id`），
+   `GoodsInfo.ActualPrice` = 实付（分）。**退款推送里没有 `OutTradeNo`**，商户单号字段叫 **`MchOrderId`**。
+5. **沙箱真机预览会被 `PAYMENT_ILLEGAL_IN_SANDBOX` 拦截**，真实联调必须现网 `env=0` + 现网 AppKey；
+   道具发布后要等几分钟到半小时同步，否则报 `COIN_OR_PRODUCT_ID_CREATED_IN_RECENTLY`。
+
+**虚拟支付实测结论（2026-11-23）**
+
+- **用微信官方测试向量校验过签名算法**：Token `AAAAA` + timestamp `1714036504` + nonce `1514711492`
+  → sha1(`15147114921714036504AAAAA`) = `f464b24fc39322e44b38aa78f5edd27bd1441696`，与官方文档一致；
+  POST 向量 `899cf89e464efb63f54ddac96b0a0a235f53aa78` 同样吻合。
+- `GET /system/msds/pay/deliver` 携带官方向量 → **原样返回 echostr `4375120948345356249`**；篡改签名 → **403 拒绝**。
+- `POST /system/msds/pay/deliver` 携带官方向量（JSON `debug_demo`）→ **200 + `{"ErrCode":0,"ErrMsg":"success"}`**。
+- **真实发货推送（XML `xpay_goods_deliver_notify`）** → 订单 SUCCESS、落 `transaction_id` 与 `wx_order_id`、
+  会员 **+30 天**、流水 `PAY days=30 amount=29.90`。
+- **重复投递同一条发货推送** → 仍返回 ErrCode 0，**到期时间不变、流水仍只有一条 PAY**（幂等成立）。
+- **退款推送（`xpay_refund_notify`，RetCode=0）** → 订单 REFUNDED、退款单 SUCCESS 且落 `channel_refund_no`、
+  会员到期时间回收、流水 `CANCEL days=-30 amount=-29.90`。
+- 测试数据已全部清理（订单 / 退款 / 订阅 / 流水归零，套餐 `product_id` 置回 NULL）。
+
 ### Port Mappings
 - Frontend (Nginx): `localhost:180` → container:80, `localhost:1443` → container:443
 - Frontend (dev): `localhost:8000` → container:8000
