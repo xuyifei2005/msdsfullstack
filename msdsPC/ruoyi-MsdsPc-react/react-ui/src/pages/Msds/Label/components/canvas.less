@@ -1,0 +1,169 @@
+/* 标签画布（GB 15258-2009 版式） */
+
+.label-sheet {
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.18);
+  color: #000;
+  font-family: 'SimHei', 'Microsoft YaHei', sans-serif;
+  flex: none;
+}
+
+/* 5.3 印刷：边框外留 >= 3mm 空白 */
+.label-margin {
+  padding: 3mm;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.label-frame {
+  /* 5.3/5.4.1 印刷：标签边缘加黑色边框，边框宽度 ≥ 1mm，边框外留 ≥ 3mm 空白 */
+  border: 1mm solid #000;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.label-content {
+  display: flex;
+  flex-direction: column;
+  font-size: 2.5mm;
+  line-height: 1.45;
+  padding: 1.5mm 1.5mm 1mm;
+  box-sizing: border-box;
+  height: 100%;
+}
+
+.label-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.5mm;
+}
+
+.label-head-text { flex: 1; min-width: 0; }
+
+/* 4.2.1.1 名称要求醒目清晰，位于标签正上方 */
+.label-name-cn {
+  font-family: 'SimSun', 'Songti SC', serif;
+  font-size: 4.4mm;
+  font-weight: 700;
+  line-height: 1.2;
+  word-break: break-all;
+}
+
+.label-name-en {
+  font-family: 'Consolas', 'Menlo', monospace;
+  font-size: 2.4mm;
+  margin-top: 0.6mm;
+  word-break: break-all;
+}
+
+.label-formula {
+  font-family: 'Consolas', 'Menlo', monospace;
+  font-size: 2.4mm;
+  margin-top: 0.4mm;
+}
+
+/* 4.2.1.5 标志居标签右边 */
+.label-pictograms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1mm;
+  justify-content: flex-end;
+  flex: none;
+  max-width: 40%;
+}
+
+.label-pictogram {
+  width: 15mm;
+  height: 15mm;
+  object-fit: contain;
+}
+
+/* 4.2.2 警示词位于化学品名称下方，要求醒目清晰 */
+.label-signal {
+  font-size: 5mm;
+  font-weight: 700;
+  letter-spacing: 1mm;
+  margin: 0.8mm 0 0.6mm;
+}
+
+.label-signal-danger { color: #c00000; }
+.label-signal-warning { color: #e36c0a; }
+/* GB 15258-2009 表1 第三档「注意」 */
+.label-signal-notice { color: #1b4f8c; }
+.label-signal-none { display: none; }
+
+.label-block {
+  display: flex;
+  gap: 1mm;
+  margin-top: 0.8mm;
+  align-items: flex-start;
+}
+
+.label-key {
+  font-weight: 700;
+  flex: none;
+  white-space: nowrap;
+}
+
+.label-value { flex: 1; min-width: 0; word-break: break-all; }
+
+.label-locked { position: relative; }
+
+.label-lock-icon {
+  display: none;
+  font-size: 2mm;
+  color: #1b4f8c;
+  margin-left: 0.5mm;
+  vertical-align: middle;
+}
+
+.label-canvas-empty {
+  color: #8c8677;
+  padding: 60px 0;
+  text-align: center;
+  border: 1px dashed #d8d1bf;
+  background: #fffdf8;
+}
+
+.label-editable { color: #0f172a; }
+
+.label-extra-note {
+  margin-top: 0.8mm;
+  padding-top: 0.6mm;
+  border-top: 0.2mm dashed #8c8677;
+  font-size: 2.2mm;
+  color: #334155;
+}
+
+.label-foot {
+  margin-top: auto;
+  padding-top: 1mm;
+  border-top: 0.25mm solid #000;
+  font-size: 2.2mm;
+}
+
+.label-emergency { display: flex; gap: 1mm; margin-top: 0.4mm; }
+
+.label-msds-prompt {
+  margin-top: 0.6mm;
+  display: flex;
+  justify-content: space-between;
+  gap: 1mm;
+}
+
+.label-qr-tip { color: #8c8677; font-size: 2mm; }
+.label-qr-url { color: #1b4f8c; font-size: 1.8mm; word-break: break-all; }
+
+/* 打印：仅输出标签本体 */
+.label-print-root { display: none; }
+
+@media print {
+  body.label-printing .label-app-root { display: none !important; }
+  body.label-printing .label-print-root { display: block !important; }
+  .label-sheet-print { box-shadow: none; }
+  .label-lock-icon { display: none !important; }
+}

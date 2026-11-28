@@ -178,6 +178,7 @@ export default [
         path: '/msds/main',
         component: './Msds/index',
       },
+      // 危化品标签打印已重组为一级目录「危化品标签」，路由见下方 /label 分组
       // 新增：数据分析报告
       {
         name: '数据分析',
@@ -246,6 +247,48 @@ export default [
         path: '/msds/detail/:id',
         component: './Msds/Detail',
         hideInMenu: true,
+      },
+    ]
+  },
+  {
+    // 危化品标签（GB 15258-2009）一级目录：下挂 4 个子模块
+    // 路径必须与后端 sys_menu 下发的 path 拼接结果一致，
+    // 否则菜单点击后匹配不到路由（历史踩坑：菜单有子菜单会被当目录渲染 → 404）
+    name: 'label',
+    path: '/label',
+    icon: 'printer',
+    routes: [
+      {
+        path: '/label',
+        redirect: '/label/workbench',
+      },
+      // 标签打印工作台（装配法定要素 + 预览 + 浏览器打印）
+      {
+        name: 'label-workbench',
+        path: '/label/workbench',
+        component: './Msds/Label',
+        icon: 'printer',
+      },
+      // 标签模板（系统内置 GB15258 标准式样）
+      {
+        name: 'label-template',
+        path: '/label/template',
+        component: './Msds/LabelTemplate',
+        icon: 'table',
+      },
+      // 法规要素补录（批量推导 + 人工确认）
+      {
+        name: 'label-element',
+        path: '/label/element',
+        component: './Msds/LabelElement',
+        icon: 'edit',
+      },
+      // 标签打印记录（审计留痕）
+      {
+        name: 'label-log',
+        path: '/label/log',
+        component: './Msds/LabelLog',
+        icon: 'history',
       },
     ]
   },

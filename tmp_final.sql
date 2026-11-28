@@ -1,0 +1,2 @@
+SELECT rule_version, COUNT(*) total, SUM(signal_word='danger') danger, SUM(signal_word='warning') warning, SUM(signal_word='notice') notice, SUM(signal_word='none') none, SUM(pictogram_codes='') no_picto, SUM(pictogram_codes LIKE '%,%') two_picto FROM msds_dev.msds_label_element GROUP BY rule_version;
+SELECT SUM(CASE WHEN pictogram_codes<>'' AND (signal_word IS NULL OR signal_word='none' OR signal_word='') AND pictogram_codes<>'GHS09' THEN 1 ELSE 0 END) violating FROM msds_dev.msds_label_element;

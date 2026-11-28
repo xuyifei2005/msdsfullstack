@@ -466,9 +466,263 @@ Android 费率 1%、iOS 12%（Apple 佣金）；Android 结算 T+3、iOS 约 45�
   会员到期时间回收、流水 `CANCEL days=-30 amount=-29.90`。
 - 测试数据已全部清理（订单 / 退款 / 订阅 / 流水归零，套餐 `product_id` 置回 NULL）。
 
+
+### 危化品标签打印模块 · GB 15258-2009（2026-11-26 新增）
+
+PRD：`aboutproject/PRD/PRD_危化品标签打印模块.md`
+补丁：`aboutproject/msdsdatabases/msds_ext_label_patch.sql`（幂等；5 张表 + 5 个模板 + 223 条附录A/B 短语 + 菜单 2300-2308 + 2 个参数）
+
+**这个模块的真正难点不是 UI，是库里没有法规要素。**
+实测（2026-11-26，线上 `msds_dev` 2845 篇）：
+
+| 缺口 | 实测 |
+|---|---|
+| `msds_hazard.hazard_description`（危险性说明/H） | **0 条有值** |
+| `msds_hazard.prevention_measures`（防范措施/P） | **0 条有值** |
+| `msds_hazard.warning_word`（警示词） | **0 条有值** |
+| `msds_ghs_hazard`（象形图关联） | **0 行**（`ghs_hazard_class` 仅 12 条） |
+
+→ 「法规要求的不允许设计」在现有数据下锁的是空气，必须先建「法规要素层」。
+
+**架构：法规装配在后端，版式渲染在前端。**
+
+- `MsdsLabelRuleEngine`（纯函数、不连库）：危险性类别串 → 警示词 / 象形图 / H / P
+- `MsdsLabelServiceImpl#buildLabel`：装配 `LabelDTO`（锁定区 + 可编辑区 schema + 合规校验）
+- 前端 `pages/Msds/Label/`：画布只渲染，可编辑区仅批号 / 生产日期 / 班次 / 容器编号 / 附加说明 / 二维码开关
+- 打印走**浏览器打印**（所见即所得 + 标签机自定义纸张），后端只负责装配、配额与打印留痕
+
+**严格双区锁定是真在后端做的**（不是前端置灰）：
+`MsdsLabelServiceImpl#validateEditableKeys` 按白名单校验 `editable_json`，
+出现 `signalWord` 之类字段直接拒绝。实测返回：
+`字段 [signalWord] 属于受法规约束的内容，不允许修改`。
+
+**规则引擎要点**
+
+- `hazard_category` 实测有 **234 种取值**，且有 **223 条「侵入途径：」污染值** + 110 条「无资料」
+  → 必须先规范化（去空白/全角）+ 按 `;；,、` 拆多类别 + 过滤噪音值
+- 警示词按 GB 15258-2009 表1：**第3.1类低闪点→危险、第3.2类中闪点→警告**；
+  第3类无级别时用 `msds_physical_chemical.flash_point` 精修（<23 危险 / 23–60 警告 / >60 无警示词）
+- 毒害品用 `msds_chemical_category_tag`（TOXIC = 剧毒名录命中）+ `msds_toxicological.ld50_oral` 精修
+  （≤5mg/kg 剧毒 → 危险）
+- 象形图三条硬规则：最多 2 个；骷髅(GHS06) 与感叹号(GHS07) 互斥；腐蚀(GHS05) 不与刺激感叹号共存；物理危险优先
+- 置信度 high/mid/low；人工确认后 `confirmed=1`，规则引擎不再覆盖
+- H/P 语句以 **JSON 存储**——附录A 标准短语本身含顿号，用 `、` 分隔会被误切
+- 规则引擎返回的元素**不自带 msdsId**，必须由 Service 侧 `setMsdsId`
+- **附录 B 同段措辞去冗余（规则版本 v3）**：附录B 同一措施有多种措辞（「远离热源、火种，避免撞击、摩擦」vs「…严禁撞击、摩擦」、
+  「误食，饮温水，催吐，就医」vs「…洗胃，就医」、「贮于低温通风处…」vs「贮于低温干燥处…」），同时印上属重复陈述 →
+  同一段内按**主题词（首逗号前）+ 落脚点（末逗号后）双键**去重，任一键重复即只留最先命中的一条
+- **易燃液体一律按实测闪点分级（规则 v4）**：GB 15258-2009 表1 的第3类分级依据是**闪点**不是类别名。
+  源数据里「类别标签」与「实测闪点」经常矛盾（实测 224 条标成高闪点却实测 23~60℃、137 条标成中闪点却实测 <23℃），
+  且**实测从不比类别宽松**（反向 0 条）→ 以实测闪点为准：<23 危险 / 23~60 警告 / >60 无；H 语句同步 H225/H226/H224。
+  冲突项降为 `mid` 置信度进人工复核队列。
+- **类别噪音词不能用「包含」判定（规则 v5 修 bug）**：旧噪音词表含 `-` `/` `无`，
+  导致合法写法「第6.1类 毒害品（急性毒性-口服，类别2）」被整条误杀（实测 82 条）。
+  现在拆成「精确匹配集」+「污染片段集」，`-` `/` 只在整条等于时才算噪音。
+- **类别词表要覆盖库里的真实写法（规则 v6）**：补了「腐蚀性物品/第8类腐蚀性品」「爆炸物」「自反应物质」
+  「剧毒化学品」以及 GB 30000-2013 的「急性毒性/皮肤腐蚀/眼损伤」类别号表述。
+- **规则升版自动重算**：`selectElement` 比对落库 `rule_version` 与当前 `RULE_VERSION`，**未人工确认**的要素自动重新推导；
+  `confirmed=1` 的不覆盖（需显式重置确认）→ 改规则后不用手工洗数据
+- **多源危险性判定（规则 v7/v8，2026-11-27）**：`msds_hazard.hazard_category` 实测 **235 条被写成「侵入途径：…」**
+  （导出时把字段标签连同值写进了危险性类别列）+ 110 条「无资料」= **346 条类别不可用** → 规则引擎无从匹配 → 无象形图 → 4.2.1.5 阻断。
+  但真实危险性信息就在**同一条记录的其他列**里：`msds_toxicological.acute_toxicity`（装的是 LD50/LC50 原文，111 条）、
+  `ld50_oral`（36 条）、`msds_physical_chemical.flash_point`（106 条）、`health_hazards`（191 条）、
+  `fire_explosion_hazards`（147 条）、`environmental_hazards`（124 条）。
+  v7 起按 GB 30000-2013 的**法定判定阈值**反推类别名，**回喂同一套 `CLASS_RULES`**（不另写映射）：
+  经口 LD50 ≤5/≤50/≤300/≤2000 mg/kg → 急性毒性类别1/2/3/4；吸入 LC50 ≤0.5/≤1/≤5/≤25 mg/L；
+  闪点 <23 / ≤60 / ≤93℃ → 易燃液体类别1/2/4（**上限 93℃，超过不属易燃液体**）。
+  定量判定置信度 `mid`、文本线索置信度 `low`，**一律进人工复核队列**，不自动置 high。
+  全量重推后：缺象形图 398→175、缺 H 语句 205→87；v6 已有象形图的 2447 条**零丢失**、警示词零降级。
+- **GHS08 / GHS09 原本就没进规则表（v7 补齐）**：`CLASS_RULES` 缺 GHS08（致癌/生殖毒性/靶器官毒性）与 GHS09（水生急性毒性），
+  且原「环境危害非空就补 GHS09」的代码**只加了 sceneTags 没把 GHS09 放进 pictogramSet**，象形图永远出不来 → v7 修正。
+  ⚠ 规则表顺序陷阱：`matchRule` 是**顺序包含匹配**，token「水生急性毒性,类别1」会先命中「急性毒性,类别1」被误判为毒害品
+  → 水生规则必须排在急性毒性规则**之前**。
+- **急性水生毒性类别1 的警示词是「危险」**（GB 15258-2009 表1），v7 补 GHS09 时只加象形图不动警示词 → v8 修正（307 条升 danger）。
+
+**踩过的坑**
+
+1. `msds_label_element` 早期版本漏了 `create_by`/`update_by`（domain 继承 BaseEntity，Mapper 要查这两列）→ 补丁里补了幂等 ALTER 块
+2. `msds_label_design.is_default` 是 NOT NULL，insert 时不显式给值会报 `Column 'is_default' cannot be null` → Service 里兜底设 0
+3. `msds_main` 的 domain 里有 `getMolecularFormula / getUnNumber / getDangerousGoodsNumber`，但**线上表没有这些列**
+   （Mapper 只 select 了 `hazard_category` 子查询）→ 分子式要取 `msds_physical_chemical`（2741/2821 有值）
+4. 前端 `<style>{'...',}</style>` 多写一个逗号 → esbuild 报 `Unexpected "}"`（JSX 表达式容器里不能有逗号）
+5. JS 模板字符串里写 Java 正则：`\\s` 在 JS 里会变成 `\s`，落到 Java 就是非法转义 → 写 Java 正则必须写 `\\\\s`
+6. 现有 MSDS 导出 PDF 中文渲染是坏的（`MsdsExportServiceImpl.java:283` 用 `StandardFonts.HELVETICA`，注释却写着「中文字体：使用标准字体」）
+   → 标签 PDF 走 P2 单独实现，**别复用那条路径**
+7. 三栏工作台的 flex 塌陷：长化学品名把左栏从 300px 撑到 687px —— flex item 默认 `min-width:auto`，
+   左栏/右栏都要显式 `min-width:0`（中间栏 `overflow:hidden`），列表项本身也要 `min-width:0`
+8. **`docker cp` 改前端源码后 dev server 不一定热更新**：`docker cp` 是整文件替换（inode 变了），
+   webpack watch 可能收不到 inotify 事件 → 页面仍是旧代码。**改完前端文件必须 `docker restart msdsfrontend`**，
+   否则会以为改了没用（本次 UN 编号前缀重复改了 3 次才发现是没重启）
+9. 化学品列表被长 Tag 撑出横向滚动条：`msds_hazard.hazard_category` **最长 111 字符**，
+   而 antd `Tag` 默认 `white-space:nowrap` → Tag 必须 `max-width` + `text-overflow:ellipsis`；
+   后端另加 `normalizeHazardCategory` 归一化**展示值**（「第6.1类毒害品」→「第6.1类 毒害品」，
+   「侵入途径：」污染值与「无资料」→ null）。**规则引擎仍用原始值**，两者不要混用
+10. **用 JS 模板字符串写 Java 源码时 `\n` 会被吃掉**：`sb.append('\n')` 里的 `\n` 被 JS 解释成**真实换行**，
+   Java 编译报 `illegal line end in character literal`（MsdsLabelRuleEngine.java:1204）。
+   写 Java 字符字面量要用 `'\\n'`（JS 侧），或干脆用 `append("\n")` 字符串
+11. **规则引擎的「文本线索」比「定量阈值」危险得多**：v7 首轮 243 条新增象形图里，34 条把
+   「能形成爆炸性混合物」判成了爆炸物（GHS01）、53 条把闪点 190℃ 的物质判成易燃液体（GHS02）→
+   **文本关键词必须收紧（否定词、法定上限、类别上限）**，且一律给 low 置信度进人工队列
+12. **批量推导路径会漏取源字段**（v7 修）：`deriveElementWith`（批量）原先没取 `msds_hazard.fire_explosion_hazards`，
+   而 `deriveElement`（单条）取了 → 批量结果与单条推导不一致。**两条推导路径的取数字段必须逐项对齐**
+13. **改完规则必须全量重推 + 与上一版对账**：只看重推数量看不出回归。正确做法是
+   先 `mysqldump msds_label_element` 存基线（`backup_msds_label_element_v6_20261127.sql`），
+   重推后 join 比对「象形图丢失数 / 警示词降级数 / 分类分布」——本轮靠它抓出上面三处误判
+
+**象形图**：9 个自绘 SVG 在 `react-ui/public/ghs/GHS01..09.svg`（白底、黑符号、红菱形边框）。
+小程序不支持内联 SVG → 需准备 PNG 副本（P3）。
+
+**P1（2026-11-26 已落地）**：补录工作台 + 游标式批量推导 + 三个管理页面。
+
+- 批量推导**必须游标式**：`POST /elements/batch-infer?limit=300&afterId=x` 返回 `lastId/done`，
+  前端循环到 `done=true`。一次跑完 2845 条会撞代理超时（每条 8 次查表）。
+  跳过「已是当前 rule_version」的要素（`upToDate`），规则升版后自动失效重算。
+- 待确认队列 LEFT JOIN `msds_main` 带出化学品名/CAS，危险性类别取 `msds_hazard.hazard_category`。
+- 补录工作台的法规要素编辑：H 语句是 JSON 数组、P 语句是 JSON 对象（四段），前端按行编辑后回写 JSON。
+- 菜单 2301/2302/2303（模板/补录/记录）P1 阶段挂在 2000 下；**已于 2026-11-26 重组为一级目录「危化品标签」**，
+  详见下方《菜单重组为一级目录 + 3000 端口修复》。
+
+**当前状态（2026-11-26）**：P0 已上线并实测通过 —— 5 张表 + 223 条短语 + 5 个模板 + 菜单 2300 已落库，
+后端 13 个接口与前端工作台均已联调，浏览器端到端验证通过（象形图加载、锁定区只读、`@page` 动态注入、
+合规阻断时打印按钮禁用）。
+
+**当前待办**
+
+- 二维码：项目无二维码库，`msds.label.qr.base` 未配置时标签上只显示固定提示文案（4.2.7 已满足）；P2 需自实现 QR 编码
+- 打印配额：`msds.label.free.quota` 默认 0 → 未开通会员时打印被拦截（实测返回「免费打印额度为 0，开通会员后即可打印危化品标签」）
+- 法规要素补录工作台（P1）：2845 条批量推导 + 低置信度待确认队列（已上线，菜单 2301–2303 已启用并重组到一级目录下）
+- P0 已知数据缺口（需补录，否则合规校验长期阻断）：供应商四字段 2801/2845 为「无资料」、UN 号 703 条、
+  处置措施 443 条、废弃处置 581 条、`hazard_description`/`prevention_measures`/`warning_word` 近乎全空
+
+**构建**：后端 jar 用「tar 进容器本地盘 → 容器内 mvn → 拷回 /app」绕开 Windows 挂载盘 40 分钟；
+前端 `docker exec msdsfrontend bash -lc 'cd /app && npm run build'`。
+
+### 菜单重组为一级目录「危化品标签」+ 3000 端口修复（2026-11-26）
+
+**菜单重组**：标签功能从「MSDS管理」下的 4 个平级叶子，升级为**一级目录**：
+
+```
+危化品标签 (2300, M, parent=0, path=label)
+├─ 标签打印工作台 (2309, C, path=workbench)   ← 原 2300 的页面，操作按钮 2304~2308 归位到它
+├─ 标签模板       (2301, C, path=template)
+├─ 法规要素补录   (2302, C, path=element)
+└─ 打印记录       (2303, C, path=log)
+```
+
+补丁 `aboutproject/msdsdatabases/msds_ext_label_menu_patch.sql`（幂等，已执行）。
+改 `sys_menu` 后 **必须同步改 `react-ui/config/routes.ts`**，否则子菜单点击 404。
+
+**RuoYi 菜单铁律（本项目反复踩）**
+
+- 「有子菜单的节点会被当目录渲染」→ 叶子菜单一旦挂上子菜单，其原有页面路由立刻 404。
+  正确做法：**把叶子升级成目录（M），再新建一个 C 子菜单承载原页面**（2300 → 2309）。
+- **侧边栏菜单树来自后端 `GET /getRouters`**（`src/app.tsx` 的 `menu.request`），
+  不来自 `config/routes.ts`；但**页面能否打开取决于静态路由是否同路径**。
+- 路径拼接口径（实测）：
+  - 顶级目录 `is_frame=1` + `menu_type='M'` + `parent_id=0` → 后端下发 `path="/label"`（带前导斜杠）
+  - 子菜单 `path` 为相对值 → 前端 `patchRouteItems`（`src/services/session.ts`）拼成 `/label/<子路径>`
+  - 侧边栏链接由 `@umijs/route-utils` 的 `mergePath(path, parentPath)` 拼成同一路径
+  - → `config/routes.ts` 必须把 4 条 `/label/*` **全注册**，少一条该子菜单点击即 404
+- 本项目 `UserConstants.NO_FRAME = "1"`（**与官方 RuoYi 的 "0" 相反**）：
+  `is_frame=1` 才是「非外链」，顶级目录才会带 `/` 前缀。
+
+**3000 端口「登录不上去」的根因**
+
+访问 `http://localhost:3000` 报 `ERR_EMPTY_RESPONSE` —— **不是登录失败，是根本没连上服务**：
+运行中的 `msdsfrontend` 容器端口绑定是旧版残留（`宿主3000→容器3000`、`容器8000→宿主3000`），
+而 dev server 只监听**容器 8000** → 宿主 3000 被转发到没人监听的端口 → 空响应。
+
+`docker-compose.yml` 里写的是 `3000:8000`（正确），但容器是旧版本创建的，
+`docker compose up -d` 因 config-hash 未判定为变更而**不会重建** → 必须显式：
+
+```bash
+docker compose -f msdsdocker/docker-compose.yml up -d --no-deps --force-recreate msdsfrontend
+```
+
+重建后 `docker ps` 应显示 `0.0.0.0:3000->8000/tcp` 与 `0.0.0.0:8000->8000/tcp`，
+两个入口都返回 200。重建会重跑 `max dev`，首次编译约 60 秒。
+
+**顺带口径**：dev server 的代理只转发 `/api/**` 与 `/captchaImage`，
+所以经前端登录是 `POST /api/login`（直连后端 `localhost:18081` 才是 `POST /login`）。
+
+### 危化品标签 · 法规逐条核实与法规原图象形图（2026-11-27）
+
+> 用户明确要求：**标签上的图形必须优先引用法规原图，禁止自绘替代**；先核实法规出处再完善功能。
+
+#### 一、象形图必须是法规原图（硬红线）
+
+- GB 15258-2009 §4.2.1.5 所称「标志」＝ **GB 30000 系列（即 GB 13690）规定的 9 个危险象形图**，
+  最多选用二个、居标签右边；GB 15258 §5.2 规定标志颜色按 GB 13690 执行（**黑符号 + 白底 + 红菱形边框**）。
+- 原始图形由**联合国 UNECE** 以 EPS 发布（`https://www.unece.org/trans/danger/publi/ghs/pictograms.html⟧），
+  属公有领域。本项目用其矢量转版（Wikimedia Commons 载体，文件页 Credit 标注 “EPS file … from UNECE web site”）。
+- 落盘：`react-ui/public/ghs/GHS01..09.svg⟧，**同目录 `README.md⟧ 逐个登记出处与授权**（改图前先看它）。
+- ⚠ UNECE 官网有 Cloudflare 验证（web_fetch 只能拿到「正在进行安全验证」页），
+  Commons 的 `File:GHS01.svg⟧ **不存在**，正确文件名是 `GHS-pictogram-explos.svg⟧ 等 11 个
+  （其中 `silhouette⟧ = 旧版慢性毒性、`unknown⟧ = 灰色问号，均**不是**现行 9 个法定象形图）。
+
+#### 二、警示词是三词体系（不是 danger / warning / none）
+
+GB 15258-2009 §4.2.2 原文：用「**危险**」「**警告**」「**注意**」三个词；存在两种及以上危险性时用**危险性最大的**。
+代码取值因此为 `danger⟧ / `warning⟧ / `notice⟧ / `none⟧（none = 不构成危险类别，标签上不出现警示词）。
+
+表 1 原文照录：
+
+| 警示词 | 危险性类别 |
+|---|---|
+| 危险 | 爆炸品、易燃气体、有毒气体、低闪点液体、一级自燃物品、一级遇湿易燃物品、一级氧化剂、有机过氧化物、剧毒品、一级酸性腐蚀品 |
+| 警告 | 不燃气体、中闪点液体、一级易燃固体、二级自燃物品、二级遇湿易燃物品、二级氧化剂、有毒品、二级酸性腐蚀品、一级碱性腐蚀品 |
+| 注意 | 高闪点液体、二级易燃固体、有害品、二级碱性腐蚀品、其它腐蚀品 |
+
+#### 三、两套信号词体系冲突时的口径（勿再自行拍脑袋）
+
+| 体系 | 来源 | 取值 |
+|---|---|---|
+| 国标标签口径 | GB 15258-2009 §4.2.2 + 表 1（GB 12268 类别，**库内 hazard_category 主流写法**） | 危险 / 警告 / 注意 |
+| GHS 分类口径 | GB 30000.X-2013 各部分 §6.3 | 危险 / 警告 / 无 |
+
+口径三条：
+1. 每条危险性类别各自定级 → 命中类别之间**取危险性最大者**（GB 15258 §4.2.2）。
+2. **同一物理量**（急性毒性）的两套法定分档**取严**：GB 30000.18 §6.3（类别 1/2/3 → 危险，4/5 → 警告）
+   × GB 15258 §3.1~3.3（剧毒 → 危险 / 有毒 → 警告 / 有害 → 注意）。
+3. **环境危害不贡献信号词**：GB 30000.28《对水生环境的危害》不设信号词，GB 15258 表 1 也无水生毒性行
+   → 水生毒性只贡献象形图 GHS09，**不得**改变警示词。（v8 曾误把急性水生毒性类别 1 升为「危险」，v9 已撤销。）
+
+#### 四、两条必须成立的不变量（回归时必查）
+
+1. **有象形图 ⇒ 必有信号词**；唯一例外是纯环境危害（仅 GHS09）。v9 加了配套性保护，违例 80 → 0。
+2. **闪点 > 93℃ ⇒ 不构成易燃液体类别**（GB 30000.7 类别 4 无象形图无信号词）→ 撤掉 GHS02。
+
+#### 五、本轮新增的坑
+
+- **改了引擎逻辑但没 bump `RULE_VERSION⟧ ⇒ 不会重推**。
+  `batch-infer⟧ 按落库 `rule_version == RULE_VERSION⟧ 判 `upToDate⟧。
+  正确做法：要么升 `RULE_VERSION⟧，要么先 `UPDATE msds_label_element SET rule_version='<旧值>'⟧ 强制失效。
+  > 本轮踩过：v9 二次改动后 inferred=0 / upToDate=300，手动 reset 后才真正重推。
+- **`mysqldump⟧ 必须在容器内重定向后再 `docker cp⟧**：
+  `docker exec … mysqldump > 本地文件⟧ 会经 PowerShell 重新编码，产出 **UTF-16 + NUL 字节**，
+  回灌时报 `ERROR 1064 … ASCII '\0' appeared in the statement⟧。
+  正确：`docker exec msdsmysql sh -c 'mysqldump … > /tmp/x.sql'⟧ → `docker cp msdsmysql:/tmp/x.sql 本地⟧。
+- **`batch-infer⟧ 的字段在 `data⟧ 下**：`{msg,code,data:{total,inferred,upToDate,lastId,done}}⟧，
+  直接取 `$r.total⟧ 会全空并导致游标不推进（只处理前 300 条反复重跑）。
+- **登录验证码**：`redis-cli GET captcha_codes:<uuid>⟧ 返回**带引号**的字符串，
+  用 `($raw -replace '[^0-9]','')⟧ 取数字；否则报「验证码错误」。
+- **MySQL 一律走 SQL 文件 + `docker cp⟧**：`docker exec … mysql -e "…"⟧ 里的引号会被 PowerShell/sh 两层转义吃掉。
+
+#### 六、核对过的法规事实（避免重复查）
+
+- GB 30000 共 30 部分：**18 = 急性毒性**、28 = 对水生环境的危害、7 = 易燃液体、8 = 易燃固体、
+  17 = 金属腐蚀物、2 = 爆炸物、3 = 易燃气体、5 = 氧化性气体、6 = 加压气体、13 = 遇水反应、
+  16 = 有机过氧化物、23 = 致癌性、24 = 生殖毒性。（GB 30000.18-2013 官方 PDF 前言原文可查）
+- GB 30000.18-2013 急性毒性表 1（经口 mg/kg）：5 / 50 / 300 / 2000；
+  吸入（蒸气 mg/L，**4h 基准**）：0.5 / 2.0 / 10 / 20（**旧实现用的 0.5/1/5/25 与任何法定阈值都不对应，已修**）。
+- GB 15258-2009 §3.1~3.3 剧毒/有毒/有害品用的是 **1h** 基准（≤0.5 / 0.5~2 / 2~10 mg/L）。
+- GB 15258-2009 §5.3 印刷：边缘加边框、**边框外留 ≥3mm 空白**；边框宽度 ≥1mm。
+- 标签最低尺寸（GB 15258 表 2）：≤0.1L 用简化标签 / >0.1~3 → 50×75 / >3~50 → 75×100 /
+  >50~500 → 100×150 / >500~1000 → 150×200 / >1000 → 200×300。
+
 ### Port Mappings
 - Frontend (Nginx): `localhost:180` → container:80, `localhost:1443` → container:443
-- Frontend (dev): `localhost:8000` → container:8000
+- Frontend (dev): `localhost:8000` → container:8000，**`localhost:3000` 也 → container:8000**（同一 dev server 两个宿主入口）
 - Backend: `localhost:18081` → container:8080
 - MySQL: `localhost:3306`
 - Redis: `localhost:1379` → container:6379

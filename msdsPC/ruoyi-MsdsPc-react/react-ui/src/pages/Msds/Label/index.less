@@ -1,0 +1,103 @@
+/* 危化品标签打印工作台 */
+
+.label-workbench {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.label-workbench-left {
+  flex: 0 0 300px;
+  min-width: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  padding: 12px;
+}
+
+.label-workbench-center {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  background: #f5f6f8;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  padding: 12px;
+}
+
+.label-workbench-right {
+  flex: 0 0 340px;
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  padding: 12px;
+  max-height: calc(100vh - 200px);
+  overflow: auto;
+}
+
+.label-col-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #1f2937;
+}
+
+.label-picker-list {
+  margin-top: 8px;
+  max-height: calc(100vh - 320px);
+  overflow: auto;
+}
+
+.label-picker-item { cursor: pointer; gap: 8px; align-items: flex-start; }
+.label-picker-item.is-active { background: #eef4ff; }
+.label-picker-item-main { min-width: 0; flex: 1; }
+.label-picker-name {
+  font-size: 13px;
+  line-height: 1.4;
+  word-break: break-all;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.label-picker-meta { font-size: 12px; }
+.label-picker-tag {
+  flex: 0 0 auto;
+  max-width: 104px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-inline-end: 0;
+}
+
+.label-toolbar { margin-bottom: 12px; }
+
+.label-canvas-spin { display: block; min-height: 420px; }
+
+.label-canvas-holder {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 24px 0;
+  min-height: 380px;
+}
+
+/* 缩放补偿层：外层占位=纸面尺寸×缩放比，内层 transform 缩放，视觉尺寸与占位一致 */
+.label-canvas-scale {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+.label-canvas-inner {
+  display: inline-block;
+  transform-origin: top left;
+}
+
+.label-tip {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #8c8677;
+  line-height: 1.6;
+}

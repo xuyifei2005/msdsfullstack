@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.MsdsLabelPrintLogMapper">
+
+    <resultMap type="MsdsLabelPrintLog" id="MsdsLabelPrintLogResult">
+        <result property="id"              column="id"               />
+        <result property="msdsId"          column="msds_id"          />
+        <result property="templateId"      column="template_id"      />
+        <result property="batchNo"         column="batch_no"         />
+        <result property="printCount"      column="print_count"      />
+        <result property="labelSize"       column="label_size"       />
+        <result property="elementSnapshot" column="element_snapshot" />
+        <result property="warnConfirmed"   column="warn_confirmed"   />
+        <result property="userId"          column="user_id"          />
+        <result property="operator"        column="operator"         />
+        <result property="client"          column="client"           />
+        <result property="printTime"       column="print_time"       />
+        <result property="productName"      column="product_name"     />
+        <result property="casNumber"        column="cas_number"       />
+    </resultMap>
+
+    <insert id="insertMsdsLabelPrintLog" parameterType="MsdsLabelPrintLog" useGeneratedKeys="true" keyProperty="id">
+        insert into msds_label_print_log
+        (msds_id, template_id, batch_no, print_count, label_size, element_snapshot,
+         warn_confirmed, user_id, operator, client, print_time)
+        values
+        (#{msdsId}, #{templateId}, #{batchNo}, #{printCount}, #{labelSize}, #{elementSnapshot},
+         #{warnConfirmed}, #{userId}, #{operator}, #{client}, now())
+    </insert>
+
+    <sql id="selectMsdsLabelPrintLogVo">
+        select id, msds_id, template_id, batch_no, print_count, label_size, element_snapshot,
+               warn_confirmed, user_id, operator, client, print_time
+        from msds_label_print_log
+    </sql>
+
+    <select id="selectMsdsLabelPrintLogList" parameterType="MsdsLabelPrintLog" resultMap="MsdsLabelPrintLogResult">
+        select l.id, l.msds_id, l.template_id, l.batch_no, l.print_count, l.label_size, l.element_snapshot,
+               l.warn_confirmed, l.user_id, l.operator, l.client, l.print_time,
+               m.product_name as product_name, m.cas_number as cas_number
+        from msds_label_print_log l
+        left join msds_main m on m.id = l.msds_id
+        <where>
+            <if test="msdsId != null">and l.msds_id = #{msdsId}</if>
+            <if test="userId != null">and l.user_id = #{userId}</if>
+            <if test="operator != null and operator != ''">and l.operator like concat('%', #{operator}, '%')</if>
+            <if test="batchNo != null and batchNo != ''">and l.batch_no = #{batchNo}</if>
+        </where>
+        order by l.print_time desc, l.id desc
+    </select>
+
+    <select id="countPrintByUserSince" resultType="int">
+        select count(1) from msds_label_print_log
+        where user_id = #{userId} and print_time &gt;= #{since}
+    </select>
+
+</mapper>

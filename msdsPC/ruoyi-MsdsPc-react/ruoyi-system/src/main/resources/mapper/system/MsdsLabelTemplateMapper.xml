@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.MsdsLabelTemplateMapper">
+
+    <resultMap type="MsdsLabelTemplate" id="MsdsLabelTemplateResult">
+        <result property="id"             column="id"              />
+        <result property="templateCode"  column="template_code"   />
+        <result property="templateName"  column="template_name"   />
+        <result property="standardRef"   column="standard_ref"    />
+        <result property="labelWidthMm"  column="label_width_mm"  />
+        <result property="labelHeightMm" column="label_height_mm" />
+        <result property="simplified"    column="simplified"      />
+        <result property="layoutJson"    column="layout_json"     />
+        <result property="isSystem"      column="is_system"       />
+        <result property="isActive"      column="is_active"       />
+        <result property="createBy"      column="create_by"       />
+        <result property="createTime"    column="create_time"     />
+        <result property="updateBy"      column="update_by"       />
+        <result property="updateTime"    column="update_time"     />
+        <result property="remark"        column="remark"          />
+    </resultMap>
+
+    <select id="selectMsdsLabelTemplateList" resultMap="MsdsLabelTemplateResult">
+        select id, template_code, template_name, standard_ref, label_width_mm, label_height_mm,
+               simplified, layout_json, is_system, is_active,
+               create_by, create_time, update_by, update_time, remark
+        from msds_label_template
+        where is_active = 1
+        order by is_system desc, id asc
+    </select>
+
+    <select id="selectMsdsLabelTemplateById" parameterType="Long" resultMap="MsdsLabelTemplateResult">
+        select id, template_code, template_name, standard_ref, label_width_mm, label_height_mm,
+               simplified, layout_json, is_system, is_active,
+               create_by, create_time, update_by, update_time, remark
+        from msds_label_template
+        where id = #{id}
+    </select>
+
+    <select id="selectMsdsLabelTemplateByCode" parameterType="String" resultMap="MsdsLabelTemplateResult">
+        select id, template_code, template_name, standard_ref, label_width_mm, label_height_mm,
+               simplified, layout_json, is_system, is_active,
+               create_by, create_time, update_by, update_time, remark
+        from msds_label_template
+        where template_code = #{templateCode}
+    </select>
+
+    <insert id="insertMsdsLabelTemplate" parameterType="MsdsLabelTemplate" useGeneratedKeys="true" keyProperty="id">
+        insert into msds_label_template
+        (template_code, template_name, standard_ref, label_width_mm, label_height_mm,
+         simplified, layout_json, is_system, is_active, create_by, create_time, remark)
+        values
+        (#{templateCode}, #{templateName}, #{standardRef}, #{labelWidthMm}, #{labelHeightMm},
+         #{simplified}, #{layoutJson}, #{isSystem}, #{isActive}, #{createBy}, now(), #{remark})
+    </insert>
+
+    <update id="updateMsdsLabelTemplate" parameterType="MsdsLabelTemplate">
+        update msds_label_template
+        <set>
+            <if test="templateName != null">template_name = #{templateName},</if>
+            <if test="standardRef != null">standard_ref = #{standardRef},</if>
+            <if test="labelWidthMm != null">label_width_mm = #{labelWidthMm},</if>
+            <if test="labelHeightMm != null">label_height_mm = #{labelHeightMm},</if>
+            <if test="simplified != null">simplified = #{simplified},</if>
+            <if test="layoutJson != null">layout_json = #{layoutJson},</if>
+            <if test="isActive != null">is_active = #{isActive},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            update_by = #{updateBy},
+            update_time = now()
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMsdsLabelTemplateById" parameterType="Long">
+        delete from msds_label_template where id = #{id}
+    </delete>
+
+</mapper>

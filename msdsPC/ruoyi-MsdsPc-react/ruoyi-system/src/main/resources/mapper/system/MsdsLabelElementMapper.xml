@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.MsdsLabelElementMapper">
+
+    <resultMap type="MsdsLabelElement" id="MsdsLabelElementResult">
+        <result property="id"                    column="id"                    />
+        <result property="msdsId"                column="msds_id"               />
+        <result property="signalWord"            column="signal_word"           />
+        <result property="pictogramCodes"        column="pictogram_codes"       />
+        <result property="hazardStatements"      column="hazard_statements"     />
+        <result property="precautionaryStatements" column="precautionary_statements" />
+        <result property="fireFightingNote"      column="fire_fighting_note"    />
+        <result property="elementSource"         column="element_source"        />
+        <result property="ruleVersion"           column="rule_version"          />
+        <result property="confidence"            column="confidence"            />
+        <result property="confirmed"             column="confirmed"             />
+        <result property="confirmedBy"           column="confirmed_by"          />
+        <result property="confirmedTime"         column="confirmed_time"        />
+        <result property="createBy"              column="create_by"             />
+        <result property="createTime"            column="create_time"           />
+        <result property="updateBy"              column="update_by"             />
+        <result property="updateTime"            column="update_time"           />
+        <result property="remark"                column="remark"                />
+        <result property="productName"           column="product_name"          />
+        <result property="casNumber"             column="cas_number"            />
+        <result property="hazardCategory"        column="hazard_category"       />
+    </resultMap>
+
+    <sql id="selectMsdsLabelElementVo">
+        select id, msds_id, signal_word, pictogram_codes, hazard_statements,
+               precautionary_statements, fire_fighting_note, element_source, rule_version,
+               confidence, confirmed, confirmed_by, confirmed_time,
+               create_by, create_time, update_by, update_time, remark
+        from msds_label_element
+    </sql>
+
+    <select id="selectMsdsLabelElementByMsdsId" parameterType="Long" resultMap="MsdsLabelElementResult">
+        <include refid="selectMsdsLabelElementVo"/>
+        where msds_id = #{msdsId}
+    </select>
+
+    <insert id="upsertMsdsLabelElement" parameterType="MsdsLabelElement">
+        insert into msds_label_element
+        (msds_id, signal_word, pictogram_codes, hazard_statements, precautionary_statements,
+         fire_fighting_note, element_source, rule_version, confidence, confirmed,
+         confirmed_by, confirmed_time, create_by, create_time, remark)
+        values
+        (#{msdsId}, #{signalWord}, #{pictogramCodes}, #{hazardStatements}, #{precautionaryStatements},
+         #{fireFightingNote}, #{elementSource}, #{ruleVersion}, #{confidence}, #{confirmed},
+         #{confirmedBy}, #{confirmedTime}, #{createBy}, now(), #{remark})
+        on duplicate key update
+            signal_word = values(signal_word),
+            pictogram_codes = values(pictogram_codes),
+            hazard_statements = values(hazard_statements),
+            precautionary_statements = values(precautionary_statements),
+            fire_fighting_note = values(fire_fighting_note),
+            element_source = values(element_source),
+            rule_version = values(rule_version),
+            confidence = values(confidence),
+            confirmed = values(confirmed),
+            confirmed_by = values(confirmed_by),
+            confirmed_time = values(confirmed_time),
+            update_by = values(create_by),
+            update_time = now(),
+            remark = values(remark)
+    </insert>
+
+    <update id="updateMsdsLabelElement" parameterType="MsdsLabelElement">
+        update msds_label_element
+        <set>
+            <if test="signalWord != null">signal_word = #{signalWord},</if>
+            <if test="pictogramCodes != null">pictogram_codes = #{pictogramCodes},</if>
+            <if test="hazardStatements != null">hazard_statements = #{hazardStatements},</if>
+            <if test="precautionaryStatements != null">precautionary_statements = #{precautionaryStatements},</if>
+            <if test="fireFightingNote != null">fire_fighting_note = #{fireFightingNote},</if>
+            <if test="elementSource != null">element_source = #{elementSource},</if>
+            <if test="ruleVersion != null">rule_version = #{ruleVersion},</if>
+            <if test="confidence != null">confidence = #{confidence},</if>
+            <if test="confirmed != null">confirmed = #{confirmed},</if>
+            <if test="confirmedBy != null">confirmed_by = #{confirmedBy},</if>
+            <if test="confirmedTime != null">confirmed_time = #{confirmedTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            update_by = #{updateBy},
+            update_time = now()
+        </set>
+        where msds_id = #{msdsId}
+    </update>
+
+    <!-- 待人工确认队列：联表带出化学品名称 / CAS / 危险性类别；分页由 PageHelper 接管 -->
+    <select id="selectPendingElements" resultMap="MsdsLabelElementResult">
+        select e.id, e.msds_id, e.signal_word, e.pictogram_codes, e.hazard_statements,
+               e.precautionary_statements, e.fire_fighting_note, e.element_source, e.rule_version,
+               e.confidence, e.confirmed, e.confirmed_by, e.confirmed_time,
+               e.create_by, e.create_time, e.update_by, e.update_time, e.remark,
+               m.product_name as product_name,
+               m.cas_number as cas_number,
+               (select h.hazard_category from msds_hazard h where h.msds_id = e.msds_id limit 1) as hazard_category
+        from msds_label_element e
+        left join msds_main m on m.id = e.msds_id
+        where e.confirmed = 0
+        <if test="confidence != null and confidence != ''">
+          and e.confidence = #{confidence}
+        </if>
+        <if test="keyword != null and keyword != ''">
+          and (m.product_name like concat('%', #{keyword}, '%') or m.cas_number like concat('%', #{keyword}, '%'))
+        </if>
+        order by field(e.confidence, 'low', 'mid', 'high'), e.id asc
+    </select>
+
+    <select id="countPendingElements" resultType="int">
+        select count(1)
+        from msds_label_element e
+        left join msds_main m on m.id = e.msds_id
+        where e.confirmed = 0
+        <if test="confidence != null and confidence != ''">
+          and e.confidence = #{confidence}
+        </if>
+        <if test="keyword != null and keyword != ''">
+          and (m.product_name like concat('%', #{keyword}, '%') or m.cas_number like concat('%', #{keyword}, '%'))
+        </if>
+    </select>
+
+    <!-- 补录工作台看板统计 -->
+    <select id="selectElementStatistics" resultType="java.util.HashMap">
+        select
+            (select count(1) from msds_main where is_active = 1) as chemicalTotal,
+            (select count(1) from msds_label_element) as elementTotal,
+            (select count(1) from msds_label_element where confirmed = 1) as confirmed,
+            (select count(1) from msds_label_element where confirmed = 0) as pending,
+            (select count(1) from msds_label_element where confirmed = 0 and confidence = 'low') as lowConfidence,
+            (select count(1) from msds_label_element where confirmed = 0 and confidence = 'mid') as midConfidence,
+            (select count(1) from msds_label_element where confirmed = 0 and confidence = 'high') as highConfidence,
+            (select count(1) from msds_label_element where confirmed = 0 and (pictogram_codes is null or pictogram_codes = '')) as noPictogram,
+            (select count(1) from msds_label_element where confirmed = 0 and (hazard_statements is null or hazard_statements = '' or hazard_statements = '[]')) as noHazardStatement
+    </select>
+
+    <!-- 批量推导游标：按主键升序取下一批 -->
+    <select id="selectMsdsIdsAfter" resultType="Long">
+        select id from msds_main
+        where is_active = 1 and id &gt; #{afterId}
+        order by id asc
+        limit #{limit}
+    </select>
+
+    <select id="countActiveChemicals" resultType="int">
+        select count(1) from msds_main where is_active = 1
+    </select>
+
+    <select id="countConfirmed" resultType="int">
+        select count(1) from msds_label_element where confirmed = 1
+    </select>
+
+    <select id="countPending" resultType="int">
+        select count(1) from msds_label_element where confirmed = 0
+    </select>
+
+    <select id="selectAllMsdsIds" resultType="Long">
+        select id from msds_main where is_active = 1 order by id
+    </select>
+
+    <select id="selectRegulatoryTagCodes" resultType="java.util.HashMap">
+        select msds_id as msdsId, category_code as categoryCode
+        from msds_chemical_category_tag
+        where msds_id in
+        <foreach collection="msdsIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectChemicalOptions" resultType="java.util.HashMap">
+        select m.id as id,
+               m.product_name as productName,
+               m.cas_number as casNumber,
+               m.product_english_name as productEnglishName,
+               (select h.hazard_category from msds_hazard h where h.msds_id = m.id limit 1) as hazardCategory
+        from msds_main m
+        where m.is_active = 1
+        <if test="keyword != null and keyword != ''">
+          and (m.product_name like concat('%', #{keyword}, '%')
+               or m.product_alias like concat('%', #{keyword}, '%')
+               or m.cas_number like concat('%', #{keyword}, '%')
+               or m.product_english_name like concat('%', #{keyword}, '%'))
+        </if>
+        order by m.id asc
+        limit #{limit}
+    </select>
+
+</mapper>

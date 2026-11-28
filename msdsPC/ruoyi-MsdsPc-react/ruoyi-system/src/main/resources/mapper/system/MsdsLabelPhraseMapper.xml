@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.MsdsLabelPhraseMapper">
+
+    <resultMap type="MsdsLabelPhrase" id="MsdsLabelPhraseResult">
+        <result property="id"          column="id"           />
+        <result property="phraseType"  column="phrase_type"  />
+        <result property="phraseCode"  column="phrase_code"  />
+        <result property="content"     column="content"      />
+        <result property="sceneTags"   column="scene_tags"   />
+        <result property="standardRef" column="standard_ref" />
+        <result property="isActive"    column="is_active"    />
+    </resultMap>
+
+    <select id="selectMsdsLabelPhraseByType" parameterType="String" resultMap="MsdsLabelPhraseResult">
+        select id, phrase_type, phrase_code, content, scene_tags, standard_ref, is_active
+        from msds_label_phrase
+        where is_active = 1 and phrase_type = #{phraseType}
+        order by phrase_code asc
+    </select>
+
+    <select id="selectMsdsLabelPhraseByTags" resultMap="MsdsLabelPhraseResult">
+        select id, phrase_type, phrase_code, content, scene_tags, standard_ref, is_active
+        from msds_label_phrase
+        where is_active = 1
+          and (
+            <foreach collection="tags" item="tag" separator=" or ">
+                find_in_set(#{tag}, scene_tags) &gt; 0
+            </foreach>
+          )
+        order by phrase_type asc, phrase_code asc
+    </select>
+
+    <select id="selectAllActivePhrases" resultMap="MsdsLabelPhraseResult">
+        select id, phrase_type, phrase_code, content, scene_tags, standard_ref, is_active
+        from msds_label_phrase
+        where is_active = 1
+        order by phrase_type asc, phrase_code asc
+    </select>
+
+</mapper>
