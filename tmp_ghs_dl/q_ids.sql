@@ -1,0 +1,1 @@
+USE msds_dev; SELECT id, product_name FROM msds_main WHERE company_name = '高纯化工有限公司' LIMIT 8;

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.MsdsLabelPdfArchiveMapper">
+
+    <insert id="insertMsdsLabelPdfArchive" parameterType="java.util.Map">
+        insert into msds_label_pdf_archive
+        (msds_id, product_name, cas_number, template_code, label_size, file_name, file_path,
+         file_size, file_hash, page_count, create_by, create_time)
+        values
+        (#{msdsId}, #{productName}, #{casNumber}, #{templateCode}, #{labelSize}, #{fileName}, #{filePath},
+         #{fileSize}, #{fileHash}, #{pageCount}, #{createBy}, now())
+    </insert>
+
+    <select id="selectMsdsLabelPdfArchiveList" parameterType="java.util.Map" resultType="java.util.LinkedHashMap">
+        select a.id, a.msds_id, a.product_name, a.cas_number, a.template_code, a.label_size,
+               a.file_name, a.file_path, a.file_size, a.file_hash, a.page_count,
+               a.create_by, a.create_time
+        from msds_label_pdf_archive a
+        <where>
+            <if test="msdsId != null">and a.msds_id = #{msdsId}</if>
+            <if test="productName != null and productName != ''">
+                and a.product_name like concat('%', #{productName}, '%')
+            </if>
+        </where>
+        order by a.id desc
+    </select>
+
+    <select id="selectMsdsLabelPdfArchiveById" parameterType="Long" resultType="java.util.LinkedHashMap">
+        select a.id, a.msds_id, a.product_name, a.cas_number, a.template_code, a.label_size,
+               a.file_name, a.file_path, a.file_size, a.file_hash, a.page_count,
+               a.create_by, a.create_time
+        from msds_label_pdf_archive a
+        where a.id = #{id}
+    </select>
+
+</mapper>

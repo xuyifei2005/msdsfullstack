@@ -290,6 +290,20 @@ export default [
         component: './Msds/LabelLog',
         icon: 'history',
       },
+      // 标签 PDF 归档与批量拼版（P2）
+      {
+        name: 'label-pdf',
+        path: '/label/pdf',
+        component: './Msds/LabelPdf',
+        icon: 'documentation',
+      },
+      // 企业档案（GB 15258-2009 4.2.8 / 4.2.9 生产者标识与批量回填）
+      {
+        name: 'label-supplier',
+        path: '/label/supplier',
+        component: './Msds/LabelSupplier',
+        icon: 'build',
+      },
     ]
   },
 ];

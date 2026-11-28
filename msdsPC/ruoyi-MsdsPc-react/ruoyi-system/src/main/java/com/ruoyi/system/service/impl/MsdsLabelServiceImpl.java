@@ -706,10 +706,22 @@ public class MsdsLabelServiceImpl implements IMsdsLabelService
         {
             warnings.add(new MsdsLabelDTO.Item("灭火方法", "GB 15258-2009 4.2.5", Boolean.FALSE, "未登记适用灭火介质"));
         }
-        // 4.2.8 生产企业信息
+        // 4.2.8 生产企业信息：名称、地址、邮编、电话（四项均为标签必填内容）
         if (isBlankValue(dto.getSupplier().getName()))
         {
             missing.add(new MsdsLabelDTO.Item("生产企业名称", "GB 15258-2009 4.2.8", Boolean.TRUE, "未登记生产企业名称"));
+        }
+        if (isBlankValue(dto.getSupplier().getAddress()))
+        {
+            missing.add(new MsdsLabelDTO.Item("生产企业地址", "GB 15258-2009 4.2.8", Boolean.TRUE, "未登记生产企业地址"));
+        }
+        if (isBlankValue(dto.getSupplier().getZipCode()))
+        {
+            missing.add(new MsdsLabelDTO.Item("生产企业邮编", "GB 15258-2009 4.2.8", Boolean.TRUE, "未登记生产企业邮政编码"));
+        }
+        if (isBlankValue(dto.getSupplier().getPhone()))
+        {
+            missing.add(new MsdsLabelDTO.Item("生产企业电话", "GB 15258-2009 4.2.8", Boolean.TRUE, "未登记生产企业联系电话"));
         }
         // 4.2.9 应急咨询电话
         if (isBlankValue(dto.getSupplier().getEmergencyPhone()))

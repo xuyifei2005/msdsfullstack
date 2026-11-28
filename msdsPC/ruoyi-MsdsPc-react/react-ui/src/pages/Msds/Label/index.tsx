@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PageContainer } from '@ant-design/pro-components';
 import { Button, Space, message, Spin, Tag, Tooltip } from 'antd';
-import { PrinterOutlined, SaveOutlined, ReloadOutlined } from '@ant-design/icons';
+import { PrinterOutlined, SaveOutlined, ReloadOutlined, FilePdfOutlined, InboxOutlined } from '@ant-design/icons';
 import ChemicalPicker from './components/ChemicalPicker';
 import LabelCanvas from './components/LabelCanvas';
 import PropertyPanel from './components/PropertyPanel';
@@ -11,6 +11,8 @@ import {
   getLabelDesigns,
   saveLabelDesign,
   recordLabelPrint,
+  downloadLabelPdf,
+  archiveLabelPdf,
   type ChemicalOption,
   type LabelDTO,
   type LabelEditable,
@@ -172,6 +174,50 @@ const LabelWorkbench: React.FC = () => {
     }, 60);
   };
 
+
+  const handleExportPdf = async () => {
+    if (!active || !data) {
+      message.warning('请先选择化学品');
+      return;
+    }
+    if (blockingItems.length > 0) {
+      message.error('存在缺失的法定要素：' + blockingItems.map((b) => b.element).join('、'));
+      return;
+    }
+    try {
+      await downloadLabelPdf(active.id, templateId, false);
+      message.success('标签 PDF 已导出');
+    } catch (e) {
+      message.error('PDF 导出失败');
+    }
+  };
+
+  const handleArchivePdf = async () => {
+    if (!active || !data) {
+      message.warning('请先选择化学品');
+      return;
+    }
+    if (blockingItems.length > 0) {
+      message.error('存在缺失的法定要素：' + blockingItems.map((b) => b.element).join('、'));
+      return;
+    }
+    try {
+      const res = await archiveLabelPdf({
+        msdsId: active.id,
+        templateId: templateId,
+        editable: editable,
+        warnConfirmed: false,
+      });
+      if (res?.code === 200) {
+        message.success('已归档：' + (res?.data?.fileName || '标签 PDF'));
+      } else {
+        message.error(res?.msg || '归档失败');
+      }
+    } catch (e) {
+      message.error('归档失败');
+    }
+  };
+
   const widthMm = Number(data?.labelWidthMm || 100);
   const heightMm = Number(data?.labelHeightMm || 100);
   const blockingItems = (data?.compliance?.missing || []).filter((m) => m.blocking);
@@ -204,6 +250,28 @@ const LabelWorkbench: React.FC = () => {
                       disabled={!data || blockingItems.length > 0}
                     >
                       打印标签
+                    </Button>
+                  </span>
+                </Tooltip>
+                <Tooltip title="由后端按 GB 15258-2009 版式生成 PDF（内嵌中文字体与法规原图象形图）">
+                  <span>
+                    <Button
+                      icon={<FilePdfOutlined />}
+                      onClick={handleExportPdf}
+                      disabled={!data || blockingItems.length > 0}
+                    >
+                      导出 PDF
+                    </Button>
+                  </span>
+                </Tooltip>
+                <Tooltip title="生成 PDF 并归档留痕，可在「标签PDF归档」中下载">
+                  <span>
+                    <Button
+                      icon={<InboxOutlined />}
+                      onClick={handleArchivePdf}
+                      disabled={!data || blockingItems.length > 0}
+                    >
+                      归档 PDF
                     </Button>
                   </span>
                 </Tooltip>
