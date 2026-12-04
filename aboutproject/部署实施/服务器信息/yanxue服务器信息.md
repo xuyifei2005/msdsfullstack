@@ -70,6 +70,18 @@ docker compose -f docker-compose.prod.yml restart msdsbackend
 - 数据库初始化数据来自本地开发库导出（83 张表，业务数据已同步）。
 - SSL 证书 2027-03-03 到期，需提前续期并替换证书文件后 `docker compose restart msdsnginx`。
 
+### H5 手机端部署记录（2026-12-04）
+- 版本：v1.2.0，UniApp Vue 2 生产构建。
+- 访问地址：https://www.aqzk.cn/h5/（Hash 路由）。
+- 构建产物：`wechatapps/RuoYi-Msds-App/unpackage/dist/build/h5`。
+- 服务器目录：`/opt/msds/nginx/html/h5`，只读挂载到 Nginx 容器 `/usr/share/nginx/h5`。
+- 接口地址：同源 `/prod-api`，复用现有 Nginx 后端代理，无新增端口。
+- Nginx：HTTPS 服务新增 `/h5` 跳转和 `^~ /h5/` 静态路由；PC 主站配置保持不变。
+- 部署影响：仅重建 `msdsnginx`，未更新后端、数据库、Redis 或 PC 构建产物。
+- 配置备份：`/opt/msds/backups/h5-20261204-152413`。
+- 验证结果：H5、PC、验证码接口和健康检查均返回 200；浏览器登录页、验证码显示正常；所有容器健康。
+- 回滚：恢复备份目录中的 `default.conf` 与 `docker-compose.prod.yml` 到原路径，再执行 `docker compose -f /opt/msds/docker-compose.prod.yml up -d --no-deps msdsnginx`。本次为 H5 首次上线，回滚后不再提供 H5 路由。
+
 
 
 

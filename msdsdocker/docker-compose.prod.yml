@@ -68,6 +68,8 @@ services:
       - ./nginx/ssl:/etc/nginx/ssl:ro
       # 静态资源 - 直接挂载前端编译后的dist目录,构建frontend-dist路径下的包！
       - ./nginx/html/frontend-dist:/usr/share/nginx/html:ro
+      # UniApp H5 生产构建产物，与 PC 端静态目录隔离
+      - ../wechatapps/RuoYi-Msds-App/unpackage/dist/build/h5:/usr/share/nginx/h5:ro
       # 日志
       - ./nginx/logs:/var/log/nginx
     # depends_on:

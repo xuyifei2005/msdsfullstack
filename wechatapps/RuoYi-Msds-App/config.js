@@ -1,6 +1,12 @@
+// H5 生产环境使用同源 Nginx 代理，避免局域网地址和 HTTPS 混合内容请求。
+let isH5Production = false
+// #ifdef H5
+isH5Production = process.env.NODE_ENV === 'production'
+// #endif
+
 // 应用全局配置
 module.exports = {
-  baseUrlList: [
+  baseUrlList: isH5Production ? [] : [
     // ① 手机真机调试（手机与电脑同一 Wi-Fi）→ 走电脑局域网 IP
     //    18081 = 宿主机端口 -> msdsbackend 容器 8080（docker-compose 已发布 0.0.0.0）
     'http://192.168.1.215:18081',
@@ -9,7 +15,7 @@ module.exports = {
     // ③ Nginx 统一入口备用（宿主机 180 -> 容器 80，/prod-api 反代后端）
     'http://192.168.1.215:180/prod-api'
   ],
-  baseUrl: '',
+  baseUrl: isH5Production ? '/prod-api' : '',
 
   // 应用信息
   appInfo: {
