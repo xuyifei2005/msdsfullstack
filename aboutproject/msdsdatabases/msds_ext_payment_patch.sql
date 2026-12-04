@@ -96,7 +96,7 @@ SELECT 'MSDS支付模拟模式', 'msds.pay.mock', 'false', 'Y', 'admin', sysdate
 WHERE NOT EXISTS (SELECT 1 FROM sys_config WHERE config_key = 'msds.pay.mock');
 
 INSERT INTO sys_config (config_name, config_key, config_value, config_type, create_by, create_time, remark)
-SELECT 'MSDS支付回调地址', 'msds.pay.notifyUrl', 'https://flymsds.cn/prod-api/system/msds/pay/notify', 'Y', 'admin', sysdate(), '微信支付异步通知地址'
+SELECT 'MSDS支付回调地址', 'msds.pay.notifyUrl', 'https://aqzk.cn/prod-api/system/msds/pay/notify', 'Y', 'admin', sysdate(), '微信支付异步通知地址'
 WHERE NOT EXISTS (SELECT 1 FROM sys_config WHERE config_key = 'msds.pay.notifyUrl');
 
 INSERT INTO sys_config (config_name, config_key, config_value, config_type, create_by, create_time, remark)

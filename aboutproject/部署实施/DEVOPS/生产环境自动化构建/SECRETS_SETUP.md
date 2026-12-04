@@ -151,7 +151,7 @@ BACKEND_IMAGE=registry.cn-hangzhou.aliyuncs.com/msds/msds-backend:latest
 FRONTEND_IMAGE=registry.cn-hangzhou.aliyuncs.com/msds/msds-frontend:latest
 
 # 域名配置
-DOMAIN=flymsds.cn
+DOMAIN=aqzk.cn
 ```
 
 ## 安全最佳实践

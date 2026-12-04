@@ -261,7 +261,7 @@ mysql -h 39.107.211.72 -u msds_user -pmsds_dev_password msds_dev
 curl http://39.107.211.72
 
 # 测试HTTPS
-curl https://flymsds.cn
+curl https://aqzk.cn
 
 # 测试后端API
 curl http://39.107.211.72:18080/actuator/health
@@ -355,7 +355,7 @@ netstat -tuln | grep 3306
 
 3. **测试应用访问**：
    - HTTP: http://39.107.211.72
-   - HTTPS: https://flymsds.cn
+   - HTTPS: https://aqzk.cn
    - 后端API: http://39.107.211.72:18080/actuator/health
 
 4. **提交修复到Git**：

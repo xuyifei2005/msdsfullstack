@@ -79,7 +79,8 @@ export default {
         { title: '扫码查阅', desc: '扫描化学品二维码', icon: 'scan', path: '/pages/scan/index' },
         { title: '检索文档', desc: '按名称或 CAS 号查询', icon: 'search', path: '/pages/search/index' },
         { title: '我的收藏', desc: '已归档的收藏条目', icon: 'star-filled', path: '/pages/favorites/index' },
-        { title: '查阅历史', desc: '浏览与扫码记录', icon: 'refresh-filled', path: '/pages/mine/history/index' }
+        { title: '查阅历史', desc: '浏览与扫码记录', icon: 'refresh-filled', path: '/pages/mine/history/index' },
+        { title: '标签预览', desc: '查看危化品法定标签', icon: 'paperplane', path: '/pages/label/preview' }
       ],
       helpList: [
         { title: '常见问题', desc: '使用说明与解答', icon: 'help-filled', path: '/pages/mine/help/index' },

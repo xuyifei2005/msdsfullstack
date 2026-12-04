@@ -1,6 +1,6 @@
 import React from 'react';
 import { Form, Input, Select, Switch, Alert, Tag, Divider, Typography, Space } from 'antd';
-import { CheckCircleOutlined, WarningOutlined, LockOutlined } from '@ant-design/icons';
+import { CheckCircleOutlined, WarningOutlined, InfoCircleOutlined, LockOutlined } from '@ant-design/icons';
 import type { LabelDTO, LabelEditable, LabelTemplate } from '@/services/msds/label';
 
 const { Text, Paragraph } = Typography;
@@ -114,7 +114,7 @@ const PropertyPanel: React.FC<Props> = ({
       <Divider orientation="left" plain>合规校验</Divider>
       {!compliance ? (
         <Text type="secondary">选择化学品后开始校验</Text>
-      ) : compliance.pass && compliance.warnings.length === 0 ? (
+      ) : compliance.pass && compliance.warnings.length === 0 && (compliance.pending || []).length === 0 ? (
         <Alert
           type="success"
           showIcon
@@ -141,6 +141,17 @@ const PropertyPanel: React.FC<Props> = ({
               icon={<WarningOutlined />}
               message={item.element + '（' + item.clause + '）'}
               description={item.detail}
+            />
+          ))}
+          {/* 待补录项：企业档案等运维数据，不阻断打印，但需提示补录 */}
+          {(compliance.pending || []).map((item) => (
+            <Alert
+              key={'pending-' + item.element}
+              type="info"
+              showIcon
+              icon={<InfoCircleOutlined />}
+              message={'待补录：' + item.element + '（' + item.clause + '）'}
+              description={(item.detail || '') + '（不阻断打印输出）'}
             />
           ))}
         </Space>

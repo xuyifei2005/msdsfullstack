@@ -747,7 +747,121 @@ GB 15258-2009 §4.2.2 原文：用「**危险**」「**警告**」「**注意**�
 4. **二维码交叉校验别拿矩阵逐位比对**：segno 会做模式优化（numeric/alphanumeric）与 padding 差异，比对必然不等。正确做法是**独立解码器解回来**：`pip install zxing-cpp`，矩阵渲染成 PNG 后解码比对原文（本轮 9/9 通过，含中文 UTF-8、v26 两组分块、v7+ 版本信息、8 种掩码）。
 5. **Windows 容器无外网**：容器内 `curl github.com` 超时；但宿主机可通 `upload.wikimedia.org` / `cdn.jsdelivr.net` / `pypi.org` → 资源在**宿主机**下载后 `docker cp` 进容器。
 
-### Port Mappings
+### 危化品标签 · 移动端「查看标签」只读闭环（2026-11-28 新增）
+
+**定位**：手机端是标签的**查看与核验端**，PC 端是打印工作台（编辑 / 打印 / PDF / 归档）。
+移动端**只读**、**不打印**、**不落库**、**不改法规要素** —— 全部走后端同一套装配服务，保证「手机看到的 = PC 打印的」。
+
+**后端：新增移动端公开只读接口**
+
+- `MsdsLabelPublicController`（`ruoyi-admin`），类上 `@Anonymous`，**方法上不加任何 `@PreAuthorize`**：
+  - `GET /system/msds/label/public/preview/{msdsId}` → LabelDTO（锁定区 + 合规校验）
+  - `GET /system/msds/label/public/qr/{msdsId}.png` → MSDS 二维码 PNG（`BufferedImage` + `ImageIO`，容器内 `java.desktop` 可用）
+- **为什么必须另开接口**：PC 端 `/system/msds/label/**` 全部带 `@PreAuthorize('system:msds:label:*')`，
+  小程序注册用户**没有 BS 菜单权限**，直接调会 403。
+- **匿名接口必须不落库**：`buildLabel` 内部 `resolveElement` 在要素缺失或规则版本过期时会
+  `upsertMsdsLabelElement` 落库。移动端接口走新增的 `buildLabelReadOnly`（`resolveElement(msdsId, persist=false)`），
+  **只推导不 upsert**。实测请求前后 `msds_label_element` 行数与 `update_time` 均不变。
+- 二维码 PNG 内容与 PDF 中一致：`sys_config.msds.label.qr.base` + msdsId。
+
+**小程序：官方象形图必须是 PNG**
+
+- 小程序**不支持内联 SVG** → 象形图用静态 PNG：`wechatapps/RuoYi-Msds-App/static/images/ghs/GHS01..09.png`。
+- 来源与 PC 端**完全同源**：`ruoyi-system/src/main/resources/ghs/GHSxx.png`（Commons 渲染的 UNECE 官方位图），
+  用 Pillow LANCZOS 缩放到 256×256（**重采样不是重绘**），9 张合计 **75.8 KB**（原 464 KB）。
+- **禁止自绘**：不得用 CSS 画菱形、不得用 uni-icons 代替法定象形图。
+- 详情页现有的 `ghsIcons` computed（用 uni-icons 猜 GHS01/02/05/06/08/09）**不是法定象形图**，
+  标签页**只认后端返回的 `pictograms[]`**（规则引擎 v9 产出，含配套性保护）。
+
+**小程序：页面与入口**
+
+- 新页 `pages/label/preview`：只读渲染 GB 15258 标签（法规区保持黑白红框，**不套 L2 主题色**）+
+  合规提示条（`compliance.pass` 为假时逐条列出 `missing[]`/`warnings[]` 并标注「不可打印」）。
+- 入口：详情页快捷操作区「标签」→ `/pages/label/preview?id=<msdsId>`；工作台常用服务「标签预览」→ 无 id 时页内选化学品。
+- 法规区缺项文案用「本档未登记」（后端 `clean()` 已把「无资料/未登记/-」等占位值转 `null`，**不得编造**）。
+
+**两个必须记住的坑**
+
+1. **`config.baseUrl` 初始为空**：`utils/request.js` 的 `ensureBaseUrl()` 探测后回填 →
+   二维码 URL 必须在**接口返回之后**再拼，不能假设它一开始就有值。
+2. **`loadLabel` 不返回 Promise**（链式调用未 `return`）→ 写异步测试时不能用 `await vm.loadLabel()`，
+   要轮询 `vm.label !== null && vm.loading === false`。
+
+**验证方式（无 HBuilderX 时）**
+
+- 小程序是 HBuilderX 工程（`package.json` 无 CLI 构建脚本），**本地无法编译运行**。
+- 可行组合：① Node 抽出 `<script>` 块 + 桩 `uni`/`config`，用**真实接口数据**回放 computed 与方法；
+  ② 按页面结构出 HTML 视觉稿，用内置浏览器渲染截图核对版式。
+- 已实测：公开接口与 PC 权限接口的 `pictograms` / `hazardStatements` / `signalWord` / `compliance.pass`
+  四个字段在 3 条样本上完全一致；二维码 PNG 用 zxing-cpp 独立解码得到预期 URL。
+
+### 危化品标签 · 企业档案「待补录」不阻断打印（2026-12-01）
+
+**口径变更**：企业档案五项（生产企业名称 / 地址 / 邮编 / 联系电话 / 应急咨询电话）由「法规要素缺失 → 阻断打印」改为「**待补录 → 不阻断打印**」。
+它们本质是**运维数据**而非法规推导要素——系统不可能凭空生成真实企业信息，也不该仅因「还没录」就拒绝出标签。
+
+**合规三态模型**（`MsdsLabelDTO.Compliance`）：
+
+| 集合 | 含义 | 阻断打印 | 呈现 |
+|---|---|---|---|
+| `missing` | 法规要素缺失（象形图 / 危险性说明 / 警示词） | ✅ 阻断 | 不生成标签 |
+| `warnings` | 提示项（禁用灭火剂等） | ❌ 不阻断 | 正常输出 |
+| `pending` | **待企业档案补录**（v1.7 新增） | ❌ 不阻断 | 缺项印灰色「（待补录）」 |
+
+- `pass` 仍**只由 `missing.isEmpty()` 决定**，`pending` 不参与判定；「带警示继续」（`warnConfirmed`）机制不变。
+- 改动点：`MsdsLabelServiceImpl.evaluateCompliance`（企业档案项由 missing 移入 pending）、
+  `MsdsLabelPdfServiceImpl.drawFooter`（缺项印「（待补录）」，用 `C_MUTED` 灰色）、
+  `react-ui/src/pages/Msds/Label/components/PropertyPanel.tsx`（pending 区块 + `InfoCircleOutlined`，成功态加 `pending.length === 0`）、
+  `react-ui/src/pages/Msds/Label/components/LabelCanvas.tsx`（画布缺项显示「（待补录）」）、
+  `wechatapps/RuoYi-Msds-App/pages/label/preview.vue`（合规条三态 ok/bad/pending + `hasBlocking`）。
+- 应急咨询电话**有值时仍用朱红**（安全语义强调），缺值时为灰色「（待补录）」。
+
+**实测（2026-12-01）**：硫酸 4777 企业档案全空 → `pass=true`、`missing=0`、`pending=5`，不再阻断；
+PC 导出 PDF 无需 `warnConfirmed` 即放行（4777 → 156,905 B、3057 → 171,943 B，均为合法 PDF）；
+抽样 40 条：可打印 39 / 阻断 1 / 含待补录 40，阻断要素集合仅 `['危险性说明','危险性象形图']`，
+**企业档案 5 项误入 blocking = NONE**；`msds_label_print_log` 与 `msds_label_pdf_archive` 验证后仍 0 行；
+PC 前端生产构建 `FE_EXIT=0`；PDF 渲染成位图目视核对（硫酸五项全灰、六六六仅邮编待补录）通过。
+
+**企业档案数据现状（全库 2845 条，2026-12-01 实测）**：2801 条四字段为字面量「无资料」（→ 全落 pending）；
+7 条真实企业数据；**37 条带上游数据集自带的脱敏占位值**（`高纯化工有限公司` / `高纯省高纯市高纯区高纯路123号` /
+`+86-123-45678910` / `+86-123-45678911` 共 27 条；`江苏省南京市化工园区创新路168号` / `025-88888888` / `025-99999999` 共 10 条）。
+
+> 与原始数据集 `aboutproject/msdsdatabases/jfkjmsds20260310/msds_dev.sql` 的 `msds_main` INSERT **逐行比对：37/37 行五字段完全一致（mismatch=0）**
+> → 是**上游数据集自带内容，不是本模块写脏的**；库内 `update_time = 2026-11-28 03:56:17` 是 P1+-b 批量回填**幂等重写同样值**所致（回填只补占位值）。
+> ⚠️ 但这些是脱敏占位，印到实物标签等于印假地址 + 假应急电话。整改：在「企业档案」页补录真实值后，
+> 用 `PUT /system/msds/label/supplier/msds/{msdsId}` 对这 37 条**逐条覆盖**（**批量回填只补占位值，不覆盖已有值**）。
+
+**踩坑**：写含反引号的 markdown 片段时**不要在 JS 模板字符串里拼**（反引号会截断字符串）——
+先用 `tools.write` 落片段文件，再用 Python 读文件做锚点替换。
+
+### 危化品标签 · 上游脱敏占位值识别（2026-12-01）
+
+**背景**：上游数据集自带 37 条脱敏企业信息（`高纯化工有限公司` / `高纯省高纯市高纯区高纯路123号` /
+`+86-123-45678910` / `025-88888888`），与原始 dump 逐行核验 **37/37 一致**，**不是本系统写脏的**。
+但它们是虚构值，印到实物标签等于印假地址 + 假应急电话。
+
+**v1.8 口径**：新增 `ruoyi-common/src/main/java/com/ruoyi/common/utils/MsdsPlaceholderUtil.java`，
+在**企业档案五项**取值链路上识别脱敏占位值，命中即按未登记处理 → 落 `pending` → 印灰色「（待补录）」，
+**既不阻断打印、也不印假值**。
+
+| 识别方式 | 规则 |
+|---|---|
+| 精确清单 | 已逐行核验的上游脱敏值（名称 / 地址 / 电话 / 邮箱） |
+| 同形地址 | 同一行政区划词连续重复（`高纯省高纯市高纯区`） |
+| 同形号码 | 连续 ≥8 位数字全相同 / 严格递增 / 严格递减（`025-88888888`、`021-12345678`、`021-87654321`） |
+
+- **只作用于企业档案五项**；化学品名称、危险性说明等仍只按通用占位值（「无资料」等）判定，避免误伤。
+- `MsdsLabelServiceImpl.clean()` 已改为委托 `scrubGeneric()`，通用占位值清单收敛到单一出处。
+- **回填侧同步收紧**：`MsdsLabelSupplierServiceImpl.isRealValueStrict()` —— 文档里的脱敏值**会被档案真值覆盖**，
+  档案侧若也是脱敏值则不写回（不扩散假值）。名称侧也走严格口径 → 档案为空时批量回填是干净 no-op（updated=0）。
+- **单条补录 fail-closed**：提交结构性假号码（`000-00000000`）被拒（code=500），不写库。
+- **整改路径**：企业档案页填真实值 → `POST /system/msds/label/supplier/backfill`（批量）或
+  `PUT /system/msds/label/supplier/msds/{msdsId}`（单条）→ 标签自动印真值。
+  档案名与文档脱敏名不同时，需同时维护 `short_name`（回填按简称包含匹配）。
+
+**实测（2026-12-01）**：37 条脱敏组 pending 全部 = 5、脱敏值零残留；7 条真实数据组名称 / 地址照印，
+仅 3026 的假号码被识别（`400-819-9999` / `010-68551111` 等真号未被误判）；随机抽样 60 条残留 0；
+PDF 目视核对通过；验证后 37 行与原始 dump 逐行比对 **mismatch=0**，打印日志与 PDF 归档均 0 行。### Port Mappings
 - Frontend (Nginx): `localhost:180` → container:80, `localhost:1443` → container:443
 - Frontend (dev): `localhost:8000` → container:8000，**`localhost:3000` 也 → container:8000**（同一 dev server 两个宿主入口）
 - Backend: `localhost:18081` → container:8080
@@ -924,7 +1038,7 @@ module.exports = {
 The project uses GitHub Actions for automated deployment (`.github/workflows/deploy.yml`):
 
 ### Trigger Branches
-- `main` → Production deployment (https://flymsds.cn)
+- `main` → Production deployment (https://aqzk.cn)
 - `develop` → Staging deployment
 
 ### Pipeline Steps

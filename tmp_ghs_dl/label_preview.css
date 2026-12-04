@@ -1,0 +1,54 @@
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #F2EFE7; color: #1C1B18; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14px; }
+  .phone { width: 375px; margin: 0 auto; background: #F2EFE7; min-height: 100vh; }
+  .nav { position: relative; padding: 12px 15px; border-bottom: 1px solid #DCD5C4; background: rgba(245,242,234,.96); display: flex; align-items: center; gap: 10px; }
+  .nav .back { font-size: 18px; color: #1C1B18; }
+  .nav .t { font-family: "Songti SC", "SimSun", serif; font-size: 17px; font-weight: 600; letter-spacing: 2px; }
+  .nav .e { font-family: Consolas, monospace; font-size: 8.5px; letter-spacing: 1px; color: #1B4F8C; margin-top: 3px; }
+  .content { padding: 0 15px 60px; }
+  .pass-card { margin-top: 12px; border: 1px solid #DCD5C4; background: #FFFDF8; border-radius: 2px; overflow: hidden; }
+  .pass-card > .hd { display: flex; align-items: baseline; justify-content: space-between; padding: 8px 11px; background: #B23A32; color: #FFFDF8; }
+  .pass-card.ok > .hd { background: #1B4F8C; }
+  .pass-card > .hd .t { font-family: "Songti SC", serif; font-size: 12.5px; font-weight: 700; letter-spacing: 2px; }
+  .pass-card > .hd .e { font-family: Consolas, monospace; font-size: 8.5px; letter-spacing: 1.5px; opacity: .85; }
+  .pass-card > .bd { padding: 10px 11px 11px; }
+  .status { font-size: 12.5px; line-height: 1.7; }
+  .status .hl { color: #B23A32; font-weight: 600; }
+  .issue { display: flex; align-items: baseline; flex-wrap: wrap; margin-top: 7px; padding-top: 7px; border-top: 1px solid #DCD5C4; }
+  .issue .el { font-family: "Songti SC", serif; font-size: 13px; margin-right: 6px; }
+  .issue .cl { font-family: Consolas, monospace; font-size: 9.5px; color: #8C8677; }
+  .issue .tag { font-family: Consolas, monospace; font-size: 9px; color: #B23A32; border: 1px solid rgba(178,58,50,.45); background: rgba(178,58,50,.10); border-radius: 2px; padding: 0 4px; margin-left: 6px; }
+  .issue .d { flex-basis: 100%; margin-top: 3px; font-size: 11px; color: #8C8677; }
+  .label { margin-top: 12px; padding: 12px 11px; background: #FFF; border: 1.5px solid #1A1A1A; color: #000; }
+  .lb-head { display: flex; align-items: flex-start; justify-content: space-between; }
+  .lb-head-text { flex: 1; min-width: 0; }
+  .lb-name { display: block; font-family: "Songti SC", serif; font-size: 20px; font-weight: 700; line-height: 1.35; letter-spacing: 1px; }
+  .lb-en { display: block; margin-top: 4px; font-family: Consolas, monospace; font-size: 10.5px; color: #333; }
+  .lb-meta { display: block; margin-top: 4px; font-family: Consolas, monospace; font-size: 10.5px; color: #333; }
+  .pictos { flex: 0 0 auto; display: flex; margin-left: 10px; }
+  .picto { width: 59px; margin-left: 6px; text-align: center; }
+  .picto img { width: 59px; height: 59px; }
+  .picto span { display: block; margin-top: 2px; font-family: Consolas, monospace; font-size: 8.5px; color: #333; }
+  .lb-signal { margin-top: 9px; text-align: center; }
+  .lb-signal span { font-family: "Songti SC", serif; font-size: 19px; font-weight: 700; letter-spacing: 4px; }
+  .sig-warning, .sig-danger { color: #C00000; }
+  .lb-block { margin-top: 9px; padding-top: 7px; border-top: 1px solid #1A1A1A; }
+  .lb-key { display: block; font-family: "Songti SC", serif; font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+  .lb-val { display: block; margin-top: 4px; font-size: 12px; line-height: 1.65; }
+  .lb-foot { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 9px; padding-top: 7px; border-top: 1px solid #1A1A1A; }
+  .lb-foot-text { flex: 1; min-width: 0; }
+  .lb-prompt { display: block; font-size: 11.5px; line-height: 1.6; }
+  .lb-src { display: block; margin-top: 4px; font-family: Consolas, monospace; font-size: 9.5px; color: #333; }
+  .lb-qr { width: 75px; height: 75px; margin-left: 9px; flex: 0 0 auto; }
+  .sec-head { display: flex; align-items: baseline; margin: 28px 0 12px; }
+  .sec-head .t { font-family: "Songti SC", serif; font-size: 16px; font-weight: 600; letter-spacing: 2px; }
+  .sec-head .l { margin-left: auto; font-family: Consolas, monospace; font-size: 10px; letter-spacing: 1px; color: #8C8677; }
+  .plate { position: relative; border: 1px solid #DCD5C4; background: #FFFDF8; padding: 11px 12px; }
+  .plate::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: #1B4F8C; }
+  .ledger { display: flex; align-items: baseline; padding: 8px 0; border-bottom: 1px solid #DCD5C4; }
+  .ledger:last-child { border-bottom: none; }
+  .ledger .k { width: 105px; flex: 0 0 auto; font-family: Consolas, monospace; font-size: 10px; letter-spacing: 1px; color: #8C8677; }
+  .ledger .v { flex: 1; font-family: "Songti SC", serif; font-size: 13.5px; }
+  .ledger .v.blank { color: #B3AC9C; }
+  .fig-cap { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; padding-top: 7px; border-top: 1px solid #DCD5C4; font-family: Consolas, monospace; font-size: 9.5px; letter-spacing: 1px; color: #8C8677; }
+  .fig-cap .n { color: #1B4F8C; }

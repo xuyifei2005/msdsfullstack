@@ -1,0 +1,1 @@
+SELECT COUNT(*) FROM msds_label_pdf_archive;

@@ -202,16 +202,16 @@ const LabelCanvas: React.FC<Props> = ({ data, editable, forPrint = false }) => {
             <div className="label-foot">
               <div className="label-supplier">
                 <Locked>
-                  {data.supplier?.name || '未登记生产企业'}
-                  {data.supplier?.address ? '　' + data.supplier.address : ''}
-                  {data.supplier?.zipCode ? '　' + data.supplier.zipCode : ''}
-                  {data.supplier?.phone ? '　' + data.supplier.phone : ''}
+                  {data.supplier?.name || '生产企业（待补录）'}
+                  {data.supplier?.address ? '　' + data.supplier.address : '　地址（待补录）'}
+                  {data.supplier?.zipCode ? '　' + data.supplier.zipCode : '　邮编（待补录）'}
+                  {data.supplier?.phone ? '　' + data.supplier.phone : '　电话（待补录）'}
                 </Locked>
               </div>
               <div className="label-emergency">
                 <span className="label-key">应急咨询电话</span>
                 <span className="label-value">
-                  <Locked>{data.supplier?.emergencyPhone || '未登记应急咨询电话'}</Locked>
+                  <Locked>{data.supplier?.emergencyPhone || '待补录'}</Locked>
                 </span>
               </div>
               {/* 4.2.7 提示索取安全技术说明书 */}

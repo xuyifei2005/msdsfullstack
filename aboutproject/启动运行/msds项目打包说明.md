@@ -650,7 +650,7 @@ REACT_APP_ENV=prod
 
 # API接口地址
 
-REACT_APP_API_URL=https://flymsds.cn
+REACT_APP_API_URL=https://aqzk.cn
 
 # API请求前缀
 
@@ -674,17 +674,17 @@ content: upstream backend {
 
 server {
     listen 80;
-    server_name flymsds.cn;
+    server_name aqzk.cn;
     return 301 https://$server_name$request_uri;
 }
 
 server {
     listen 443 ssl;
-    server_name flymsds.cn;
+    server_name aqzk.cn;
 
     # SSL配置
-    ssl_certificate /etc/nginx/ssl/flymsds.cn.pem;
-    ssl_certificate_key /etc/nginx/ssl/flymsds.cn.key;
+    ssl_certificate /etc/nginx/ssl/aqzk.cn.pem;
+    ssl_certificate_key /etc/nginx/ssl/aqzk.cn.key;
     ssl_session_timeout 5m;
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256:HIGH:!aNULL:!MD5:!RC4:!DHE;
@@ -808,7 +808,7 @@ spring:
                     config:
                         multi-statement-allow: true
 
-我已完成了所有必要的配置修改，以支持域名 `flymsds.cn` 的访问。以下是修改的内容和打包说明：
+我已完成了所有必要的配置修改，以支持域名 `aqzk.cn` 的访问。以下是修改的内容和打包说明：
 
 1. 后端配置修改：
 
@@ -819,7 +819,7 @@ spring:
 2. 前端配置修改：
 
    - 创建了生产环境配置文件 `.env.production`
-   - 配置了生产环境 API 地址为 `https://flymsds.cn`
+   - 配置了生产环境 API 地址为 `https://aqzk.cn`
    - 设置了 API 请求前缀为 `/api`
 3. Nginx配置修改：
 
@@ -843,7 +843,7 @@ npm run build:prod
 现package.json中没有build:prod脚本，需要修改构建命令。   #####构建生产环境！
 "build:prod": "cross-env REACT_APP_ENV=prod max build"
 
-这个脚本会： 使用 cross-env 设置生产环境变量 REACT_APP_ENV=prod  使用 max build 命令进行生产环境构建     现在你可以在容器中使用 npm run build:prod 命令来构建生产环境的前端代码了。这个命令会使用生产环境的配置（包括之前配置的域名 flymsds.cn）来构建项目。
+这个脚本会： 使用 cross-env 设置生产环境变量 REACT_APP_ENV=prod  使用 max build 命令进行生产环境构建     现在你可以在容器中使用 npm run build:prod 命令来构建生产环境的前端代码了。这个命令会使用生产环境的配置（包括之前配置的域名 aqzk.cn）来构建项目。
 
 ---
 
@@ -858,7 +858,7 @@ mvn clean install  //////?这个不编译打包吗！！！
 
 3. 部署准备：
 
-   - 将 SSL 证书文件（`flymsds.cn.pem` 和 `flymsds.cn.key`）放置在 `msdsdocker/nginx/ssl/` 目录下
+   - 将 SSL 证书文件（`aqzk.cn.pem` 和 `aqzk.cn.key`）放置在 `msdsdocker/nginx/ssl/` 目录下
    - 确保生产环境数据库用户名和密码与 `application-druid-prod.yml` 中的配置一致
    - 检查 Docker 配置中的数据卷路径是否正确
 4. 启动服务：
@@ -870,7 +870,7 @@ docker-compose up -d
 
 注意事项：
 
-1. 在正式部署前，请确保已经获取并正确配置了域名 `flymsds.cn` 的 SSL 证书
+1. 在正式部署前，请确保已经获取并正确配置了域名 `aqzk.cn` 的 SSL 证书
 2. 生产环境的数据库密码、Redis密码等敏感信息建议使用环境变量注入
 3. 首次部署时需要执行数据库初始化脚本
 4. 建议在正式部署前进行完整的测试，确保所有功能正常运行

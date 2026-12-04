@@ -1,0 +1,286 @@
+<style lang="scss" scoped>
+@import "@/static/scss/vars.scss";
+
+.page-container {
+  min-height: 100vh;
+  position: relative;
+  background-color: $paper;
+}
+
+.nav-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  background-color: rgba(245, 242, 234, 0.96);
+  border-bottom: 1px solid $rule;
+}
+.nav-inner {
+  height: 88rpx;
+  padding: 0 30rpx;
+  display: flex;
+  align-items: center;
+}
+.nav-back { padding-right: 16rpx; }
+.nav-titles { display: flex; flex-direction: column; }
+.nav-title {
+  font-family: $serif;
+  font-size: 34rpx;
+  font-weight: 600;
+  letter-spacing: 4rpx;
+  color: $ink;
+  line-height: 1.2;
+}
+.nav-en {
+  font-family: $mono;
+  font-size: 17rpx;
+  letter-spacing: 2rpx;
+  color: $blue;
+  margin-top: 6rpx;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  padding: 0 30rpx;
+}
+
+/* ---------------- 检索 / 候选 ---------------- */
+.picker { padding-top: 24rpx; }
+.search-box {
+  display: flex;
+  align-items: center;
+  margin: 24rpx 0 8rpx;
+  padding: 0 20rpx;
+  background-color: $paper-2;
+  border: 1px solid $rule;
+  border-radius: $radius;
+}
+.search-input {
+  flex: 1;
+  min-width: 0;
+  height: 84rpx;
+  font-size: 28rpx;
+  color: $ink;
+  background-color: transparent;
+  border: none;
+}
+.search-go { padding-left: 16rpx; }
+.doc-list { margin-top: 16rpx; }
+.doc {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+  border-bottom: 1px solid $rule;
+}
+.doc .col { flex: 1; min-width: 0; }
+.doc .nm {
+  display: block;
+  font-family: $serif;
+  font-size: 30rpx;
+  letter-spacing: 1rpx;
+  color: $ink;
+}
+.doc .sub {
+  display: block;
+  margin-top: 8rpx;
+  font-family: $mono;
+  font-size: 20rpx;
+  letter-spacing: 1rpx;
+  color: $ink-3;
+}
+
+/* ---------------- 合规状态条 ---------------- */
+.pass-card {
+  margin-top: 24rpx;
+  border: 1px solid $rule;
+  background: $paper-2;
+  border-radius: $radius;
+  overflow: hidden;
+}
+.pass-card > .hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 16rpx 22rpx;
+  background: $red;
+  color: #FFFDF8;
+}
+.pass-card.ok > .hd { background: $blue; }
+.pass-card > .hd .t {
+  font-family: $serif;
+  font-size: 25rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+}
+.pass-card > .hd .e {
+  font-family: $mono;
+  font-size: 17rpx;
+  letter-spacing: 3rpx;
+  opacity: 0.85;
+}
+.pass-card > .bd { padding: 20rpx 22rpx 22rpx; }
+.status-line {
+  display: block;
+  font-size: 25rpx;
+  line-height: 1.7;
+  color: $ink;
+}
+.status-line .hl { color: $red; font-weight: 600; }
+.issue {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-top: 14rpx;
+  padding-top: 14rpx;
+  border-top: 1px solid $rule;
+}
+.issue-el {
+  font-family: $serif;
+  font-size: 26rpx;
+  color: $ink;
+  margin-right: 12rpx;
+}
+.issue-cl {
+  font-family: $mono;
+  font-size: 19rpx;
+  letter-spacing: 1rpx;
+  color: $ink-3;
+}
+.issue-tag {
+  font-family: $mono;
+  font-size: 18rpx;
+  color: $red;
+  border: 1px solid rgba(178, 58, 50, 0.45);
+  background: $red-10;
+  border-radius: $radius;
+  padding: 1rpx 8rpx;
+  margin-left: 12rpx;
+}
+.issue-d {
+  flex-basis: 100%;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: $ink-3;
+}
+
+/* ---------------- 标签本体：GB 黑白红框法规区（不套主题色） ---------------- */
+.label-sheet {
+  margin-top: 24rpx;
+  padding: 24rpx 22rpx;
+  background: #FFFFFF;
+  border: 3rpx solid #1A1A1A;
+  color: #000000;
+}
+.lb-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.lb-head-text { flex: 1; min-width: 0; }
+.lb-name {
+  display: block;
+  font-family: $serif;
+  font-size: 40rpx;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 2rpx;
+  color: #000000;
+}
+.lb-en {
+  display: block;
+  margin-top: 8rpx;
+  font-family: $mono;
+  font-size: 21rpx;
+  letter-spacing: 1rpx;
+  color: #333333;
+}
+.lb-meta {
+  display: block;
+  margin-top: 8rpx;
+  font-family: $mono;
+  font-size: 21rpx;
+  color: #333333;
+}
+.lb-pictos {
+  flex: 0 0 auto;
+  display: flex;
+  margin-left: 20rpx;
+}
+.lb-picto {
+  width: 118rpx;
+  margin-left: 12rpx;
+  text-align: center;
+}
+.lb-picto-img { width: 118rpx; height: 118rpx; }
+.lb-picto-n {
+  display: block;
+  margin-top: 4rpx;
+  font-family: $mono;
+  font-size: 17rpx;
+  color: #333333;
+}
+.lb-signal {
+  margin-top: 18rpx;
+  text-align: center;
+}
+.lb-signal-t {
+  font-family: $serif;
+  font-size: 38rpx;
+  font-weight: 700;
+  letter-spacing: 8rpx;
+}
+.sig-danger { color: #C00000; }
+.sig-warning { color: #C00000; }
+.sig-notice { color: #000000; }
+
+.lb-block {
+  margin-top: 18rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid #1A1A1A;
+}
+.lb-key {
+  display: block;
+  font-family: $serif;
+  font-size: 24rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  color: #000000;
+}
+.lb-val {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.65;
+  color: #000000;
+}
+
+.lb-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 18rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid #1A1A1A;
+}
+.lb-foot-text { flex: 1; min-width: 0; }
+.lb-prompt {
+  display: block;
+  font-size: 23rpx;
+  line-height: 1.6;
+  color: #000000;
+}
+.lb-src {
+  display: block;
+  margin-top: 8rpx;
+  font-family: $mono;
+  font-size: 19rpx;
+  letter-spacing: 1rpx;
+  color: #333333;
+}
+.lb-qr { width: 150rpx; height: 150rpx; margin-left: 18rpx; flex: 0 0 auto; }
+
+.bottom-space { height: calc(120rpx + env(safe-area-inset-bottom)); }
+</style>

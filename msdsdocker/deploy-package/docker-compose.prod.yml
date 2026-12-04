@@ -1,0 +1,136 @@
+# MSDS 生产环境 Docker Compose 配置（低内存适配版）
+# 服务器: 101.201.253.5 (2核 / 1.6GB 内存 + 2GB Swap)
+# 部署日期: 2026-12-04
+
+networks:
+  msds_network:
+    driver: bridge
+
+services:
+
+  msdsnginx:
+    networks:
+      - msds_network
+    image: msdsnginx:latest
+    container_name: msdsnginx
+    hostname: msdsnginx
+    restart: always
+    pull_policy: never
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./nginx/logs:/var/log/nginx
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/health >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  msdsbackend:
+    networks:
+      - msds_network
+    image: msdsbackend-prod:latest
+    container_name: msdsbackend
+    hostname: msdsbackend
+    restart: always
+    pull_policy: never
+    working_dir: /app
+    volumes:
+      - backend_logs:/app/logs
+      - backend_upload:/app/uploadPath
+    ports:
+      - "18080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - SPRING_DATASOURCE_URL=jdbc:mysql://msdsmysql:3306/msds_dev?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=msds_user
+      - SPRING_DATASOURCE_PASSWORD=msds_dev_password
+      - SPRING_DATA_REDIS_HOST=msdsredis
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_DATABASE=0
+      - TZ=Asia/Shanghai
+      # 低内存 JVM 参数：堆 512M + 元空间上限 192M
+      - JAVA_OPTS=-Xms256m -Xmx512m -Xss512k -XX:MaxMetaspaceSize=192m -XX:+UseSerialGC -Djava.security.egd=file:/dev/./urandom
+    depends_on:
+      - msdsmysql
+      - msdsredis
+    mem_limit: 950m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:8080/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+
+  msdsmysql:
+    networks:
+      - msds_network
+    image: msdsmysql:latest
+    container_name: msdsmysql
+    hostname: msdsmysql
+    restart: always
+    pull_policy: never
+    # 低内存调优：64M 缓冲池、关闭 performance_schema
+    command: >
+      --default-authentication-plugin=mysql_native_password
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --skip-character-set-client-handshake
+      --innodb_buffer_pool_size=64M
+      --innodb_log_file_size=32M
+      --performance_schema=OFF
+      --max_connections=50
+      --key_buffer_size=8M
+      --table_open_cache=64
+      --thread_cache_size=8
+    environment:
+      MYSQL_DATABASE: msds_dev
+      MYSQL_USER: msds_user
+      MYSQL_PASSWORD: msds_dev_password
+      MYSQL_ROOT_PASSWORD: root_password
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - msdsmysql_data:/var/lib/mysql
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot_password --silent"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 120s
+
+  msdsredis:
+    networks:
+      - msds_network
+    image: msdsredis:latest
+    container_name: msdsredis
+    hostname: msdsredis
+    restart: always
+    pull_policy: never
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - msdsredis_data:/data
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  msdsredis_data:
+    driver: local
+  msdsmysql_data:
+    driver: local
+  backend_logs:
+    driver: local
+  backend_upload:
+    driver: local

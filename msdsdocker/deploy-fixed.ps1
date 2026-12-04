@@ -42,7 +42,7 @@ function Show-Banner {
     Write-Host "          MSDS系统生产环境部署脚本 v1.0.1               " -ForegroundColor Green
     Write-Host "                                                        " -ForegroundColor Green
     Write-Host "          服务器: 39.107.211.72                         " -ForegroundColor Green
-    Write-Host "          域名: flymsds.cn                              " -ForegroundColor Green
+    Write-Host "          域名: aqzk.cn                              " -ForegroundColor Green
     Write-Host "                                                        " -ForegroundColor Green
     Write-Host "========================================================" -ForegroundColor Green
     Write-Host ""
@@ -97,14 +97,14 @@ function Test-EnvConfig {
 function Test-SSLCertificates {
     Write-ColorOutput "检查SSL证书..." "STEP"
     
-    $certFile = "./nginx/ssl/flymsds.cn.pem"
-    $keyFile = "./nginx/ssl/flymsds.cn.key"
+    $certFile = "./nginx/ssl/aqzk.cn.pem"
+    $keyFile = "./nginx/ssl/aqzk.cn.key"
     
     if (-not (Test-Path $certFile) -or -not (Test-Path $keyFile)) {
         Write-ColorOutput "未找到SSL证书文件" "WARN"
         Write-ColorOutput "请将证书文件放置到: ./nginx/ssl/" "WARN"
-        Write-ColorOutput "  - flymsds.cn.pem" "WARN"
-        Write-ColorOutput "  - flymsds.cn.key" "WARN"
+        Write-ColorOutput "  - aqzk.cn.pem" "WARN"
+        Write-ColorOutput "  - aqzk.cn.key" "WARN"
         
         if (-not $Force) {
             $continue = Read-Host "是否继续部署（将使用HTTP）? [y/N]"
@@ -320,7 +320,7 @@ function Show-DeploymentInfo {
     Write-Host ""
     Write-Host "访问地址:" -ForegroundColor Blue
     Write-Host "  • HTTPS: " -NoNewline -ForegroundColor Blue
-    Write-Host "https://flymsds.cn" -ForegroundColor Green
+    Write-Host "https://aqzk.cn" -ForegroundColor Green
     Write-Host "  • HTTP:  " -NoNewline -ForegroundColor Blue
     Write-Host "http://39.107.211.72" -ForegroundColor Green
     Write-Host ""

@@ -2,7 +2,7 @@
 ###############################################################################
 # MSDS系统生产环境自动化部署脚本
 # 服务器: 39.107.211.72
-# 域名: flymsds.cn
+# 域名: aqzk.cn
 # 版本: 1.0.0
 ###############################################################################
 
@@ -48,7 +48,7 @@ show_banner() {
     echo "║          MSDS系统生产环境部署脚本 v1.0.0               ║"
     echo "║                                                        ║"
     echo "║          服务器: 39.107.211.72                         ║"
-    echo "║          域名: flymsds.cn                              ║"
+    echo "║          域名: aqzk.cn                              ║"
     echo "║                                                        ║"
     echo "╚════════════════════════════════════════════════════════╝"
     echo -e "${NC}"
@@ -126,11 +126,11 @@ check_env_config() {
 check_ssl_certificates() {
     log_step "检查SSL证书..."
     
-    if [ ! -f "./nginx/ssl/flymsds.cn.pem" ] || [ ! -f "./nginx/ssl/flymsds.cn.key" ]; then
+    if [ ! -f "./nginx/ssl/aqzk.cn.pem" ] || [ ! -f "./nginx/ssl/aqzk.cn.key" ]; then
         log_warn "未找到SSL证书文件"
         log_warn "请将证书文件放置到: ./nginx/ssl/"
-        log_warn "  - flymsds.cn.pem"
-        log_warn "  - flymsds.cn.key"
+        log_warn "  - aqzk.cn.pem"
+        log_warn "  - aqzk.cn.key"
         
         read -p "是否继续部署（将使用HTTP）? [y/N] " -n 1 -r
         echo
@@ -326,7 +326,7 @@ show_deployment_info() {
     echo -e "${GREEN}╚════════════════════════════════════════════════════════╝${NC}"
     echo ""
     echo -e "${BLUE}访问地址:${NC}"
-    echo -e "  • HTTPS: ${GREEN}https://flymsds.cn${NC}"
+    echo -e "  • HTTPS: ${GREEN}https://aqzk.cn${NC}"
     echo -e "  • HTTP:  ${GREEN}http://39.107.211.72${NC}"
     echo ""
     echo -e "${BLUE}服务状态:${NC}"

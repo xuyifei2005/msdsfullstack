@@ -320,7 +320,7 @@ database_services:
   "routes": [
     {
       "src": "/api/(.*)",
-      "dest": "https://api.flymsds.cn/$1"
+      "dest": "https://api.aqzk.cn/$1"
     },
     {
       "src": "/(.*)",
@@ -328,7 +328,7 @@ database_services:
     }
   ],
   "env": {
-    "REACT_APP_API_URL": "https://api.flymsds.cn",
+    "REACT_APP_API_URL": "https://api.aqzk.cn",
     "REACT_APP_ENV": "production"
   },
   "functions": {
@@ -1259,7 +1259,7 @@ npm run smoke-test
 
 echo "部署完成！"
 echo "API Gateway URL: $(cd ../infrastructure/terraform && terraform output -raw api_gateway_url)"
-echo "前端URL: https://flymsds.cn"
+echo "前端URL: https://aqzk.cn"
 ```
 
 ## 6. 监控和可观测性
@@ -1663,14 +1663,14 @@ Resources:
             Threshold: 80
           Subscribers:
             - SubscriptionType: EMAIL
-              Address: devops@flymsds.cn
+              Address: devops@aqzk.cn
         - Notification:
             NotificationType: FORECASTED
             ComparisonOperator: GREATER_THAN
             Threshold: 100
           Subscribers:
             - SubscriptionType: EMAIL
-              Address: devops@flymsds.cn
+              Address: devops@aqzk.cn
 
   # 成本异常检测
   CostAnomalyDetector:
@@ -1828,7 +1828,7 @@ encryption:
   # 传输加密
   in_transit:
     api_gateway:
-      ssl_certificate: "*.flymsds.cn"
+      ssl_certificate: "*.aqzk.cn"
       min_tls_version: "1.2"
     
     aurora:
@@ -2250,8 +2250,8 @@ alerts:
 ### C. 联系信息
 
 - **项目负责人**: 云架构团队
-- **技术支持**: serverless@flymsds.cn
-- **文档维护**: docs@flymsds.cn
+- **技术支持**: serverless@aqzk.cn
+- **文档维护**: docs@aqzk.cn
 
 ---
 

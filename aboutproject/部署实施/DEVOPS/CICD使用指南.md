@@ -96,10 +96,10 @@ git push origin main
 
 ```bash
 # 访问系统
-https://flymsds.cn
+https://aqzk.cn
 
 # 健康检查
-curl https://flymsds.cn/health
+curl https://aqzk.cn/health
 ```
 
 ---
@@ -135,7 +135,7 @@ git push origin feature/new-feature
 git checkout main
 git merge feature/new-feature
 git push origin main
-# ✅ 自动部署到生产环境 (https://flymsds.cn)
+# ✅ 自动部署到生产环境 (https://aqzk.cn)
 ```
 
 #### 测试环境（develop分支）
@@ -459,7 +459,7 @@ DINGTALK_WEBHOOK=https://oapi.dingtalk.com/robot/send?access_token=xxx
 
 # 配置健康检查告警
 # crontab -e
-*/5 * * * * curl -f https://flymsds.cn/health || \
+*/5 * * * * curl -f https://aqzk.cn/health || \
   curl -X POST $DINGTALK_WEBHOOK \
     -H 'Content-Type: application/json' \
     -d '{"msgtype": "text", "text": {"content": "⚠️ MSDS系统健康检查失败！"}}'

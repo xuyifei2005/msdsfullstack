@@ -338,7 +338,7 @@ git push
 # 访问: https://github.com/你的用户名/msdsfullstack/actions
 
 # 4. 验证部署结果
-curl https://flymsds.cn/health
+curl https://aqzk.cn/health
 ```
 
 ---

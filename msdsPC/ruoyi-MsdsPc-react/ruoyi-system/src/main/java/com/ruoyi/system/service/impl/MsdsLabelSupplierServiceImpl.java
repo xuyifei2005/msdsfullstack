@@ -7,6 +7,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.ruoyi.common.utils.MsdsPlaceholderUtil;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.system.domain.MsdsLabelSupplier;
 import com.ruoyi.system.mapper.MsdsLabelSupplierMapper;
@@ -164,27 +165,28 @@ public class MsdsLabelSupplierServiceImpl implements IMsdsLabelSupplierService
                 Map<String, Object> upd = new LinkedHashMap<>();
                 upd.put("id", id);
                 int filled = 0;
-                if (!isRealValue(companyName) && isRealValue(hit.getSupplierName()))
+                // 档案侧同样用严格口径：档案名若也是脱敏占位值，不得再写回文档（否则回填会做无意义的同值改写）
+                if (!isRealValueStrict(companyName) && isRealValueStrict(hit.getSupplierName()))
                 {
                     upd.put("companyName", hit.getSupplierName());
                     filled++;
                 }
-                if (!isRealValue(toStr(row.get("company_address"))) && isRealValue(hit.getAddress()))
+                if (!isRealValueStrict(toStr(row.get("company_address"))) && isRealValueStrict(hit.getAddress()))
                 {
                     upd.put("companyAddress", hit.getAddress());
                     filled++;
                 }
-                if (!isRealValue(toStr(row.get("zip_code"))) && isRealValue(hit.getZipCode()))
+                if (!isRealValueStrict(toStr(row.get("zip_code"))) && isRealValueStrict(hit.getZipCode()))
                 {
                     upd.put("zipCode", hit.getZipCode());
                     filled++;
                 }
-                if (!isRealValue(toStr(row.get("contact_phone"))) && isRealValue(hit.getPhone()))
+                if (!isRealValueStrict(toStr(row.get("contact_phone"))) && isRealValueStrict(hit.getPhone()))
                 {
                     upd.put("contactPhone", hit.getPhone());
                     filled++;
                 }
-                if (!isRealValue(toStr(row.get("emergency_phone"))) && isRealValue(hit.getEmergencyPhone()))
+                if (!isRealValueStrict(toStr(row.get("emergency_phone"))) && isRealValueStrict(hit.getEmergencyPhone()))
                 {
                     upd.put("emergencyPhone", hit.getEmergencyPhone());
                     filled++;
@@ -219,19 +221,19 @@ public class MsdsLabelSupplierServiceImpl implements IMsdsLabelSupplierService
         {
             upd.put("companyName", info.getSupplierName().trim());
         }
-        if (isRealValue(info.getAddress()))
+        if (isRealValueStrict(info.getAddress()))
         {
             upd.put("companyAddress", info.getAddress().trim());
         }
-        if (isRealValue(info.getZipCode()))
+        if (isRealValueStrict(info.getZipCode()))
         {
             upd.put("zipCode", info.getZipCode().trim());
         }
-        if (isRealValue(info.getPhone()))
+        if (isRealValueStrict(info.getPhone()))
         {
             upd.put("contactPhone", info.getPhone().trim());
         }
-        if (isRealValue(info.getEmergencyPhone()))
+        if (isRealValueStrict(info.getEmergencyPhone()))
         {
             upd.put("emergencyPhone", info.getEmergencyPhone().trim());
         }
@@ -262,6 +264,22 @@ public class MsdsLabelSupplierServiceImpl implements IMsdsLabelSupplierService
             }
         }
         return true;
+    }
+
+    /**
+     * 是否为真实登记值（严格口径）：除通用占位值外，<b>上游数据集自带的脱敏占位值</b>
+     * （如「高纯省高纯市高纯区高纯路123号」「+86-123-45678910」）同样算未登记。
+     *
+     * <p>用于地址 / 邮编 / 电话 / 应急电话 / 企业名称的回填判定：文档里留着虚构值时，
+     * 必须允许企业档案里的真实值把它覆盖掉；档案侧若也是虚构值则不写回，避免把假信息扩散。</p>
+     */
+    private boolean isRealValueStrict(String v)
+    {
+        if (MsdsPlaceholderUtil.isDesensitizedPlaceholder(v))
+        {
+            return false;
+        }
+        return isRealValue(v);
     }
 
     private String toStr(Object o)

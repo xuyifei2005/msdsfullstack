@@ -7,7 +7,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -16,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.MsdsPlaceholderUtil;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.system.domain.MsdsComponent;
 import com.ruoyi.system.domain.MsdsDisposal;
@@ -69,9 +69,10 @@ import com.ruoyi.system.service.ISysConfigService;
 @Service
 public class MsdsLabelServiceImpl implements IMsdsLabelService
 {
-    /** 占位值：数据源用这些字面值表示「未登记」，一律按空值处理，绝不印到标签上 */
-    private static final Set<String> PLACEHOLDER_VALUES = new LinkedHashSet<>(Arrays.asList(
-            "无资料", "未登记", "不详", "暂无", "待补充", "未知", "n/a", "na", "null", "无", "--", "-"));
+    /**
+     * 占位值识别统一收敛到 {@link MsdsPlaceholderUtil}：
+     * 通用占位值（「无资料」等）＋ 上游脱敏占位值（虚构的企业名称 / 地址 / 电话）。
+     */
 
     /**
      * 危险性类别书写不统一（「第6.1类毒害品」/「第6.1类 毒害品」），
@@ -130,20 +131,7 @@ public class MsdsLabelServiceImpl implements IMsdsLabelService
      */
     private String clean(String value)
     {
-        if (value == null)
-        {
-            return null;
-        }
-        String trimmed = value.trim();
-        if (trimmed.isEmpty())
-        {
-            return null;
-        }
-        if (PLACEHOLDER_VALUES.contains(trimmed.toLowerCase(Locale.ROOT)))
-        {
-            return null;
-        }
-        return trimmed;
+        return MsdsPlaceholderUtil.scrubGeneric(value);
     }
 
     /**
@@ -154,8 +142,37 @@ public class MsdsLabelServiceImpl implements IMsdsLabelService
         return clean(value) == null;
     }
 
+    /**
+     * 清洗企业档案字段（GB 15258 §4.2.8 名称/地址/邮编/电话、§4.2.9 应急咨询电话）。
+     *
+     * <p>与通用字段相比，额外把<b>上游数据集自带的脱敏占位值</b>（如「高纯省高纯市高纯区高纯路123号」
+     * 「+86-123-45678910」）一并按未登记处理——这类值是虚构信息，<b>不得印到标签上</b>；
+     * 缺项改由 pending「待补录」呈现，业务侧在「企业档案」页补录真实值后回填即自动恢复。</p>
+     */
+    private String cleanSupplier(String value)
+    {
+        return MsdsPlaceholderUtil.scrubSupplier(value);
+    }
+
     @Override
     public MsdsLabelDTO buildLabel(Long msdsId, Long templateId)
+    {
+        return buildLabel(msdsId, templateId, true);
+    }
+
+    @Override
+    public MsdsLabelDTO buildLabelReadOnly(Long msdsId, Long templateId)
+    {
+        return buildLabel(msdsId, templateId, false);
+    }
+
+    /**
+     * 装配标签预览数据
+     *
+     * @param persist true=要素缺失或规则版本过期时推导并落库（PC 端工作台）；
+     *                false=只推导不落库（移动端公开只读接口，避免匿名请求写库）
+     */
+    private MsdsLabelDTO buildLabel(Long msdsId, Long templateId, boolean persist)
     {
         if (msdsId == null)
         {
@@ -167,7 +184,7 @@ public class MsdsLabelServiceImpl implements IMsdsLabelService
             throw new ServiceException("未找到对应的 MSDS 记录，ID=" + msdsId);
         }
 
-        MsdsLabelElement element = resolveElement(msdsId);
+        MsdsLabelElement element = resolveElement(msdsId, persist);
         MsdsLabelTemplate template = resolveTemplate(templateId);
 
         MsdsLabelDTO dto = new MsdsLabelDTO();
@@ -236,14 +253,16 @@ public class MsdsLabelServiceImpl implements IMsdsLabelService
         dto.setFireFighting(fireFighting);
 
         // 供应商与应急（锁定区）
+        // 企业档案五项额外过滤「上游脱敏占位值」（虚构地址/电话），按未登记处理 → pending 待补录
         MsdsLabelDTO.Supplier supplier = new MsdsLabelDTO.Supplier();
-        supplier.setName(clean(main.getCompanyName()));
-        supplier.setAddress(clean(main.getCompanyAddress()));
-        supplier.setZipCode(clean(main.getZipCode()));
-        supplier.setPhone(clean(main.getContactPhone()));
+        supplier.setName(cleanSupplier(main.getCompanyName()));
+        supplier.setAddress(cleanSupplier(main.getCompanyAddress()));
+        supplier.setZipCode(cleanSupplier(main.getZipCode()));
+        supplier.setPhone(cleanSupplier(main.getContactPhone()));
         String hotline = configService.selectConfigByKey("msds.label.emergency.hotline");
-        supplier.setEmergencyPhone(!isBlankValue(main.getEmergencyPhone())
-                ? clean(main.getEmergencyPhone())
+        String mainEmergencyPhone = cleanSupplier(main.getEmergencyPhone());
+        supplier.setEmergencyPhone(mainEmergencyPhone != null
+                ? mainEmergencyPhone
                 : (StringUtils.isNotEmpty(hotline) ? clean(hotline) : null));
         dto.setSupplier(supplier);
 
@@ -271,7 +290,7 @@ public class MsdsLabelServiceImpl implements IMsdsLabelService
     /**
      * 取得法规要素：已人工确认的直接用；未确认且规则版本过期的重新推导后落库
      */
-    private MsdsLabelElement resolveElement(Long msdsId)
+    private MsdsLabelElement resolveElement(Long msdsId, boolean persist)
     {
         MsdsLabelElement element = labelElementMapper.selectMsdsLabelElementByMsdsId(msdsId);
         if (element != null && Integer.valueOf(1).equals(element.getConfirmed()))
@@ -284,7 +303,10 @@ public class MsdsLabelServiceImpl implements IMsdsLabelService
         }
         MsdsLabelElement derived = deriveElement(msdsId);
         derived.setId(element == null ? null : element.getId());
-        labelElementMapper.upsertMsdsLabelElement(derived);
+        if (persist)
+        {
+            labelElementMapper.upsertMsdsLabelElement(derived);
+        }
         return derived;
     }
 
@@ -650,6 +672,7 @@ public class MsdsLabelServiceImpl implements IMsdsLabelService
         MsdsLabelDTO.Compliance compliance = new MsdsLabelDTO.Compliance();
         List<MsdsLabelDTO.Item> missing = new ArrayList<>();
         List<MsdsLabelDTO.Item> warnings = new ArrayList<>();
+        List<MsdsLabelDTO.Item> pending = new ArrayList<>();
 
         // 4.2.1.1 名称
         if (isBlankValue(dto.getProductName()))
@@ -706,27 +729,31 @@ public class MsdsLabelServiceImpl implements IMsdsLabelService
         {
             warnings.add(new MsdsLabelDTO.Item("灭火方法", "GB 15258-2009 4.2.5", Boolean.FALSE, "未登记适用灭火介质"));
         }
-        // 4.2.8 生产企业信息：名称、地址、邮编、电话（四项均为标签必填内容）
+        // 4.2.8 生产企业信息：名称、地址、邮编、电话
+        //
+        // 口径（2026-11-28）：这四项属**企业档案运维数据**，由运营侧在「企业档案」页集中补录后回填。
+        // 缺失时**不阻断标签打印输出**（打印产出照常生成），但必须让使用者看见「尚待补录」——
+        // 因此归入 pending（待补录）而非 missing（法定要素缺失），既不阻断、也不隐藏。
         if (isBlankValue(dto.getSupplier().getName()))
         {
-            missing.add(new MsdsLabelDTO.Item("生产企业名称", "GB 15258-2009 4.2.8", Boolean.TRUE, "未登记生产企业名称"));
+            pending.add(new MsdsLabelDTO.Item("生产企业名称", "GB 15258-2009 4.2.8", Boolean.FALSE, "未登记生产企业名称，待企业档案补录"));
         }
         if (isBlankValue(dto.getSupplier().getAddress()))
         {
-            missing.add(new MsdsLabelDTO.Item("生产企业地址", "GB 15258-2009 4.2.8", Boolean.TRUE, "未登记生产企业地址"));
+            pending.add(new MsdsLabelDTO.Item("生产企业地址", "GB 15258-2009 4.2.8", Boolean.FALSE, "未登记生产企业地址，待企业档案补录"));
         }
         if (isBlankValue(dto.getSupplier().getZipCode()))
         {
-            missing.add(new MsdsLabelDTO.Item("生产企业邮编", "GB 15258-2009 4.2.8", Boolean.TRUE, "未登记生产企业邮政编码"));
+            pending.add(new MsdsLabelDTO.Item("生产企业邮编", "GB 15258-2009 4.2.8", Boolean.FALSE, "未登记生产企业邮政编码，待企业档案补录"));
         }
         if (isBlankValue(dto.getSupplier().getPhone()))
         {
-            missing.add(new MsdsLabelDTO.Item("生产企业电话", "GB 15258-2009 4.2.8", Boolean.TRUE, "未登记生产企业联系电话"));
+            pending.add(new MsdsLabelDTO.Item("生产企业电话", "GB 15258-2009 4.2.8", Boolean.FALSE, "未登记生产企业联系电话，待企业档案补录"));
         }
-        // 4.2.9 应急咨询电话
+        // 4.2.9 应急咨询电话（同上：待补录，不阻断打印）
         if (isBlankValue(dto.getSupplier().getEmergencyPhone()))
         {
-            missing.add(new MsdsLabelDTO.Item("应急咨询电话", "GB 15258-2009 4.2.9", Boolean.TRUE, "未登记应急咨询电话"));
+            pending.add(new MsdsLabelDTO.Item("应急咨询电话", "GB 15258-2009 4.2.9", Boolean.FALSE, "未登记应急咨询电话，待企业档案补录"));
         }
         if (StringUtils.isNotEmpty(dto.getSupplier().getEmergencyPhone())
                 && dto.getSupplier().getEmergencyPhone().equals(main.getEmergencyPhone()))
@@ -741,6 +768,8 @@ public class MsdsLabelServiceImpl implements IMsdsLabelService
 
         compliance.setMissing(missing);
         compliance.setWarnings(warnings);
+        compliance.setPending(pending);
+        // pass 只由「法定要素缺失」决定：待补录项（企业档案）不参与判定，不阻断打印输出
         compliance.setPass(missing.isEmpty());
         return compliance;
     }

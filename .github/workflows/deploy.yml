@@ -321,7 +321,7 @@ jobs:
               for root, _, files in os.walk("."):
                   for name in files:
                       lower = name.lower()
-                      if lower.endswith(".zip") and "flymsds.cn" in lower and "nginx" in lower:
+                      if lower.endswith(".zip") and "aqzk.cn" in lower and "nginx" in lower:
                           candidates.append(Path(root) / name)
               return candidates[0] if candidates else None
 
@@ -346,14 +346,14 @@ jobs:
                   zf.extractall(temp_dir)
               pem_path, key_path = find_cert_files(temp_dir)
               if pem_path and key_path:
-                  shutil.copyfile(pem_path, target_dir / "flymsds.cn.pem")
-                  shutil.copyfile(key_path, target_dir / "flymsds.cn.key")
+                  shutil.copyfile(pem_path, target_dir / "aqzk.cn.pem")
+                  shutil.copyfile(key_path, target_dir / "aqzk.cn.key")
               shutil.rmtree(temp_dir, ignore_errors=True)
 
-          pem_file = target_dir / "flymsds.cn.pem"
-          key_file = target_dir / "flymsds.cn.key"
+          pem_file = target_dir / "aqzk.cn.pem"
+          key_file = target_dir / "aqzk.cn.key"
           if not pem_file.exists() or not key_file.exists():
-              raise SystemExit("未找到可用证书文件，需存在 flymsds.cn.pem 与 flymsds.cn.key")
+              raise SystemExit("未找到可用证书文件，需存在 aqzk.cn.pem 与 aqzk.cn.key")
           print("✅ 证书文件已就绪:", pem_file, key_file)
           PY
       
@@ -407,15 +407,15 @@ jobs:
               exit 1
             fi
 
-            if [ ! -f nginx/ssl/flymsds.cn.pem ] || [ ! -f nginx/ssl/flymsds.cn.key ]; then
-              echo "❌ SSL证书文件缺失：需要 nginx/ssl/flymsds.cn.pem 与 nginx/ssl/flymsds.cn.key"
+            if [ ! -f nginx/ssl/aqzk.cn.pem ] || [ ! -f nginx/ssl/aqzk.cn.key ]; then
+              echo "❌ SSL证书文件缺失：需要 nginx/ssl/aqzk.cn.pem 与 nginx/ssl/aqzk.cn.key"
               echo "当前 nginx/ssl 目录："
               ls -la nginx/ssl || true
               exit 1
             fi
 
-            sudo chmod 644 nginx/ssl/flymsds.cn.pem || true
-            sudo chmod 600 nginx/ssl/flymsds.cn.key || true
+            sudo chmod 644 nginx/ssl/aqzk.cn.pem || true
+            sudo chmod 600 nginx/ssl/aqzk.cn.key || true
 
       - name: 上传数据库SQL到服务器（用于MySQL首次初始化）
         uses: appleboy/scp-action@master
@@ -463,7 +463,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     environment:
       name: production
-      url: https://flymsds.cn
+      url: https://aqzk.cn
     
     steps:
       - name: 检出代码
@@ -900,7 +900,7 @@ jobs:
           echo "🏥 检查服务健康状态..."
           for i in $(seq 1 18); do
             echo "尝试 $i/18: /health + /prod-api/"
-            if curl -fsS http://flymsds.cn/health >/dev/null && curl -fsS http://flymsds.cn/prod-api/ >/dev/null; then
+            if curl -fsS http://aqzk.cn/health >/dev/null && curl -fsS http://aqzk.cn/prod-api/ >/dev/null; then
               echo "✅ 健康检查通过！"
               exit 0
             fi
@@ -952,7 +952,7 @@ jobs:
         if: always()
         run: |
           echo "📢 部署状态: ${{ job.status }}"
-          echo "🔗 访问地址: https://flymsds.cn"
+          echo "🔗 访问地址: https://aqzk.cn"
 
   # ==================== 部署到测试环境 ====================
   deploy-staging:

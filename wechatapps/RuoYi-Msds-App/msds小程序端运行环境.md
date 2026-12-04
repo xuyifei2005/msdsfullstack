@@ -177,8 +177,8 @@ npm install --registry=https://registry.npmmirror.com
 
 正式发布时在微信公众平台配置以下域名:
 
-- API接口域名: `https://flymsds.cn` (生产)
-- 图片资源域名: `https://flymsds.cn` (生产)
+- API接口域名: `https://aqzk.cn` (生产)
+- 图片资源域名: `https://aqzk.cn` (生产)
 
 局域网自测地址（开发期，实测有效）:
 

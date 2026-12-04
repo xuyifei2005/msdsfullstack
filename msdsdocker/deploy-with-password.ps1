@@ -228,7 +228,7 @@ else {
 
 # 步骤6: 检查SSL证书
 Write-Info "[6/7] Checking SSL certificates..."
-$sslCheck = Invoke-SSHWithPassword -Server $ServerIP -User $ServerUser -Password $ServerPassword -Command "test -f /opt/msds/nginx/ssl/flymsds.cn.pem && test -f /opt/msds/nginx/ssl/flymsds.cn.key"
+$sslCheck = Invoke-SSHWithPassword -Server $ServerIP -User $ServerUser -Password $ServerPassword -Command "test -f /opt/msds/nginx/ssl/aqzk.cn.pem && test -f /opt/msds/nginx/ssl/aqzk.cn.key"
 if ($sslCheck -ne 0) {
     Write-Warning "SSL certificates not found on server"
     Write-Info "Please ensure SSL certificates are uploaded to /opt/msds/nginx/ssl/"

@@ -506,10 +506,10 @@ metadata:
 spec:
   tls:
   - hosts:
-    - argocd.flymsds.cn
+    - argocd.aqzk.cn
     secretName: argocd-tls
   rules:
-  - host: argocd.flymsds.cn
+  - host: argocd.aqzk.cn
     http:
       paths:
       - path: /
@@ -522,7 +522,7 @@ spec:
 EOF
 
 echo "ArgoCD安装完成！"
-echo "访问地址: https://argocd.flymsds.cn"
+echo "访问地址: https://argocd.aqzk.cn"
 echo "用户名: admin"
 echo "密码: $INITIAL_PASSWORD"
 ```
@@ -736,7 +736,7 @@ sources:
   - https://github.com/your-org/msdsfullstack
 maintainers:
   - name: DevOps Team
-    email: devops@flymsds.cn
+    email: devops@aqzk.cn
 dependencies:
   - name: mysql
     version: 9.4.6
@@ -899,7 +899,7 @@ ingress:
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
   
   hosts:
-    - host: flymsds.cn
+    - host: aqzk.cn
       paths:
         - path: /
           pathType: Prefix
@@ -911,7 +911,7 @@ ingress:
   tls:
     - secretName: msds-tls
       hosts:
-        - flymsds.cn
+        - aqzk.cn
 
 # 监控配置
 monitoring:
@@ -1405,7 +1405,7 @@ spec:
 EOF
 
 echo "GitOps引导完成！"
-echo "访问ArgoCD: https://argocd.flymsds.cn"
+echo "访问ArgoCD: https://argocd.aqzk.cn"
 ```
 
 ### 8.3 应用部署

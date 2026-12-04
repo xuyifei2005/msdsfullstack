@@ -83,6 +83,11 @@
           <uni-icons type="scan" color="#4A463D" size="20"></uni-icons>
           <text class="act-t">二维码</text>
         </view>
+        <!-- 危化品标签：只读预览，法定要素与 PC 端打印工作台同源 -->
+        <view class="act" @click="onLabel">
+          <uni-icons type="paperplane" color="#4A463D" size="20"></uni-icons>
+          <text class="act-t">标签</text>
+        </view>
       </view>
 
       <!-- 二维码弹窗 -->
@@ -842,6 +847,17 @@ export default {
         }
       });
       // #endif
+    },
+    // 跳转危化品标签只读预览页（移动端不提供编辑/打印，打印在电脑端工作台）
+    onLabel() {
+      if (!this.chemical.id) {
+        uni.showToast({ title: '缺少化学品标识', icon: 'none' });
+        return;
+      }
+      uni.navigateTo({
+        url: '/pages/label/preview?id=' + this.chemical.id,
+        fail: () => uni.showToast({ title: '标签页面暂不可用', icon: 'none' })
+      });
     },
     onQRCode() {
       const data = `MSDS:${this.chemical.id}|${this.chemical.cas}`;

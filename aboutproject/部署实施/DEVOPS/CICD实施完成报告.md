@@ -100,10 +100,10 @@ https://github.com/你的用户名/msdsfullstack/actions
 
 ```bash
 # 访问系统
-https://flymsds.cn
+https://aqzk.cn
 
 # 健康检查
-curl https://flymsds.cn/health
+curl https://aqzk.cn/health
 ```
 
 ---
@@ -114,7 +114,7 @@ curl https://flymsds.cn/health
 
 | 分支 | 触发条件 | 部署环境 | 部署地址 |
 |-----|---------|---------|---------|
-| `main` | Push/PR合并 | 生产环境 | https://flymsds.cn |
+| `main` | Push/PR合并 | 生产环境 | https://aqzk.cn |
 | `develop` | Push | 测试环境 | 测试服务器 |
 
 ### 工作流阶段

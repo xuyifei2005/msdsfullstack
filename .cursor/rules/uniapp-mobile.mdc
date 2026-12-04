@@ -31,7 +31,7 @@ globs: *.vue,pages/**/*.js,components/**/*.js,utils/**/*.js
 4. **后端连接**
    - API配置需指向Docker容器中的后端服务
    - 开发环境使用WSL2的局域网IP（如：`http://192.168.x.x:8080`）
-   - 生产环境使用域名（如：`https://api.flymsds.cn`）
+   - 生产环境使用域名（如：`https://api.aqzk.cn`）
 
 ### 环境变量配置
 ```javascript
@@ -42,7 +42,7 @@ const env = {
     timeout: 10000
   },
   production: {
-    baseURL: 'https://api.flymsds.cn',
+    baseURL: 'https://api.aqzk.cn',
     timeout: 10000
   }
 }

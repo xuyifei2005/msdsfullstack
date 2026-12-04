@@ -32,7 +32,7 @@
 | 后台会员管理 | PC `/msds/subscription` | 开通/编辑/续费/流水，权限 `system:msds:subscription:*` |
 | 手机端会员中心 | `pages/mine/member.vue` | 已有状态展示 + 「联系管理员」按钮 |
 | 配置中心 | `sys_config` + `.env.prod` | 非敏感参数走 sys_config，敏感信息走环境变量（生产已有此机制） |
-| 公网 HTTPS 回调入口 | `https://flymsds.cn/prod-api/**` → backend:8080 | nginx 已配 TLS（`flymsds.cn.pem/.key`），**无需改 nginx** |
+| 公网 HTTPS 回调入口 | `https://aqzk.cn/prod-api/**` → backend:8080 | nginx 已配 TLS（`aqzk.cn.pem/.key`），**无需改 nginx** |
 
 ### 2.2 缺口（本次要建）
 
@@ -239,7 +239,7 @@
 | `docker-compose.prod.yml` | backend 增加 `./paycert:/app/paycert:ro` 挂载；新增 `PAY_MCH_ID / PAY_API_V3_KEY / PAY_CERT_PATH / PAY_NOTIFY_URL` 环境变量 |
 | nginx | **无需改**：`/prod-api/` 已反代到 backend 且有 TLS；只需确认回调 POST 不被拦截、body 不超限 |
 | CI/CD | 证书不入仓库，部署时由运维单独推送证书到服务器；`.gitignore` 补 `paycert/` |
-| 小程序 | `request` 域名白名单已含 `flymsds.cn`；如新增支付域名需在微信后台补充 |
+| 小程序 | `request` 域名白名单已含 `aqzk.cn`；如新增支付域名需在微信后台补充 |
 
 ---
 
@@ -358,7 +358,7 @@
 1. 开通微信支付商户号并开通**小程序支付**产品权限；商户号与小程序 `wx4929a8cceb740827` 完成关联。
 2. 准备商户 API 证书（`apiclient_cert.pem` / `apiclient_key.pem`）、32 位 APIv3 密钥、微信支付公钥/平台证书、小程序 AppSecret。
 3. 把上述凭证通过 `.env.prod` 注入 `MSDS_PAY_*` 环境变量，密钥文件挂到 `/app/pay`（compose 已预留命名卷 `msdspay_keys`）。
-4. 确认 `msds.pay.mock=false`（生产必须 false）、`msds.pay.notifyUrl=https://flymsds.cn/prod-api/system/msds/pay/notify`。
+4. 确认 `msds.pay.mock=false`（生产必须 false）、`msds.pay.notifyUrl=https://aqzk.cn/prod-api/system/msds/pay/notify`。
 5. 真实小额支付联调 → 核对回调 → 对账 `POST /system/msds/payment/reconcile`。
 6. iOS 上线前需按平台规则复核虚拟支付限制与退款政策文案。
 ---

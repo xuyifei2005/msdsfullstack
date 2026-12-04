@@ -325,7 +325,7 @@ jobs:
     if: github.ref == 'refs/heads/develop'
     environment:
       name: staging
-      url: https://test.flymsds.cn
+      url: https://test.aqzk.cn
     
     steps:
       - name: 检出代码
@@ -351,7 +351,7 @@ jobs:
             
             # 健康检查
             sleep 30
-            curl -f https://test.flymsds.cn/health || exit 1
+            curl -f https://test.aqzk.cn/health || exit 1
       
       - name: 运行自动化测试
         run: |
@@ -369,7 +369,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     environment:
       name: production
-      url: https://flymsds.cn
+      url: https://aqzk.cn
     
     steps:
       - name: 检出代码
@@ -398,7 +398,7 @@ jobs:
             
             # 健康检查
             sleep 60
-            curl -f https://flymsds.cn/health || exit 1
+            curl -f https://aqzk.cn/health || exit 1
             
             # 清理旧镜像
             docker image prune -f
@@ -431,13 +431,13 @@ jobs:
           sleep 120
           
           # 检查前端页面
-          curl -f https://flymsds.cn/ || exit 1
+          curl -f https://aqzk.cn/ || exit 1
           
           # 检查后端API
-          curl -f https://flymsds.cn/api/health || exit 1
+          curl -f https://aqzk.cn/api/health || exit 1
           
           # 检查数据库连接
-          curl -f https://flymsds.cn/api/system/health/db || exit 1
+          curl -f https://aqzk.cn/api/system/health/db || exit 1
       
       - name: 性能测试
         run: |
@@ -534,9 +534,9 @@ main() {
     
     # 5. 健康检查
     if [ "$ENVIRONMENT" = "production" ]; then
-        HEALTH_URL="https://flymsds.cn/health"
+        HEALTH_URL="https://aqzk.cn/health"
     else
-        HEALTH_URL="https://test.flymsds.cn/health"
+        HEALTH_URL="https://test.aqzk.cn/health"
     fi
     
     if health_check $HEALTH_URL; then
@@ -650,7 +650,7 @@ ALIYUN_REGISTRY_USERNAME: your_username
 ALIYUN_REGISTRY_PASSWORD: your_password
 
 # 测试环境服务器
-STAGING_HOST: test.flymsds.cn
+STAGING_HOST: test.aqzk.cn
 STAGING_USER: deploy
 STAGING_SSH_KEY: |
   -----BEGIN OPENSSH PRIVATE KEY-----
@@ -658,7 +658,7 @@ STAGING_SSH_KEY: |
   -----END OPENSSH PRIVATE KEY-----
 
 # 生产环境服务器
-PRODUCTION_HOST: flymsds.cn
+PRODUCTION_HOST: aqzk.cn
 PRODUCTION_USER: deploy
 PRODUCTION_SSH_KEY: |
   -----BEGIN OPENSSH PRIVATE KEY-----
@@ -720,7 +720,7 @@ services:
     image: registry.cn-beijing.aliyuncs.com/msds/frontend:latest
     container_name: msdsfrontend-staging
     environment:
-      REACT_APP_API_BASE_URL: https://test.flymsds.cn/api
+      REACT_APP_API_BASE_URL: https://test.aqzk.cn/api
       REACT_APP_ENV: staging
     networks:
       - msds_staging_network
@@ -806,7 +806,7 @@ services:
     image: registry.cn-beijing.aliyuncs.com/msds/frontend:latest
     container_name: msdsfrontend-prod
     environment:
-      REACT_APP_API_BASE_URL: https://flymsds.cn/api
+      REACT_APP_API_BASE_URL: https://aqzk.cn/api
       REACT_APP_ENV: production
     networks:
       - msds_prod_network
@@ -1023,7 +1023,7 @@ docker ps -a
 docker logs container_name
 
 # 检查网络连接
-curl -I https://flymsds.cn/health
+curl -I https://aqzk.cn/health
 
 # 检查磁盘空间
 df -h

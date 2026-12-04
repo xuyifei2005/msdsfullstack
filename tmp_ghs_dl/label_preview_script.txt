@@ -1,0 +1,159 @@
+<script>
+import { getLabelPublicPreview, searchPublicMsds } from '@/api/msds/label'
+import config from '@/config'
+
+const SIGNAL_TEXT = {
+  danger: '危险',
+  warning: '警告',
+  // GB 15258-2009 §4.2.2 规定的第三档警示词（「危险」「警告」「注意」）
+  notice: '注意',
+  none: ''
+}
+
+export default {
+  data() {
+    return {
+      statusBarHeight: 20,
+      loading: false,
+      chemicalId: '',
+      label: null,
+      qrUrl: '',
+      keyword: '',
+      searched: false,
+      candidates: []
+    }
+  },
+  computed: {
+    compliance() {
+      return (this.label && this.label.compliance) || { pass: false, missing: [], warnings: [] }
+    },
+    signalText() {
+      if (!this.label) return '';
+      return SIGNAL_TEXT[this.label.signalWord || 'none'] || ''
+    },
+    signalClass() {
+      return 'sig-' + (this.label && this.label.signalWord ? this.label.signalWord : 'none')
+    },
+    // 象形图：只认后端返回的 pictograms，路径映射到小程序本地官方 PNG 资源
+    pictograms() {
+      const list = (this.label && this.label.pictograms) || [];
+      return list.slice(0, 2).map(p => ({
+        code: p.code,
+        name: p.name || '',
+        src: '/static/images/ghs/' + p.code + '.png'
+      }));
+    },
+    hazardText() {
+      const list = (this.label && this.label.hazardStatements) || [];
+      return list.join('；');
+    },
+    precautionText() {
+      const p = (this.label && this.label.precautionary) || {};
+      const seg = [];
+      if (p.prevention && p.prevention.length) seg.push('预防：' + p.prevention.join('；'));
+      if (p.response && p.response.length) seg.push('事故响应：' + p.response.join('；'));
+      if (p.storage && p.storage.length) seg.push('安全储存：' + p.storage.join('；'));
+      if (p.disposal && p.disposal.length) seg.push('废弃处置：' + p.disposal.join('；'));
+      return seg.join(' ');
+    },
+    fireText() {
+      const f = (this.label && this.label.fireFighting) || {};
+      const seg = [];
+      if (f.suitable) seg.push('适用：' + f.suitable);
+      if (f.unsuitable) seg.push('禁用：' + f.unsuitable);
+      return seg.join('　');
+    },
+    numberText() {
+      const un = this.label && this.label.unNumber;
+      const cn = this.label && this.label.cnNumber;
+      const seg = [];
+      if (un) {
+        // 源数据的危险货物编号可能已带 UN 前缀，避免出现「UN No. UN 1830」
+        seg.push(/^UN/i.test(un.trim()) ? un.trim() : 'UN No. ' + un);
+      }
+      if (cn) seg.push('CN No. ' + cn);
+      return seg.join('　');
+    },
+    supplier() {
+      return (this.label && this.label.supplier) || {};
+    },
+    sourceText() {
+      const s = this.label && this.label.elementSource;
+      if (s === 'MANUAL') return '人工确认要素';
+      if (s === 'AUTO_RULE') return '规则引擎推导';
+      return '未登记';
+    },
+    confidenceText() {
+      const c = this.label && this.label.confidence;
+      if (c === 'high') return '高';
+      if (c === 'mid') return '中';
+      if (c === 'low') return '低';
+      return '未登记';
+    },
+    sizeText() {
+      const l = this.label;
+      if (!l || !l.labelWidthMm || !l.labelHeightMm) return '未登记';
+      return l.labelWidthMm + ' mm × ' + l.labelHeightMm + ' mm';
+    }
+  },
+  onLoad(options) {
+    const systemInfo = uni.getSystemInfoSync();
+    this.statusBarHeight = systemInfo.statusBarHeight || 20;
+
+    if (options.id) {
+      this.chemicalId = options.id;
+      this.loadLabel(options.id);
+    }
+  },
+  methods: {
+    onBack() {
+      const pages = getCurrentPages();
+      if (pages.length > 1) {
+        uni.navigateBack();
+      } else {
+        uni.switchTab({ url: '/pages/index' });
+      }
+    },
+    onSearch() {
+      const kw = (this.keyword || '').trim();
+      if (!kw) {
+        uni.showToast({ title: '请输入化学品名称或 CAS 号', icon: 'none' });
+        return;
+      }
+      this.searched = true;
+      searchPublicMsds({ productName: kw, pageNum: 1, pageSize: 20 }).then(res => {
+        this.candidates = (res && res.rows) || [];
+      }).catch(() => {
+        this.candidates = [];
+      });
+    },
+    pick(item) {
+      this.chemicalId = item.id;
+      this.loadLabel(item.id);
+    },
+    loadLabel(id) {
+      this.loading = true;
+      getLabelPublicPreview(id).then(res => {
+        const data = res && res.data;
+        if (!data) {
+          this.label = null;
+          uni.showToast({ title: (res && res.msg) || '标签数据加载失败', icon: 'none' });
+          return;
+        }
+        this.label = data;
+        // 二维码 URL 依赖 config.baseUrl —— 该值由 utils/request.js 探测后回填，
+        // 所以必须在接口返回之后再拼，不能假设它一开始就有值。
+        const base = (config.baseUrl || '').replace(/\/$/, '');
+        this.qrUrl = base ? base + '/system/msds/label/public/qr/' + id + '.png' : '';
+      }).catch(() => {
+        this.label = null;
+      }).finally(() => {
+        this.loading = false;
+      });
+    },
+    onQrError() {
+      this.qrUrl = '';
+    }
+  }
+}
+</script>

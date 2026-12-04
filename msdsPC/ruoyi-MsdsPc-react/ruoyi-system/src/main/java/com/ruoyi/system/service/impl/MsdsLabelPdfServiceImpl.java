@@ -562,10 +562,19 @@ public class MsdsLabelPdfServiceImpl implements IMsdsLabelPdfService
             {
                 L.drawText("生产企业：" + sup.getName(), L.font, 2.2f * MM, C_BLACK, leftW, cx, true);
             }
+            else
+            {
+                // 企业档案待补录：印出缺项标记，不留空、不编造
+                L.drawText("生产企业：（待补录）", L.font, 2.2f * MM, C_MUTED, leftW, cx, true);
+            }
             StringBuilder addr = new StringBuilder();
             if (StringUtils.isNotEmpty(sup.getAddress()))
             {
                 addr.append(sup.getAddress());
+            }
+            else
+            {
+                addr.append("地址：（待补录）");
             }
             if (StringUtils.isNotEmpty(sup.getZipCode()))
             {
@@ -575,17 +584,30 @@ public class MsdsLabelPdfServiceImpl implements IMsdsLabelPdfService
                 }
                 addr.append("邮编：").append(sup.getZipCode());
             }
-            if (addr.length() > 0)
+            else
             {
-                L.drawText(addr.toString(), L.font, 2.2f * MM, C_TEXT, leftW, cx, false);
+                if (addr.length() > 0)
+                {
+                    addr.append("　");
+                }
+                addr.append("邮编：（待补录）");
             }
+            L.drawText(addr.toString(), L.font, 2.2f * MM, C_TEXT, leftW, cx, false);
             if (StringUtils.isNotEmpty(sup.getPhone()))
             {
                 L.drawText("联系电话：" + sup.getPhone(), L.font, 2.2f * MM, C_TEXT, leftW, cx, false);
             }
+            else
+            {
+                L.drawText("联系电话：（待补录）", L.font, 2.2f * MM, C_MUTED, leftW, cx, false);
+            }
             if (StringUtils.isNotEmpty(sup.getEmergencyPhone()))
             {
                 L.drawText("应急咨询电话：" + sup.getEmergencyPhone(), L.font, 2.2f * MM, C_DANGER, leftW, cx, false);
+            }
+            else
+            {
+                L.drawText("应急咨询电话：（待补录）", L.font, 2.2f * MM, C_MUTED, leftW, cx, false);
             }
         }
 

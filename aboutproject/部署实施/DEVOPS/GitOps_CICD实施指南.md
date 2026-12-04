@@ -272,7 +272,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     environment:
       name: production
-      url: https://flymsds.cn
+      url: https://aqzk.cn
     
     steps:
       - name: 检出代码
@@ -305,7 +305,7 @@ jobs:
       - name: 健康检查
         run: |
           sleep 30
-          curl -f https://flymsds.cn/health || exit 1
+          curl -f https://aqzk.cn/health || exit 1
       
       - name: 发送部署通知
         if: always()
@@ -473,7 +473,7 @@ git push origin feature/new-function
 # 点击具体的workflow run查看详细日志
 
 # 3. 验证部署
-curl https://flymsds.cn/health
+curl https://aqzk.cn/health
 ```
 
 ### 回滚部署

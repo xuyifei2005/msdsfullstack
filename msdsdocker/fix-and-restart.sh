@@ -54,13 +54,13 @@ fi
 echo ""
 
 echo -e "${BLUE}步骤 4/5: 检查SSL证书${NC}"
-if [ -f "./nginx/ssl/flymsds.cn.pem" ] && [ -f "./nginx/ssl/flymsds.cn.key" ]; then
+if [ -f "./nginx/ssl/aqzk.cn.pem" ] && [ -f "./nginx/ssl/aqzk.cn.key" ]; then
     echo -e "${GREEN}✅ SSL证书文件存在${NC}"
 else
     echo -e "${YELLOW}⚠️  SSL证书文件不存在${NC}"
     echo "请将证书文件放置到: ./nginx/ssl/"
-    echo "  - flymsds.cn.pem"
-    echo "  - flymsds.cn.key"
+    echo "  - aqzk.cn.pem"
+    echo "  - aqzk.cn.key"
 fi
 echo ""
 
@@ -118,7 +118,7 @@ echo -e "${YELLOW}下一步操作：${NC}"
 echo "1. 查看服务状态: docker-compose -f docker-compose.prod.yml ps"
 echo "2. 查看日志: docker-compose -f docker-compose.prod.yml logs -f [服务名]"
 echo "3. 重启服务: docker-compose -f docker-compose.prod.yml restart [服务名]"
-echo "4. 访问应用: http://39.107.211.72 或 https://flymsds.cn"
+echo "4. 访问应用: http://39.107.211.72 或 https://aqzk.cn"
 echo ""
 echo -e "${YELLOW}如果后端仍然失败，请运行诊断脚本：${NC}"
 echo "  ./diagnose-containers.sh"

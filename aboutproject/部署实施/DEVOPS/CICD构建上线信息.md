@@ -10,10 +10,10 @@
 ## github上配置：
 SSH_HOST  
 39.107.211.72
-域名 flymsds.cn
+域名 aqzk.cn
 
 SSH_USER
-flymsds.cn
+aqzk.cn
 root
 Flymsds123456
 

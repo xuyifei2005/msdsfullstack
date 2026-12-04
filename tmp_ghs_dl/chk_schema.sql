@@ -1,0 +1,1 @@
+DESCRIBE msds_label_supplier;

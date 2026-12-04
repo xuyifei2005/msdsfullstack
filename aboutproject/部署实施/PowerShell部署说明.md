@@ -237,7 +237,7 @@ Register-ScheduledTask -TaskName "MSDS数据库备份" `
 
 部署成功后：
 
-1. ✅ 访问系统：https://flymsds.cn
+1. ✅ 访问系统：https://aqzk.cn
 2. ✅ 修改默认密码
 3. ✅ 配置定时备份
 4. ✅ 测试所有功能
@@ -284,7 +284,7 @@ docker-compose -f docker-compose.prod.yml config
 Start-Sleep -Seconds 30
 
 # 测试健康检查端点
-Invoke-WebRequest https://flymsds.cn/health
+Invoke-WebRequest https://aqzk.cn/health
 
 # 查看所有容器状态
 docker ps

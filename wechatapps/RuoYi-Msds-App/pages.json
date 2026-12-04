@@ -48,6 +48,12 @@
       "navigationStyle": "custom"
     }
   }, {
+    "path": "pages/label/preview",
+    "style": {
+      "navigationBarTitleText": "危化品标签",
+      "navigationStyle": "custom"
+    }
+  }, {
     "path": "pages/document/detail",
     "style": {
       "navigationBarTitleText": "文档详情",

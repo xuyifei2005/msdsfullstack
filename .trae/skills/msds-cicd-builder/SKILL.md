@@ -256,8 +256,8 @@ docker-compose stop
 ### 6. 部署验证
 
 #### 6.1 健康检查端点
-- **前端**: `http://flymsds.cn/health`
-- **后端**: `http://flymsds.cn/prod-api/`
+- **前端**: `http://aqzk.cn/health`
+- **后端**: `http://aqzk.cn/prod-api/`
 - **Nginx**: `http://127.0.0.1/health`
 
 #### 6.2 服务状态检查

@@ -21,7 +21,13 @@ export interface LabelSupplier { name?: string; address?: string; zipCode?: stri
 
 export interface LabelComplianceItem { element: string; clause: string; blocking: boolean; detail?: string; }
 
-export interface LabelCompliance { pass: boolean; missing: LabelComplianceItem[]; warnings: LabelComplianceItem[]; }
+export interface LabelCompliance {
+  pass: boolean;
+  missing: LabelComplianceItem[];
+  warnings: LabelComplianceItem[];
+  /** 待补录项（企业档案等运维数据，不阻断打印输出） */
+  pending?: LabelComplianceItem[];
+}
 
 export interface LabelDTO {
   msdsId: number;

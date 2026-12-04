@@ -1,0 +1,204 @@
+<template>
+  <view class="page-container">
+    <view class="paper-grain"></view>
+
+    <!-- 自定义导航栏 -->
+    <view class="nav-bar" :style="{ paddingTop: statusBarHeight + 'px' }">
+      <view class="nav-inner">
+        <view class="nav-back" @click="onBack">
+          <uni-icons type="arrow-left" color="#1C1B18" size="20"></uni-icons>
+        </view>
+        <view class="nav-titles">
+          <text class="nav-title">危化品标签</text>
+          <text class="nav-en">SAFETY LABEL</text>
+        </view>
+      </view>
+    </view>
+
+    <view :style="{ height: (44 + statusBarHeight) + 'px' }"></view>
+
+    <view class="content" v-if="loading">
+      <view class="loading-container">
+        <uni-load-more status="loading" :content-text="{contentrefresh: '正在装配标签...'}"></uni-load-more>
+      </view>
+    </view>
+
+    <view class="content" v-else-if="!label">
+      <view class="empty">未找到对应的 MSDS 记录</view>
+    </view>
+
+    <view class="content" v-else>
+      <!-- ============ 化学品选择（工作台入口无 id 时） ============ -->
+      <view class="picker" v-if="!chemicalId">
+        <view class="plate">
+          <text class="plate-k">SELECT · 选择化学品</text>
+          <text class="plate-v">输入中文名、别名或 CAS 号，检索后点选即可查看其法定标签要素。</text>
+        </view>
+
+        <view class="search-box">
+          <input
+            v-model="keyword"
+            type="text"
+            class="search-input"
+            placeholder="中文名 / 别名 / CAS NO"
+            placeholder-class="search-ph"
+            confirm-type="search"
+            @confirm="onSearch"
+          />
+          <view class="search-go" @click="onSearch">
+            <uni-icons type="search" color="#1B4F8C" size="18"></uni-icons>
+          </view>
+        </view>
+
+        <view class="doc-list" v-if="candidates.length">
+          <view class="doc" v-for="item in candidates" :key="item.id" @click="pick(item)">
+            <view class="col">
+              <text class="nm">{{ item.productName }}</text>
+              <text class="sub">CAS {{ item.casNumber || '未登记' }}</text>
+            </view>
+            <uni-icons type="right" color="#C7BFA9" size="14"></uni-icons>
+          </view>
+        </view>
+        <view class="empty" v-else-if="searched">无匹配化学品</view>
+        <view class="empty" v-else>请输入关键字检索</view>
+      </view>
+
+      <block v-else>
+        <!-- ============ 合规状态条 ============ -->
+        <view class="pass-card" :class="compliance.pass ? 'ok' : 'bad'">
+          <view class="hd">
+            <text class="t">{{ compliance.pass ? '要素齐备' : '要素缺失' }}</text>
+            <text class="e">GB 15258-2009</text>
+          </view>
+          <view class="bd">
+            <text class="status-line" v-if="compliance.pass">
+              法定要素齐备，可在电脑端打印工作台打印。
+            </text>
+            <text class="status-line" v-else>
+              下列法定要素缺失，手机端仅供查看，<text class="hl">不可打印</text>，请到电脑端打印工作台补录后打印。
+            </text>
+
+            <view class="issue" v-for="(m, i) in compliance.missing" :key="'m' + i">
+              <text class="issue-el">{{ m.element }}</text>
+              <text class="issue-cl">{{ m.clause }}</text>
+              <text class="issue-tag" v-if="m.blocking">阻断</text>
+              <text class="issue-d" v-if="m.detail">{{ m.detail }}</text>
+            </view>
+
+            <view class="issue" v-for="(w, i) in compliance.warnings" :key="'w' + i">
+              <text class="issue-el">{{ w.element }}</text>
+              <text class="issue-cl">{{ w.clause }}</text>
+              <text class="issue-d" v-if="w.detail">{{ w.detail }}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- ============ 标签本体（GB 黑白红框法规区） ============ -->
+        <view class="label-sheet">
+          <!-- 4.2.1.1 名称 / 4.2.1.2 分子式 + 4.2.1.5 象形图 -->
+          <view class="lb-head">
+            <view class="lb-head-text">
+              <text class="lb-name">{{ label.productName || '本档未登记化学品名称' }}</text>
+              <text class="lb-en" v-if="label.productEnglishName">{{ label.productEnglishName }}</text>
+              <text class="lb-meta" v-if="label.molecularFormula">分子式 {{ label.molecularFormula }}</text>
+              <text class="lb-meta" v-if="label.casNumber">CAS {{ label.casNumber }}</text>
+            </view>
+            <!-- 象形图：只用后端返回的 pictograms（规则引擎 v9 产出，含配套性保护） -->
+            <view class="lb-pictos" v-if="pictograms.length">
+              <view class="lb-picto" v-for="p in pictograms" :key="p.code">
+                <image class="lb-picto-img" :src="p.src" mode="aspectFit"></image>
+                <text class="lb-picto-n">{{ p.name }}</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 4.2.2 警示词 -->
+          <view class="lb-signal" v-if="signalText">
+            <text class="lb-signal-t" :class="signalClass">{{ signalText }}</text>
+          </view>
+
+          <!-- 4.2.3 危险性说明 -->
+          <view class="lb-block">
+            <text class="lb-key">危险性说明</text>
+            <text class="lb-val">{{ hazardText || '本档未登记危险性说明' }}</text>
+          </view>
+
+          <!-- 4.2.4 防范措施 -->
+          <view class="lb-block" v-if="precautionText">
+            <text class="lb-key">防范措施</text>
+            <text class="lb-val">{{ precautionText }}</text>
+          </view>
+
+          <!-- 4.2.5 灭火 -->
+          <view class="lb-block" v-if="fireText">
+            <text class="lb-key">灭火</text>
+            <text class="lb-val">{{ fireText }}</text>
+          </view>
+
+          <!-- 4.2.1.4 编号 -->
+          <view class="lb-block" v-if="numberText">
+            <text class="lb-key">编号</text>
+            <text class="lb-val">{{ numberText }}</text>
+          </view>
+
+          <!-- 4.2.8 / 4.2.9 生产企业与应急咨询 -->
+          <view class="lb-block">
+            <text class="lb-key">生产企业</text>
+            <text class="lb-val">{{ supplier.name || '本档未登记生产企业名称' }}</text>
+            <text class="lb-val" v-if="supplier.address">{{ supplier.address }}</text>
+            <text class="lb-val" v-if="supplier.zipCode">邮编 {{ supplier.zipCode }}</text>
+            <text class="lb-val" v-if="supplier.phone">电话 {{ supplier.phone }}</text>
+            <text class="lb-val" v-if="supplier.emergencyPhone">应急咨询电话 {{ supplier.emergencyPhone }}</text>
+          </view>
+
+          <!-- 4.2.7 提示语 + 二维码 -->
+          <view class="lb-foot">
+            <view class="lb-foot-text">
+              <text class="lb-prompt">{{ label.msdsPrompt || '请向供应商索取安全技术说明书' }}</text>
+              <text class="lb-src">{{ label.standardRef || 'GB 15258-2009' }}</text>
+            </view>
+            <image
+              class="lb-qr"
+              v-if="qrUrl"
+              :src="qrUrl"
+              mode="aspectFit"
+              @error="onQrError"
+            ></image>
+          </view>
+        </view>
+
+        <!-- ============ 溯源信息 ============ -->
+        <view class="sec-head"><text class="t">溯源</text><text class="l">TRACE</text></view>
+        <view class="plate">
+          <view class="ledger">
+            <text class="k">要素来源</text>
+            <text class="v">{{ sourceText }}</text>
+          </view>
+          <view class="ledger">
+            <text class="k">规则版本</text>
+            <text class="v">{{ label.ruleVersion || '未登记' }}</text>
+          </view>
+          <view class="ledger">
+            <text class="k">置信度</text>
+            <text class="v">{{ confidenceText }}</text>
+          </view>
+          <view class="ledger">
+            <text class="k">人工确认</text>
+            <text class="v" :class="{ blank: !label.confirmed }">{{ label.confirmed ? '已确认' : '未确认' }}</text>
+          </view>
+          <view class="ledger">
+            <text class="k">标签尺寸</text>
+            <text class="v">{{ sizeText }}</text>
+          </view>
+        </view>
+
+        <view class="fig-cap">
+          <text class="n">GB 15258-2009</text>
+          <text>移动端只读预览 · 打印请在电脑端</text>
+        </view>
+
+        <view class="bottom-space"></view>
+      </block>
+    </view>
+  </view>
+</template>

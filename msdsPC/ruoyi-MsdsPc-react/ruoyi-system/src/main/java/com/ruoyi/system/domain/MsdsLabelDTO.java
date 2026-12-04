@@ -212,6 +212,8 @@ public class MsdsLabelDTO implements Serializable
         private List<Item> missing = new ArrayList<>();
         /** 提示项 */
         private List<Item> warnings = new ArrayList<>();
+        /** 待补录项（企业档案等运维数据，不阻断打印输出） */
+        private List<Item> pending = new ArrayList<>();
 
         public Boolean getPass() { return pass; }
         public void setPass(Boolean pass) { this.pass = pass; }
@@ -219,6 +221,8 @@ public class MsdsLabelDTO implements Serializable
         public void setMissing(List<Item> missing) { this.missing = missing; }
         public List<Item> getWarnings() { return warnings; }
         public void setWarnings(List<Item> warnings) { this.warnings = warnings; }
+        public List<Item> getPending() { return pending; }
+        public void setPending(List<Item> pending) { this.pending = pending; }
     }
 
     /** 合规条目 */
