@@ -215,7 +215,7 @@
   },
   "globalStyle": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "安全智库",
+    "navigationBarTitleText": "试剂簿",
     "navigationBarBackgroundColor": "#FFFDF8"
   }
 }

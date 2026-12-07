@@ -466,22 +466,23 @@ export default {
   onShareAppMessage(res) {
     if (!getToken()) {
       return {
-        title: 'MSDS 百科 · 注册后可查阅与下载完整安全技术说明书',
-        path: '/pages/index'
+        title: '试剂簿 · 注册后可查阅与下载完整化学品安全技术说明书',
+        path: '/pages/index',
+        imageUrl: '/static/share/share-card.png'
       }
     }
     return {
-      title: `MSDS详情: ${this.chemical.name}`,
+      title: `试剂簿 · ${this.chemical.name} 安全技术说明书`,
       path: `/pages/detail/index?id=${this.chemical.id}`,
-      imageUrl: '/static/logo_new.png'
+      imageUrl: '/static/share/share-card.png'
     }
   },
   // 分享到朋友圈
   onShareTimeline(res) {
     return {
-      title: `MSDS详情: ${this.chemical.name}`,
+      title: `试剂簿 · ${this.chemical.name} 安全技术说明书`,
       query: `id=${this.chemical.id}`,
-      imageUrl: '/static/logo_new.png'
+      imageUrl: '/static/share/share-card.png'
     }
   },
   computed: {
@@ -836,9 +837,9 @@ export default {
         scene: 'WXSceneSession',
         type: 0,
         href: `http://www.yourdomain.com/h5/#/pages/detail/index?id=${this.chemical.id}`,
-        title: `MSDS详情: ${this.chemical.name}`,
+        title: `试剂簿 · ${this.chemical.name} 安全技术说明书`,
         summary: `CAS: ${this.chemical.cas}`,
-        imageUrl: '/static/logo_new.png',
+        imageUrl: '/static/share/share-card.png',
         success: function (res) {
           console.log('success:' + JSON.stringify(res));
         },

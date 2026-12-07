@@ -19,7 +19,7 @@
         <view class="ghs-mark">
           <image class="ghs-img" src="/static/images/auth/ghs-mark.png" mode="widthFix"></image>
         </view>
-        <text class="brand-name">安全智库</text>
+        <text class="brand-name">试剂簿</text>
         <text class="brand-desc">创建账户 · 危险化学品安全技术说明书管理平台</text>
         <view class="hazard-tape"></view>
       </view>

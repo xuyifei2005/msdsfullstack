@@ -1,5 +1,5 @@
 {
-    "name" : "安全智库",
+    "name" : "试剂簿",
     "appid" : "__UNI__25A9D80",
     "description" : "",
     "versionName" : "1.2.0",
@@ -64,7 +64,7 @@
             "port" : 9090,
             "https" : false
         },
-        "title" : "安全智库",
+        "title" : "试剂簿",
         "router" : {
             "mode" : "hash",
             "base" : "/h5/"

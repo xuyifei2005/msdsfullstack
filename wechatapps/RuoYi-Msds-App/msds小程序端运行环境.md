@@ -445,7 +445,7 @@ git merge feature/user-management
 {
   "versionName": "1.2.0",
   "versionCode": 100,
-  "description": "安全智库小程序端"
+  "description": "试剂簿小程序端"
 }
 ```
 
