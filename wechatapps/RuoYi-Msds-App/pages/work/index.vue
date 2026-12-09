@@ -22,7 +22,7 @@
       <!-- 常用服务 -->
       <view class="sec-head"><text class="t">常用服务</text><text class="l">SERVICE</text></view>
       <view class="grid">
-        <view class="cell" v-for="item in serviceList" :key="item.title" @click="go(item.path)">
+        <view class="cell" v-for="item in serviceList" :key="item.title" @click="go(item)">
           <view class="cell-ic"><uni-icons :type="item.icon" color="#1B4F8C" size="21"></uni-icons></view>
           <text class="cell-t">{{ item.title }}</text>
           <text class="cell-d">{{ item.desc }}</text>
@@ -32,7 +32,7 @@
       <!-- 学习与帮助 -->
       <view class="sec-head"><text class="t">学习与帮助</text><text class="l">GUIDE</text></view>
       <view class="grid">
-        <view class="cell" v-for="item in helpList" :key="item.title" @click="go(item.path)">
+        <view class="cell" v-for="item in helpList" :key="item.title" @click="go(item)">
           <view class="cell-ic"><uni-icons :type="item.icon" color="#1B4F8C" size="21"></uni-icons></view>
           <text class="cell-t">{{ item.title }}</text>
           <text class="cell-d">{{ item.desc }}</text>
@@ -69,6 +69,7 @@
 
 <script>
 import { listNotice } from '@/api/system/notice'
+import { requireLogin } from '@/utils/guard'
 
 export default {
   data() {
@@ -84,14 +85,14 @@ export default {
       ],
       helpList: [
         { title: '常见问题', desc: '使用说明与解答', icon: 'help-filled', path: '/pages/mine/help/index' },
-        { title: '意见反馈', desc: '提交问题与建议', icon: 'compose', path: '/pages/mine/feedback/index' },
+        { title: '意见反馈', desc: '提交问题与建议', icon: 'compose', path: '/pages/mine/feedback/index', needLogin: true },
         { title: '关于我们', desc: '平台与版本信息', icon: 'info-filled', path: '/pages/mine/about/index' },
-        { title: '个人信息', desc: '资料与账号安全', icon: 'person-filled', path: '/pages/mine/info/index' }
+        { title: '个人信息', desc: '资料与账号安全', icon: 'person-filled', path: '/pages/mine/info/index', needLogin: true }
       ],
       settingsList: [
-        { title: '应用设置', desc: '通知与通用偏好', icon: 'settings-filled', path: '/pages/mine/setting/index' },
-        { title: '修改密码', desc: '更新登录凭据', icon: 'auth-filled', path: '/pages/mine/pwd/index' },
-        { title: '修改头像', desc: '更新个人图像', icon: 'camera-filled', path: '/pages/mine/avatar/index' },
+        { title: '应用设置', desc: '账号、缓存与数据管理', icon: 'settings-filled', path: '/pages/mine/setting/index' },
+        { title: '修改密码', desc: '更新登录凭据', icon: 'auth-filled', path: '/pages/mine/pwd/index', needLogin: true },
+        { title: '修改头像', desc: '更新个人图像', icon: 'camera-filled', path: '/pages/mine/avatar/index', needLogin: true },
         { title: '清理缓存', desc: '释放本地存储空间', icon: 'trash', action: 'clear' }
       ]
     };
@@ -111,8 +112,12 @@ export default {
         this.noticeList = [];
       });
     },
-    go(path) {
+    go(itemOrPath) {
+      // 兼容两种调用：go('/path') 与 go({ path, needLogin })
+      const isObj = typeof itemOrPath === 'object' && itemOrPath !== null;
+      const path = isObj ? itemOrPath.path : itemOrPath;
       if (!path) return;
+      if (isObj && itemOrPath.needLogin && !requireLogin(itemOrPath.title || '该功能', '登录后即可使用该功能。')) return;
       uni.navigateTo({
         url: path,
         fail: () => uni.showToast({ title: '页面暂不可用', icon: 'none' })
@@ -123,10 +128,20 @@ export default {
     },
     onSettings(item) {
       if (item.action === 'clear') {
-        uni.showToast({ title: '缓存清理完成', icon: 'none' });
+        // 真实清理：保留登录态、收藏与浏览历史，仅清除其余本地缓存
+        try {
+          const keepKeys = ['App-Token', 'MSDS_FAVORITES', 'MSDS_HISTORY', 'baseUrl']
+          const info = uni.getStorageInfoSync()
+          ;(info.keys || []).forEach(k => {
+            if (keepKeys.indexOf(k) === -1) uni.removeStorageSync(k)
+          })
+          uni.showToast({ title: '缓存清理完成', icon: 'success' })
+        } catch (e) {
+          uni.showToast({ title: '清理失败，请重试', icon: 'none' })
+        }
         return;
       }
-      this.go(item.path);
+      this.go(item);
     }
   }
 };

@@ -11,6 +11,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="productName"          column="product_name"          />
         <result property="productAlias"         column="product_alias"         />
         <result property="productEnglishName"   column="product_english_name"   />
+        <result property="molecularFormula"     column="molecular_formula"     />
+        <result property="molecularWeight"      column="molecular_weight"      />
+        <result property="unNumber"             column="un_number"             />
+        <result property="dangerousGoodsNumber" column="dangerous_goods_number" />
         <result property="categoryId"           column="category_id"           />
         <result property="companyName"          column="company_name"          />
         <result property="companyAddress"       column="company_address"       />
@@ -34,10 +38,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="categoryCodes"        column="category_codes"        />
         <result property="categoryNames"        column="category_names"        />
         <result property="hazardCategory"       column="hazard_category"       />
+        <result property="einecsNumber"         column="einecs_number"         />
+        <result property="rtecsNumber"          column="rtecs_number"          />
     </resultMap>
     
         <sql id="selectMsdsMainVo">
         select id, cas_number, msds_code, product_name, product_alias, product_english_name,
+            molecular_formula, molecular_weight, un_number, dangerous_goods_number,
             category_id, company_name, company_address, zip_code, fax_number, contact_phone,
             email, emergency_phone, recommended_usage, restricted_usage, version,
             revision_date, effective_date, status, approver, approval_date,
@@ -50,7 +57,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                from msds_chemical_category_tag t
                join msds_regulatory_category c on c.category_code = t.category_code and c.is_active = 1
               where t.msds_id = msds_main.id) as category_names,
-            (select h.hazard_category from msds_hazard h where h.msds_id = msds_main.id limit 1) as hazard_category
+            (select h.hazard_category from msds_hazard h where h.msds_id = msds_main.id limit 1) as hazard_category,
+            (select r.einecs_number from msds_regulatory r where r.msds_id = msds_main.id limit 1) as einecs_number,
+            (select t.rtecs from msds_toxicological t where t.msds_id = msds_main.id limit 1) as rtecs_number
         from msds_main
     </sql>
 
@@ -188,13 +197,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <insert id="insertMsdsMain" parameterType="MsdsMain" useGeneratedKeys="true" keyProperty="id">
         insert into msds_main (
             cas_number, msds_code, product_name, product_alias, product_english_name, 
+            molecular_formula, molecular_weight, un_number, dangerous_goods_number,
             category_id, company_name, company_address, zip_code, fax_number, 
             contact_phone, email, emergency_phone, recommended_usage, restricted_usage, 
             version, revision_date, effective_date, status, approver, approval_date,
             is_active, remark
         )values(
             #{casNumber}, #{msdsCode}, #{productName}, #{productAlias}, #{productEnglishName},
-            #{categoryId}, #{companyName}, #{companyAddress}, #{zipCode}, #{faxNumber},
+            #{molecularFormula}, #{molecularWeight}, #{unNumber}, #{dangerousGoodsNumber},
+            #{categoryId}, #{companyName}, #{companyAddress}, #{zipCode}, #{faxNumber}, 
             #{contactPhone}, #{email}, #{emergencyPhone}, #{recommendedUsage}, #{restrictedUsage},
             #{version}, #{revisionDate}, #{effectiveDate}, #{status}, #{approver}, #{approvalDate},
             #{isActive}, #{remark}
@@ -209,6 +220,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="productName != null and productName != ''">product_name = #{productName},</if>
             <if test="productAlias != null">product_alias = #{productAlias},</if>
             <if test="productEnglishName != null">product_english_name = #{productEnglishName},</if>
+            <if test="molecularFormula != null">molecular_formula = #{molecularFormula},</if>
+            <if test="molecularWeight != null">molecular_weight = #{molecularWeight},</if>
+            <if test="unNumber != null">un_number = #{unNumber},</if>
+            <if test="dangerousGoodsNumber != null">dangerous_goods_number = #{dangerousGoodsNumber},</if>
             <if test="categoryId != null">category_id = #{categoryId},</if>
             <if test="companyName != null and companyName != ''">company_name = #{companyName},</if>
             <if test="companyAddress != null">company_address = #{companyAddress},</if>

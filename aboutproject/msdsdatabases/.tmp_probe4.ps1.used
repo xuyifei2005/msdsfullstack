@@ -1,0 +1,8 @@
+Write-Output '--- generated route.tsx (member) ---'
+docker exec msdsfrontend sh -c "sed -n '/member/,+14p' /app/src/.umi/core/route.tsx | head -30"
+Write-Output '--- umi.js route presence ---'
+$umi = (docker exec msdsfrontend sh -c "curl -s http://localhost:8000/umi.js" | Out-String)
+Write-Output ("umi.js length = " + $umi.Length)
+foreach ($p in @('/member/subscription','/member/plan','/member/payment','/label/workbench')) {
+  if ($umi.Contains($p)) { Write-Output ("FOUND " + $p) } else { Write-Output ("MISSING " + $p) }
+}

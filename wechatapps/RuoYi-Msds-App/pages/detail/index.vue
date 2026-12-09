@@ -94,7 +94,8 @@
       <uni-popup ref="qrPopup" type="center">
         <view class="qr">
           <text class="qr-t">化学品二维码</text>
-          <image class="qr-img" :src="qrCodeUrl" mode="aspectFit"></image>
+          <image v-if="qrCodeUrl" class="qr-img" :src="qrCodeUrl" mode="aspectFit" @error="onQrCodeError"></image>
+          <text v-else class="qr-fallback">二维码暂不可用，请稍后重试或使用标签页二维码</text>
           <text class="qr-name">{{ chemical.name }}</text>
           <text class="qr-cas">CAS {{ chemical.cas || '未登记' }}</text>
           <view class="qr-btn" @click="closeQRCode"><text>关闭</text></view>
@@ -367,8 +368,8 @@
         </view>
       </view>
 
-      <!-- ============ 下载 ============ -->
-      <view class="dl" @click="onDownload">
+      <!-- ============ 下载（首版暂隐藏：小程序端导出接口待按登录/会员权限补齐，避免普通用户点击后 403） ============ -->
+      <view class="dl" v-if="false" @click="onDownload">
         <uni-icons type="download" color="#F7F4EC" size="18"></uni-icons>
         <text>下载 MSDS 文档</text>
       </view>
@@ -426,6 +427,7 @@ export default {
         name: '',
         englishName: '',
         formula: '',
+        molecularWeight: '',
         cas: '',
         dangerLevel: '',
         tags: [],
@@ -466,7 +468,7 @@ export default {
   onShareAppMessage(res) {
     if (!getToken()) {
       return {
-        title: '试剂簿 · 注册后可查阅与下载完整化学品安全技术说明书',
+        title: '试剂簿 · 注册后可收藏与查阅完整化学品安全技术说明书',
         path: '/pages/index',
         imageUrl: '/static/share/share-card.png'
       }
@@ -568,6 +570,9 @@ export default {
         this.chemical.name = data.productName;
         this.chemical.englishName = data.productEnglishName;
         this.chemical.cas = data.casNumber;
+        // 分子式：主表已回填（来源理化特性表/成分表），成分表仅作兜底
+        this.chemical.formula = data.molecularFormula || '';
+        this.chemical.molecularWeight = data.molecularWeight || '';
         // 危险等级：真实来源 msds_hazard.hazard_category（如「第6.1类毒害品」）
         this.chemical.dangerLevel = data.hazardCategory || '';
         this.chemical.filePath = data.filePath || '';
@@ -580,27 +585,39 @@ export default {
         this.chemical.tags = [...new Set(this.chemical.tags)];
 
         this.checkFavoriteStatus();
+        this.recordHistory(id);
+
+        // 清洗解析器残留的占位/管道符脏值（线上抽样 30 条中 29 条为"无资料"、1 条为"| 供应商"）
+        const cleanField = (v) => {
+          if (v === null || v === undefined) return '';
+          const s = String(v).trim();
+          if (!s || s === '无资料' || s === '未提供' || s === '暂无' || s === '无') return '';
+          if (s.indexOf('|') !== -1) return '';
+          return s;
+        };
 
         this.basicInfo = [
           { label: '中文名称', value: data.productName, copy: true },
           { label: '英文名称', value: data.productEnglishName || '-', copy: true },
           { label: 'CAS号', value: data.casNumber || '-', copy: true },
-          { label: '供应商', value: data.supplierName || '-' },
-          { label: '联系电话', value: data.emergencyPhone || data.supplierPhone || '-', copy: true }
+          { label: '分子式', value: data.molecularFormula || '-' },
+          { label: '分子量', value: data.molecularWeight || '-' },
+          { label: '供应商', value: cleanField(data.supplierName) || cleanField(data.companyName) || '-' },
+          { label: '联系电话', value: cleanField(data.emergencyPhone) || cleanField(data.supplierPhone) || '-', copy: true }
         ];
 
-        // 供应商信息：供应商优先，其次公司信息
-        const sName = data.supplierName || data.companyName;
-        const sPhone = data.supplierPhone || data.emergencyPhone || data.contactPhone;
-        const sAddress = data.supplierAddress || data.companyAddress;
+        // 供应商信息：供应商优先，其次公司信息；无真实名称时不渲染卡片，避免展示"无资料 / | 供应商"
+        const sName = cleanField(data.supplierName) || cleanField(data.companyName);
+        const sPhone = cleanField(data.supplierPhone) || cleanField(data.emergencyPhone) || cleanField(data.contactPhone);
+        const sAddress = cleanField(data.supplierAddress) || cleanField(data.companyAddress);
 
         if (sName) {
           this.supplierInfo = {
             name: sName,
             phone: sPhone,
             address: sAddress,
-            code: data.productCode || data.msdsCode,
-            effectiveDate: data.effectiveDate
+            code: cleanField(data.productCode) || cleanField(data.msdsCode),
+            effectiveDate: cleanField(data.effectiveDate)
           };
         } else {
           this.supplierInfo = null;
@@ -610,7 +627,9 @@ export default {
         try {
           const compRes = await publicGetComponentByMsdsId(id);
           if (compRes.data && compRes.data.length > 0) {
-            this.chemical.formula = compRes.data[0].molecularFormula || '-';
+            if (!this.chemical.formula) {
+              this.chemical.formula = compRes.data[0].molecularFormula || '';
+            }
             this.basicInfo.push({
               label: '主要成分',
               value: compRes.data.map(c => c.componentName).join(', ')
@@ -740,6 +759,39 @@ export default {
         return idMatch || casMatch;
       });
     },
+    // 写入本地浏览历史（按 id 去重、最多 50 条），供「我的-浏览历史」读取
+    recordHistory(id) {
+      try {
+        const list = uni.getStorageSync('MSDS_HISTORY') || [];
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        const time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        const idx = list.findIndex(it => String(it.id) === String(id));
+        const prevCount = idx > -1 ? (list[idx].count || 1) : 0;
+        const tagType = t => {
+          if (t.indexOf('剧毒') > -1) return 'danger';
+          if (t.indexOf('易制毒') > -1 || t.indexOf('易制爆') > -1) return 'warning';
+          return 'info';
+        };
+        const record = {
+          id: id,
+          title: `${this.chemical.name || '未命名化学品'}${this.chemical.cas ? ' [' + this.chemical.cas + ']' : ''}`,
+          subtitle: this.chemical.englishName || '',
+          type: 'msds',
+          tags: (this.chemical.tags || []).slice(0, 3).map(t => ({ text: t, type: tagType(t) })),
+          time: time,
+          date: date,
+          count: prevCount + 1,
+          isFavorite: this.isFavorited
+        };
+        if (idx > -1) list.splice(idx, 1);
+        list.unshift(record);
+        uni.setStorageSync('MSDS_HISTORY', list.slice(0, 50));
+      } catch (e) {
+        // 历史写入失败不影响正常浏览
+      }
+    },
     onFavorite() {
       // 游客仅可浏览，收藏需登录
       if (!requireLogin('收藏 MSDS 文档')) return;
@@ -836,7 +888,7 @@ export default {
         provider: 'weixin',
         scene: 'WXSceneSession',
         type: 0,
-        href: `http://www.yourdomain.com/h5/#/pages/detail/index?id=${this.chemical.id}`,
+        href: `https://aqzk.cn/h5/#/pages/detail/index?id=${this.chemical.id}`,
         title: `试剂簿 · ${this.chemical.name} 安全技术说明书`,
         summary: `CAS: ${this.chemical.cas}`,
         imageUrl: '/static/share/share-card.png',
@@ -861,9 +913,14 @@ export default {
       });
     },
     onQRCode() {
-      const data = `MSDS:${this.chemical.id}|${this.chemical.cas}`;
-      this.qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(data)}`;
+      // 使用后端自研二维码（与标签预览同源，内容为 sys_config.msds.label.qr.base + 化学品ID），
+      // 不再把化学品 ID/CAS 发往第三方二维码服务；接口异常时弹窗显示兜底文案。
+      const base = (config.baseUrl || '').replace(/\/$/, '');
+      this.qrCodeUrl = base ? base + '/system/msds/label/public/qr/' + this.chemical.id + '.png' : '';
       this.$refs.qrPopup.open();
+    },
+    onQrCodeError() {
+      this.qrCodeUrl = '';
     },
     closeQRCode() {
       this.$refs.qrPopup.close();
@@ -1625,6 +1682,18 @@ export default {
   width: 360rpx;
   height: 360rpx;
   margin: 22rpx 0 18rpx;
+}
+.qr-fallback {
+  width: 360rpx;
+  min-height: 120rpx;
+  margin: 22rpx 0 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: $ink-3;
 }
 .qr-name {
   font-family: $serif;

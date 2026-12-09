@@ -9,10 +9,10 @@
           <uni-icons type="arrow-left" color="#1C1B18" size="20"></uni-icons>
         </view>
         <view class="brand">
-          <text class="brand-cn">MSDS仓库</text>
+          <text class="brand-cn">试剂簿</text>
           <text class="brand-en">DOCUMENT LIBRARY</text>
         </view>
-        <view class="nav-btn" @click="goMember">
+        <view class="nav-btn" v-if="memberEnabled" @click="goMember">
           <uni-icons type="medal-filled" color="#1C1B18" size="19"></uni-icons>
         </view>
       </view>
@@ -64,7 +64,7 @@
     <!-- 结果统计 -->
     <view class="result-line">
       <text class="result-t">{{ currentTabLabel }} · 共 {{ resultTotal }} 份文档</text>
-      <text class="result-sub" v-if="!quota.member">免费额度 {{ quota.shown || 0 }}/{{ quota.limit || 0 }} 条</text>
+      <text class="result-sub" v-if="memberEnabled && !quota.member">免费额度 {{ quota.shown || 0 }}/{{ quota.limit || 0 }} 条</text>
     </view>
 
     <!-- 文档列表 -->
@@ -91,7 +91,7 @@
 
     <!-- 底部：加载更多 / 续费引导 -->
     <view class="foot">
-      <view class="foot-btn" v-if="!quota.member && resultTotal > list.length" @click="goRenew">
+      <view class="foot-btn" v-if="memberEnabled && !quota.member && resultTotal > list.length" @click="goRenew">
         <text class="foot-t">免费用户仅可查看 {{ quota.limit || 3 }} 条，续费解锁全部 {{ resultTotal }} 条</text>
       </view>
       <view class="foot-btn" v-else-if="hasMore" @click="loadMore">
@@ -107,6 +107,7 @@
 <script>
 import { publicListMsds, publicListCategories } from '@/api/msds/msds'
 import { requireLogin } from '@/utils/guard'
+import config from '@/config'
 
 // 标签页与后端分类代码的对应关系（「一般」= 未命中三部监管名录）
 const CATEGORY_LABEL = {
@@ -129,6 +130,8 @@ export default {
       pageNum: 1,
       pageSize: 20,
       loading: false,
+      // 会员入口总开关（config.appInfo.memberEnabled），首版提审为 false
+      memberEnabled: config.appInfo.memberEnabled !== false,
       quota: { member: false, limit: 3, shown: 0, message: '', needLogin: true, needRenew: true }
     };
   },
@@ -138,7 +141,8 @@ export default {
       return tab ? tab.label : '全部';
     },
     showQuota() {
-      return !this.quota.member && !!this.quota.message;
+      // 首版关闭会员体系时，整条配额营销条（含"续费"按钮）不展示
+      return this.memberEnabled && !this.quota.member && !!this.quota.message;
     },
     hasMore() {
       return this.list.length < this.resultTotal;

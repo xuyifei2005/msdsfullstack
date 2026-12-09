@@ -65,20 +65,7 @@
         </view>
       </view>
 
-      <!-- 分类标签 -->
-      <scroll-view scroll-x class="category-tabs-scroll" show-scrollbar="false">
-        <view class="category-tabs">
-          <view 
-            class="category-tab" 
-            :class="{ active: currentTab === tab.key }"
-            v-for="(tab, index) in tabs" 
-            :key="index"
-            @click="handleTabChange(tab.key)"
-          >
-            {{ tab.name }}
-          </view>
-        </view>
-      </scroll-view>
+      <!-- 首版仅化学品浏览记录，不设课程/考试等分类 tab -->
 
       <!-- 历史列表 -->
       <view class="history-list">
@@ -177,94 +164,54 @@ export default {
       searchKeyword: '',
       isSearchFocused: false,
       isEditMode: false,
-      currentTab: 'all',
       selectedIds: [],
-      tabs: [
-        { name: '全部', key: 'all' },
-        { name: 'MSDS', key: 'msds' },
-        { name: '课程', key: 'course' },
-        { name: '考试', key: 'exam' },
-        { name: '其他', key: 'other' }
-      ],
       stats: {
-        total: 128,
-        today: 12,
-        favorites: 45,
-        days: 30
+        total: 0,
+        today: 0,
+        favorites: 0,
+        days: 0
       },
-      // 模拟数据
-      historyData: [
-        {
-          date: '今天',
-          items: [
-            {
-              id: 1,
-              title: '乙醇 [64-17-5]',
-              subtitle: 'Ethanol',
-              type: 'msds',
-              tags: [{ text: '易燃液体', type: 'danger' }],
-              time: '14:30',
-              count: 5,
-              isFavorite: true
-            },
-            {
-              id: 2,
-              title: '实验室安全准入考试',
-              subtitle: 'Safety Access Exam',
-              type: 'exam',
-              tags: [{ text: '进行中', type: 'warning' }],
-              time: '10:15',
-              count: 1,
-              isFavorite: false
-            }
-          ]
-        },
-        {
-          date: '昨天',
-          items: [
-            {
-              id: 3,
-              title: '硫酸 [7664-93-9]',
-              subtitle: 'Sulfuric acid',
-              type: 'msds',
-              tags: [{ text: '腐蚀性', type: 'danger' }, { text: '易制毒', type: 'warning' }],
-              time: '16:20',
-              count: 12,
-              isFavorite: true
-            }
-          ]
-        }
-      ]
+      // 真实浏览记录：详情页写入本地存储 MSDS_HISTORY，onShow 读取并按日期分组
+      historyData: []
     };
   },
   computed: {
     filteredHistory() {
-      let data = JSON.parse(JSON.stringify(this.historyData));
-      
-      if (this.currentTab !== 'all') {
-        data.forEach(group => {
-          group.items = group.items.filter(item => item.type === this.currentTab);
-        });
-        data = data.filter(group => group.items.length > 0);
-      }
-      
+      let data = JSON.parse(JSON.stringify(this.historyData || []));
+
       if (this.searchKeyword) {
         const k = this.searchKeyword.toLowerCase();
         data.forEach(group => {
-          group.items = group.items.filter(item => 
-            item.title.toLowerCase().includes(k) || 
-            item.subtitle.toLowerCase().includes(k)
+          group.items = group.items.filter(item =>
+            (item.title || '').toLowerCase().includes(k) ||
+            (item.subtitle || '').toLowerCase().includes(k)
           );
         });
         data = data.filter(group => group.items.length > 0);
       }
-      
+
       return data;
     }
   },
   onLoad() {
     const systemInfo = uni.getSystemInfoSync();
     this.statusBarHeight = systemInfo.statusBarHeight || 20;
+  },
+  onShow() {
+    this.loadHistory();
+  },
+  onShareAppMessage() {
+    return {
+      title: '试剂簿 · 化学品安全技术说明书检索与查阅',
+      path: '/pages/index',
+      imageUrl: '/static/share/share-card.png'
+    };
+  },
+  onShareTimeline() {
+    return {
+      title: '试剂簿 · 化学品安全技术说明书检索与查阅',
+      imageUrl: '/static/share/share-card.png'
+    };
   },
   methods: {
     handleBack() {
@@ -275,10 +222,40 @@ export default {
       this.selectedIds = [];
     },
     handleSearch() {
-      console.log('Search:', this.searchKeyword);
+      // 列表由 computed 实时过滤，这里仅收起键盘
+      uni.hideKeyboard();
     },
-    handleTabChange(key) {
-      this.currentTab = key;
+    // 读取本地浏览历史并按日期分组（今天 / 昨天 / 日期）
+    loadHistory() {
+      const list = uni.getStorageSync('MSDS_HISTORY') || [];
+      const favorites = uni.getStorageSync('MSDS_FAVORITES') || [];
+      const pad = n => String(n).padStart(2, '0');
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const yesterday = new Date(now.getTime() - 86400000);
+      const yesterdayStr = `${yesterday.getFullYear()}-${pad(yesterday.getMonth() + 1)}-${pad(yesterday.getDate())}`;
+
+      const groups = [];
+      const groupMap = {};
+      list.forEach(item => {
+        const date = item.date || todayStr;
+        let label = date;
+        if (date === todayStr) label = '今天';
+        else if (date === yesterdayStr) label = '昨天';
+        if (!groupMap[date]) {
+          groupMap[date] = { date: label, items: [] };
+          groups.push(groupMap[date]);
+        }
+        groupMap[date].items.push(item);
+      });
+
+      this.historyData = groups;
+      this.stats = {
+        total: list.length,
+        today: list.filter(i => (i.date || todayStr) === todayStr).length,
+        favorites: favorites.length,
+        days: new Set(list.map(i => i.date)).size
+      };
     },
     handleItemClick(item) {
       if (this.isEditMode) {
@@ -288,9 +265,8 @@ export default {
         } else {
           this.selectedIds.push(item.id);
         }
-      } else {
-        // 根据类型跳转
-        console.log('Navigate to:', item);
+      } else if (item && item.id) {
+        uni.navigateTo({ url: `/pages/detail/index?id=${item.id}` });
       }
     },
     isSelected(id) {
@@ -312,15 +288,19 @@ export default {
     },
     deleteSelected() {
       if (this.selectedIds.length === 0) return;
-      
+
       uni.showModal({
         title: '提示',
         content: `确定要删除选中的 ${this.selectedIds.length} 条记录吗？`,
         success: (res) => {
           if (res.confirm) {
-            // Mock delete
+            const ids = this.selectedIds.map(String);
+            const list = (uni.getStorageSync('MSDS_HISTORY') || [])
+              .filter(it => !ids.includes(String(it.id)));
+            uni.setStorageSync('MSDS_HISTORY', list);
             this.selectedIds = [];
             this.isEditMode = false;
+            this.loadHistory();
             uni.showToast({ title: '已删除', icon: 'success' });
           }
         }
@@ -330,14 +310,34 @@ export default {
       uni.switchTab({ url: '/pages/index' });
     },
     toggleFavorite(item) {
-      item.isFavorite = !item.isFavorite;
-      uni.showToast({
-        title: item.isFavorite ? '已收藏' : '取消收藏',
-        icon: 'none'
-      });
+      const favorites = uni.getStorageSync('MSDS_FAVORITES') || [];
+      const idx = favorites.findIndex(f => String(f.id) === String(item.id));
+      if (idx > -1) {
+        favorites.splice(idx, 1);
+        item.isFavorite = false;
+        uni.showToast({ title: '已取消收藏', icon: 'none' });
+      } else {
+        favorites.unshift({
+          id: item.id,
+          name: (item.title || '').replace(/\s*\[.*?\]\s*$/, ''),
+          englishName: item.subtitle || '',
+          cas: ((item.title || '').match(/\[([^\]]+)\]/) || [])[1] || '',
+          tags: (item.tags || []).map(t => t.text),
+          addTime: Date.now()
+        });
+        item.isFavorite = true;
+        uni.showToast({ title: '已收藏', icon: 'success' });
+      }
+      uni.setStorageSync('MSDS_FAVORITES', favorites);
+      this.stats.favorites = favorites.length;
     },
     shareItem(item) {
-      uni.showToast({ title: '分享功能开发中', icon: 'none' });
+      uni.showModal({
+        title: '分享给同事',
+        content: '小程序内请点右上角「···」，选择「发送给朋友」。',
+        showCancel: false,
+        confirmText: '知道了'
+      });
     }
   }
 };

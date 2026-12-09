@@ -18,8 +18,8 @@
     <!-- 主内容区域 -->
     <view class="content">
       <view class="header-section">
-        <text class="title">MSDS文件管理</text>
-        <text class="subtitle">查询危险化学品安全数据表</text>
+        <text class="title">化学品检索</text>
+        <text class="subtitle">按名称、别名、CAS 号查询安全技术说明书</text>
       </view>
 
       <view class="search-container">
@@ -201,7 +201,7 @@ export default {
   min-height: 100vh;
   position: relative;
   overflow: hidden;
-  background-color: #f5f5f7;
+  background-color: #F2EFE7;
 }
 
 .glass-bg {
@@ -210,12 +210,11 @@ export default {
   left: 0;
   width: 100%;
   height: 100%;
-  background-image: url('https://images.unsplash.com/photo-1579546929518-9e396f3cc809?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxleHBsb3JlLWZlZWR8MXx8fGVufDB8fHx8&w=1000&q=80');
+  background: linear-gradient(160deg, #F2EFE7 0%, #E6DFCE 100%);
   background-size: cover;
   background-position: center;
-  opacity: 0.2;
+  opacity: 1;
   z-index: 0;
-  filter: saturate(1.2) brightness(1.1);
   animation: subtle-move 30s infinite alternate ease-in-out;
 }
 

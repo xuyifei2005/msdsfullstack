@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -47,8 +48,9 @@ public class MsdsFaqController extends BaseController
     }
 
     /**
-     * 查询常见问题列表 (App端使用)
+     * 查询常见问题列表 (App端使用，游客可访问)
      */
+    @Anonymous
     @GetMapping("/app/list")
     public TableDataInfo appList(MsdsFaq msdsFaq)
     {

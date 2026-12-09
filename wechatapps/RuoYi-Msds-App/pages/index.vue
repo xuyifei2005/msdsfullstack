@@ -6,8 +6,8 @@
     <view class="nav-bar" :style="{ paddingTop: statusBarHeight + 'px' }">
       <view class="nav-inner">
         <view class="brand">
-          <text class="brand-cn">MSDS仓库</text>
-          <text class="brand-en">SAFETY ARCHIVE · MSDS_CN</text>
+          <text class="brand-cn">试剂簿</text>
+          <text class="brand-en">REAGENT BOOK · SDS ARCHIVE</text>
         </view>
         <view class="nav-btn" @click="goMine">
           <uni-icons :type="isLogin ? 'person' : 'person-filled'" color="#1C1B18" size="19"></uni-icons>
@@ -20,7 +20,7 @@
       <!-- 档案信息板 -->
       <view class="plate">
         <text class="plate-k">COLLECTION · 档案编号</text>
-        <text class="plate-v">MSDS_CN 第四版 · 已收录 {{ stats.total }} 份安全技术说明书</text>
+        <text class="plate-v">化学品安全技术说明书数据库 · 已收录 {{ stats.total }} 份</text>
       </view>
 
       <!-- 主标题 -->
@@ -134,6 +134,7 @@ import { getToken } from '@/utils/auth'
 import { requireLogin } from '@/utils/guard'
 import { listNotice } from '@/api/system/notice'
 import { publicListMsds, publicListCategories, publicStatistics } from '@/api/msds/msds'
+import config from '@/config'
 
 // 标签页与后端分类代码的对应关系（「一般」= 未命中三部监管名录）
 const CATEGORY_LABEL = {
@@ -158,7 +159,7 @@ export default {
         { name: '我的收藏', desc: '已归档的收藏条目', icon: 'star-filled', path: '/pages/favorites/index', needLogin: true },
         { name: '查阅历史', desc: '历史浏览与扫码记录', icon: 'refresh-filled', path: '/pages/mine/history/index', needLogin: true },
         { name: '会员中心', desc: '订阅状态与续费', icon: 'medal-filled', path: '/pages/mine/member', needLogin: true }
-      ]
+      ].filter(item => item.path !== '/pages/mine/member' || config.appInfo.memberEnabled !== false)
     };
   },
   onLoad() {

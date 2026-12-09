@@ -38,6 +38,8 @@ import {
   getFavoriteStatus,
   addFavorite,
   removeFavorite,
+  getPublicPhysicalChemical,
+  getPublicHazard,
   type MsdsStatistics,
 } from '@/services/msds';
 import { resolveBlob } from '@/utils/downloadfile';
@@ -45,10 +47,49 @@ import styles from './index.less';
 
 const { TabPane } = Tabs;
 
+/**
+ * 数据集里用「无资料」等占位文本表示该字段没有数据，
+ * 页面上统一显示 N/A，避免把原始占位符当成真实内容展示。
+ */
+const PLACEHOLDER_VALUES = [
+  '无资料', '暂无', '未知', '不详', '待补充', '未填写', '没有', '无内容',
+  '暂无数据', '无', '-', '—', '/', 'NA', 'N/A', 'null', '略', '不适用',
+];
+
+const displayValue = (value?: string | null): string => {
+  if (value === null || value === undefined) {
+    return 'N/A';
+  }
+  const trimmed = String(value).trim();
+  if (!trimmed || PLACEHOLDER_VALUES.includes(trimmed)) {
+    return 'N/A';
+  }
+  return trimmed;
+};
+
+/** GHS 信号词代码转中文 */
+const SIGNAL_WORD_TEXT: Record<string, string> = {
+  danger: '危险',
+  warning: '警告',
+  notice: '注意',
+  none: '无',
+};
+
+const displaySignalWord = (value?: string | null): string => {
+  const text = displayValue(value);
+  if (text === 'N/A') {
+    return text;
+  }
+  return SIGNAL_WORD_TEXT[text.toLowerCase()] || text;
+};
+
 const MsdsDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const [loading, setLoading] = useState(true);
   const [msdsData, setMsdsData] = useState<API.Msds.MsdsMain | null>(null);
+  // 危险性概述、理化性质等章节数据只存在于各自的子表，主表里没有这些字段，必须分别取数
+  const [physicalData, setPhysicalData] = useState<API.Msds.MsdsPhysicalChemical | null>(null);
+  const [hazardData, setHazardData] = useState<API.Msds.MsdsHazard | null>(null);
   const [activeTab, setActiveTab] = useState('basic');
   // 真实计数（来自后端统计数据，非写死值）
   const [statistics, setStatistics] = useState<MsdsStatistics>({
@@ -69,11 +110,23 @@ const MsdsDetail: React.FC = () => {
   const fetchMsdsDetail = async () => {
     try {
       setLoading(true);
-      const response = await getMsdsMain(Number(id));
+      const msdsId = Number(id);
+      // 主表与章节子表并行取数：只拉主表会让子表字段全部取不到
+      const [response, physicalRes, hazardRes] = await Promise.all([
+        getMsdsMain(msdsId),
+        getPublicPhysicalChemical(msdsId).catch(() => undefined),
+        getPublicHazard(msdsId).catch(() => undefined),
+      ]);
       if (response.code === 200) {
         setMsdsData(response.data);
       } else {
         message.error('获取MSDS详情失败');
+      }
+      if (physicalRes?.code === 200 && physicalRes.data) {
+        setPhysicalData(physicalRes.data);
+      }
+      if (hazardRes?.code === 200 && hazardRes.data) {
+        setHazardData(hazardRes.data);
       }
     } catch (error) {
       message.error('获取MSDS详情失败：' + error.message);
@@ -268,7 +321,7 @@ const MsdsDetail: React.FC = () => {
               {/* 分子结构图占位 */}
               <div className={styles.molecularStructure}>
                 <div className={styles.formulaDisplay}>
-                  <div className={styles.formula}>{msdsData.molecularFormula || 'N/A'}</div>
+                  <div className={styles.formula}>{displayValue(msdsData.molecularFormula)}</div>
                   <div className={styles.formulaLabel}>分子式</div>
                 </div>
               </div>
@@ -281,23 +334,23 @@ const MsdsDetail: React.FC = () => {
                 <div className={styles.identifiers}>
                   <div>
                     <span>CAS号：</span>
-                    <strong>{msdsData.casNumber || 'N/A'}</strong>
+                    <strong>{displayValue(msdsData.casNumber)}</strong>
                   </div>
                   <div>
                     <span>分子量：</span>
-                    <strong>{msdsData.molecularWeight || 'N/A'}</strong>
+                    <strong>{displayValue(msdsData.molecularWeight)}</strong>
                   </div>
                   <div>
                     <span>UN号：</span>
-                    <strong>{msdsData.unNumber || 'N/A'}</strong>
+                    <strong>{displayValue(msdsData.unNumber)}</strong>
                   </div>
                 </div>
 
                 {/* 危险性标识：仅展示文档中真实存在的危险性字段，无数据时不渲染假标签 */}
                 <div className={styles.hazardTags}>
-                  {msdsData.flashPoint ? (
+                  {physicalData?.flashPoint && displayValue(physicalData.flashPoint) !== 'N/A' ? (
                     <Tag icon={<FireOutlined />} color="red">
-                      闪点 {msdsData.flashPoint}
+                      闪点 {displayValue(physicalData.flashPoint)}
                     </Tag>
                   ) : null}
                   {msdsData.unNumber ? (
@@ -370,65 +423,113 @@ const MsdsDetail: React.FC = () => {
                     {msdsData.productName}
                   </Descriptions.Item>
                   <Descriptions.Item label="英文名">
-                    {msdsData.productEnglishName || 'N/A'}
+                    {displayValue(msdsData.productEnglishName)}
                   </Descriptions.Item>
                   <Descriptions.Item label="别名">
-                    {msdsData.productAlias || 'N/A'}
+                    {displayValue(msdsData.productAlias)}
                   </Descriptions.Item>
                   <Descriptions.Item label="分子式">
-                    {msdsData.molecularFormula || 'N/A'}
+                    {displayValue(msdsData.molecularFormula)}
                   </Descriptions.Item>
                   <Descriptions.Item label="分子量">
-                    {msdsData.molecularWeight || 'N/A'}
+                    {displayValue(msdsData.molecularWeight)}
                   </Descriptions.Item>
                   <Descriptions.Item label="CAS号">
                     {msdsData.casNumber}
                   </Descriptions.Item>
                   <Descriptions.Item label="EINECS号">
-                    {msdsData.einecsNumber || 'N/A'}
+                    {displayValue(msdsData.einecsNumber)}
                   </Descriptions.Item>
                   <Descriptions.Item label="RTECS号">
-                    {msdsData.rtecsNumber || 'N/A'}
+                    {displayValue(msdsData.rtecsNumber)}
                   </Descriptions.Item>
                   <Descriptions.Item label="UN号">
-                    {msdsData.unNumber || 'N/A'}
+                    {displayValue(msdsData.unNumber)}
                   </Descriptions.Item>
                   <Descriptions.Item label="危险货物编号">
-                    {msdsData.dangerousGoodsCode || 'N/A'}
+                    {displayValue(msdsData.dangerousGoodsNumber)}
                   </Descriptions.Item>
                 </Descriptions>
               </TabPane>
 
               <TabPane tab="危险性信息" key="hazard">
-                <Alert
-                  message="健康危害"
-                  description="本品为中枢神经系统抑制剂。详细危害信息请查看完整MSDS文档。"
-                  type="warning"
-                  showIcon
-                  style={{ marginBottom: 16 }}
-                />
-                {/* 这里可以添加更多危险性信息 */}
+                <Descriptions bordered column={1} className={styles.detailDescriptions}>
+                  <Descriptions.Item label="危险性类别">
+                    {displayValue(hazardData?.hazardCategory)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="警示词">
+                    {displaySignalWord(hazardData?.warningWord)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="物理状态">
+                    {displayValue(hazardData?.physicalState)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="气味">
+                    {displayValue(hazardData?.odor)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="颜色">
+                    {displayValue(hazardData?.color)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="侵入途径">
+                    {displayValue(hazardData?.exposureRoutes)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="健康危害">
+                    {displayValue(hazardData?.healthHazards)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="环境危害">
+                    {displayValue(hazardData?.environmentalHazards)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="燃爆危险">
+                    {displayValue(hazardData?.fireExplosionHazards)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="紧急情况概述">
+                    {displayValue(hazardData?.emergencyOverview)}
+                  </Descriptions.Item>
+                </Descriptions>
               </TabPane>
 
               <TabPane tab="理化性质" key="physical">
                 <Descriptions bordered column={2} className={styles.detailDescriptions}>
-                  <Descriptions.Item label="外观">
-                    {msdsData.appearance || 'N/A'}
+                  <Descriptions.Item label="外观与性状">
+                    {displayValue(physicalData?.appearance)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="气味">
+                    {displayValue(physicalData?.odor)}
                   </Descriptions.Item>
                   <Descriptions.Item label="熔点">
-                    {msdsData.meltingPoint || 'N/A'}
+                    {displayValue(physicalData?.meltingPoint)}
                   </Descriptions.Item>
                   <Descriptions.Item label="沸点">
-                    {msdsData.boilingPoint || 'N/A'}
+                    {displayValue(physicalData?.boilingPoint)}
                   </Descriptions.Item>
                   <Descriptions.Item label="闪点">
-                    {msdsData.flashPoint || 'N/A'}
+                    {displayValue(physicalData?.flashPoint)}
                   </Descriptions.Item>
                   <Descriptions.Item label="相对密度">
-                    {msdsData.relativeDensity || 'N/A'}
+                    {displayValue(physicalData?.relativeDensity)}
                   </Descriptions.Item>
                   <Descriptions.Item label="溶解性">
-                    {msdsData.solubility || 'N/A'}
+                    {displayValue(physicalData?.solubility)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="饱和蒸气压">
+                    {displayValue(physicalData?.vaporPressure)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="相对蒸气密度">
+                    {displayValue(physicalData?.vaporDensity)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="pH 值">
+                    {displayValue(physicalData?.phValue)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="可燃性">
+                    {displayValue(physicalData?.flammability)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="自燃温度">
+                    {displayValue(physicalData?.autoignitionTemperature)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="分子式">
+                    {displayValue(physicalData?.molecularFormula)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="分子量">
+                    {displayValue(physicalData?.molecularWeight)}
                   </Descriptions.Item>
                 </Descriptions>
               </TabPane>
@@ -456,7 +557,7 @@ const MsdsDetail: React.FC = () => {
           <Card title="文档信息" bordered={false} style={{ marginBottom: 16 }} className={styles.sidePanelCard}>
             <Descriptions column={1} size="small" className={styles.detailDescriptions}>
               <Descriptions.Item label="供应商">
-                {msdsData.companyName || 'N/A'}
+                {displayValue(msdsData.companyName)}
               </Descriptions.Item>
               <Descriptions.Item label="版本">
                 {msdsData.version || '1.0'}

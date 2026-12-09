@@ -1106,3 +1106,184 @@ The project uses GitHub Actions for automated deployment (`.github/workflows/dep
 - Demo: http://vue.ruoyi.vip/
 
 **When in doubt, consult RuoYi documentation first!**
+
+### 后台菜单重组：会员与套餐管理升为一级目录（2026-12-08）
+
+**背景**：会员管理 / 套餐管理 / 支付订单原先都是「MSDS管理」（2000）下的平级叶子菜单，
+散在 MSDS 管理列表里，且没有独立的业务归属入口。需求：单独建一个一级菜单把这三个功能收拢进去。
+
+**变更矩阵**（补丁 `aboutproject/msdsdatabases/msds_ext_member_menu_patch.sql`，幂等可重复执行）：
+
+| menu_id | 菜单 | 变更前 | 变更后 |
+|---|---|---|---|
+| 2400 | 会员与套餐管理 | — | **新增**：M / parent=0 / path=member / icon=crown |
+| 2200 | 会员管理 | parent 2000 / order 5 | parent **2400** / order 1 / path=subscription |
+| 2210 | 套餐管理 | parent 2000 / order 6 | parent **2400** / order 2 / path=plan |
+| 2220 | 支付订单 | parent 2000 / order 7 | parent **2400** / order 3 / path=payment |
+
+- 按钮权限（2201~2205 / 2211~2213 / 2221~2222）仍挂在各自 C 菜单下，**无需改动**。
+- 角色授权：凡持有这三个菜单的角色**自动补上父级 2400**（否则子菜单会从菜单树里消失）；
+  超级管理员（role_id=1）显式持有。实测库内仅 role 1 持有这三个菜单。
+- 前端配套：`react-ui/config/routes.ts` 注册 `/member` 一级组 +
+  `/member/subscription`、`/member/plan`、`/member/payment` 三条静态路由；
+  旧的 `/msds/subscription` 等三条已删除（后端下发的 path 已变为相对值，
+  前端拼出来必须是 `/member/<子路径>`，否则点击 404）。
+
+**路由路径推导（本项目实测口径，与「危化品标签」一级目录同源）**：
+
+- 后端 `SysMenuServiceImpl.getRouterPath`：`parent_id=0 且 menu_type=M 且 is_frame=1` → 下发 `path="/member"`（带前导斜杠）；
+  子菜单 path 为相对值（`subscription` / `plan` / `payment`）→ 前端拼成 `/member/<子路径>`。
+- 前端 `src/services/session.ts#patchRouteItems` 会用后端下发的 component 字符串
+  （`Msds/Subscription` 等）反推 `@/pages/...`，**静态路由必须与 path 拼接结果完全一致**，
+  否则菜单点击后匹配不到路由 → 404。
+
+**踩坑（Windows + Docker 绑定挂载）**：改 `react-ui/config/routes.ts` 后
+**容器内 webpack 监听不到宿主机的文件变更事件**（`.umi/core/route.tsx` 不会重新生成，页面 404）。
+在容器内 `touch` 同样无效；可靠做法是 **`docker restart msdsfrontend`**，
+等日志出现 `Compiled in ...` 再验证（编译约 45~60 秒）。
+判断是否真的生成了：看 `/app/src/.umi/core/route.tsx` 里有没有新 path，
+或 `curl http://localhost:8000/umi.js | grep '<新路径>'`。
+
+**实测（2026-12-08）**：
+
+- `GET /getRouters` 返回顶级 `Member`（path=/member）下挂 3 个子菜单（subscription/plan/payment），
+  `Msds` 降为 4 个子项（main/analytics/favorite/suggestion）——结构符合预期。
+- 侧边栏渲染正确：一级项「会员与套餐管理」带皇冠图标，展开为
+  会员管理 / 套餐管理 / 支付订单三项。
+- 三个子页面直接访问 `/member/subscription`、`/member/plan`、`/member/payment` **均正常渲染、均非 404**
+  （会员管理显示真实列表表头「用户名/套餐/状态/生效时间/到期时间/剩余天数/单次可见条数/续费次数/备注」，
+  支付订单显示「商户订单号/用户/套餐/金额（元）/渠道/状态」+ 退款记录 Tab）。
+### 化学标识字段补全（分子式 / 分子量 / UN号 / 危险货物编号）· 2026-12-08
+
+**问题**：智能搜索 → 详情页的「分子式 / 分子量 / UN号 / 危险货物编号」永远是 N/A。
+
+**根因**：`msds_main` 主表**从来没有这些列**——Java 实体 `MsdsMain` 上的
+`molecularFormula / molecularWeight / unNumber / dangerousGoodsNumber` 是**无源字段**：
+`MsdsMainMapper.xml` 不查它们、主表也没列，实体 getter 永远返回 null。
+真实数据分散在子表：`msds_physical_chemical`（分子式/分子量）、
+`msds_transportation`（UN号/危险货物编号）。
+
+**处置**：
+
+- 补丁脚本 `aboutproject/msdsdatabases/msds_ext_chemical_identity_patch.sql`（幂等、不写死 USE）：
+  `msds_main` 加 4 列并回填。分子式优先级：**成分表CAS与主表CAS一致 > 理化特性表 > 成分表任一**；
+  分子量：理化特性表 > 成分表。
+  实测覆盖：分子式 2918/3138、分子量 2717、UN号 3071、危险货物编号 3022。
+- `MsdsMainMapper.xml` / `MsdsSearchMapper.xml` 同步映射这 4 列（resultMap + selectVo + insert + update）。
+- **`MsdsSearchMapper.xml#searchByFormula` 改为查主表**：原实现 join `msds_component`，
+  而该表只有 280/3107 行有分子式 → 分子式检索几乎搜不到；改查主表后覆盖 2918 篇。
+- 导入链路（文档 / CSV / XML 三条）保存完子表后调 `MsdsMainServiceImpl#syncChemicalIdentity(msdsId)`
+  回写主表，避免新导入的文档再次出现「分子式为空」。
+- 前端：PC 详情页原来读 `msdsData.dangerousGoodsCode`（**字段名写错**，实体上是
+  `dangerousGoodsNumber`）→ 一并修正；移动端 `pages/detail/index.vue` 改为优先取主表
+  `molecularFormula`，成分表只作兜底（原来只读成分表 → 多数显示 '-'）。
+
+**多表 UPDATE 的坑**：MySQL 的 `UPDATE t1 JOIN t2 ... WHERE` **必须带 SET**；
+且**不能在子查询里引用被更新的目标表**（ERROR 1093）——
+回填语句统一用「派生表（只在子表上取数）+ JOIN」写法。
+
+### MSDS PDF 导出重写（16 章节 + 中文字体）· 2026-12-08
+
+**问题**：PC 端「下载MSDS」导出的 PDF 只有一张 11 行的基本信息表，且**中文全是空白**。
+
+**根因**：`MsdsExportServiceImpl#exportToPdf` 用 `StandardFonts.HELVETICA`（WinAnsi 编码，
+根本不含汉字）写中文 → 字形直接丢失；内容上只落了主表 11 个字段，15 张章节子表全没进 PDF。
+
+**处置**：新增 `MsdsPdfExportService`（ruoyi-system），按 **GB/T 16483-2008** 的 16 个部分输出：
+
+- 封面（标题 + 品名 + MSDS编号/CAS/分子式/分子量/版本/供应商/生成时间）+ 16 个章节的键值表，
+  第三章成分表用多列表格；**所有字段取自真实记录**，空值显示「无资料」，不编造。
+- `MsdsExportServiceImpl#exportToPdf` 与批量 zip 里的 `exportSingleMsdsToPdf` 都改为委托它。
+
+**中文字体的三个坑（实测）**：
+
+1. **iText 7.2.5 认不出可变字体**：`FontProgramFactory.createFont(bytes)` 对 `NotoSansSC-VF.ttf`
+   直接抛 `Type of font is not recognized.`（iText 只认静态 TTF/OTF）。
+   → MSDS PDF 改用**静态** `fonts/NotoSansSC-Regular.ttf` + `NotoSansSC-Bold.ttf`（CFF/OTTO，
+   iText 能内嵌）；PDFBox 侧（危化品标签模块）仍必须用可变字体（PDFBox 拒 CFF：
+   `'loca' table is mandatory; this an OpenType CFF font`）。**两份资源各取所需，不要互相替换。**
+2. **PdfFont 不能跨 PdfDocument 复用**：iText 的字体子集挂在 `PdfDocument` 上，
+   复用同一个 `PdfFont` 实例 → **第二个文档不再内嵌字体**（PDF 从 500KB 掉到 1.2KB，中文变空白）。
+   → 只缓存解析后的 `FontProgram`，**每次导出按文档新建 PdfFont**。
+3. `PdfEncodings` 在 iText 7 是 `com.itextpdf.io.font.PdfEncodings`（**没有** `constants` 子包），
+   且**没有** `CMAP_UniGB_UCS2_H` 常量；CJK 字体用 `PdfFontFactory.createFont("STSong-Light", "UniGB-UCS2-H")`。
+   另：`Color(int,int,int)` 不存在，要用 `DeviceRgb`；`Table` 没有 `setBorderColor`，
+   要 `setBorder(new SolidBorder(color, 0.5f))`；`Paragraph` 没有 `setPageBreakAfter`，
+   用 `document.add(new AreaBreak(AreaBreakType.NEXT_PAGE))`。
+
+**实测（2026-12-08）**：`POST /system/msds/exportPdf?id=5605`（盐酸苯胺）→ 11 页 PDF / 约 500KB；
+PDFBox 抽文本 5142 字，封面与 16 章节全部有内容（分子式 C6H8ClN、分子量 129.59、
+危险性类别「第6.1类毒害品」、健康危害全文、成分「盐酸苯胺 142-04-1 100%」）；
+**连续下载 4 次，每次都是 500KB 且字体正常内嵌**（验证坑 2 已修复）。
+
+### 「无资料」核实与取数修复 · 2026-12-09
+
+**质疑**：导出的 MSDS PDF 里大量「无资料」，是文档不全还是生成有问题？
+
+**核实方法**：逐表逐列统计真实值覆盖率。**关键发现：库里很多字段的「值」本身就是字符串「无资料」**，
+所以必须把「空（NULL/空串）」和「占位符文本」分开算，否则会高估真实覆盖率：
+
+| 类别 | 例子 |
+|---|---|
+| 空 | `msds_physical_chemical.main_components` 空 2872 行 |
+| 占位符文本 | `msds_main.company_name` 2941 行 =「无资料」；`autoignition_temperature` 1946 行；`ecological_toxicity` 1544 行；`decomposition_products` 1254 行；`china_mac` 1048 行（另有 1068 行是有效值「未制定标准」） |
+| 真实值 | 其余 |
+
+**结论：三个来源，其中两处是代码取数错误（已修）**
+
+1. **数据集本身就没有这些字段（占绝大多数）**：2845 篇导入数据在每张章节表里只填了 2~5 个主字段。实测真实值率：
+   - `msds_hazard`：hazard_category 96%、exposure_routes 92%、health_hazards 87%、fire_explosion_hazards 87%、environmental_hazards 55%；
+     而 emergency_overview / physical_state / odor / color / hazard_description / prevention_measures / response_measures / storage_measures / disposal_measures **0%**。
+   - `msds_fire_fighting`：hazard_characteristics 100%、suitable_extinguishing_media 99%、harmful_combustion_products 93%；
+     flash_point / autoignition_temperature / flammability_limits / unsuitable_extinguishing_media / fire_fighting_equipment **0%**。
+   - `msds_main`：company_name / company_address / contact_phone / emergency_phone / fax_number / email **只有 1~2%**（其余 2940+ 行是字面量「无资料」）；
+     recommended_usage / restricted_usage / zip_code / approver / revision_date / effective_date **0%**。
+   - `msds_other_info` **只有 1294 行** → 41% 的化学品有第十六部分，其余整章为空；`msds_ghs_hazard` **0 行**（空表）。
+   - 其余章节同样是「每章 2~5 个主字段有值」，其余列在原始 MSDS 文档里就没写。
+
+2. **PDF 层取数取错（本次已修）**：
+   - **第二部分 10 个 GHS 字段是无源字段**：`MsdsHazard` 实体有 ghsClassification / ghsLabel / ghsPictogram / signalWord /
+     hazardStatement / precautionaryStatement / physicalHazard / healthHazard / environmentalHazard / otherHazard，
+     但 **`msds_hazard` 表根本没有这些列**，mapper 也没映射 → 恒为 null，PDF 里必然是「无资料」。
+     真实数据在 **`msds_label_element`**（2845 行：signal_word 100%、hazard_statements 100%、precautionary_statements 100%、
+     pictogram_codes 94%、fire_fighting_note 99%，element_source=AUTO_RULE 由规则引擎生成）——**这张表此前完全没被 PDF 用过**。
+   - **`msds_physical_chemical` 的 select 列表漏了 9 列**：vapor_pressure_temp / water_solubility / ignition_temperature /
+     main_components / critical_temperature / heat_of_combustion / critical_pressure / main_usage / other_properties。
+     其中 6 列真实值 1~7%，但因为根本没查 → 第九部分必然是「无资料」。
+   - **同源数据没做跨表兜底**：闪点/自燃温度/燃烧极限在 `msds_fire_fighting` 里 0%，
+     但 `msds_physical_chemical` 里 flash_point 62%、autoignition_temperature 32%、explosive_limit_* 3%。
+
+**修复**
+
+- `MsdsPhysicalChemicalMapper.xml`：resultMap + select + insert + update 补齐上述 9 列。
+- `MsdsPdfExportService`：注入 `MsdsLabelElementMapper`；
+  - 第二部分：警示词 ← label.signal_word（danger/warning/notice/none → 危险/警告/注意/无）；
+    GHS 危险性类别 ← label.hazard_statements；GHS 标签要素 / 象形图 ← signal_word + pictogram_codes（映射 GHS01~GHS09 中文名）；
+    危险性说明 ← 从 `msds_regulatory.regulatory_info` 正则抽 H 代码（回落 label.hazard_statements）；
+    防范说明 ← 抽 P 代码（回落 label.precautionary_statements）；
+    预防/响应/储存/处置措施 ← label.precautionary_statements 的 JSON 四段；
+    物理危害 / 其他危害 ← 按关键词从 GHS 分类拆分。
+  - 第五部分：闪点 / 自燃温度 / 燃烧极限回落 `msds_physical_chemical`；适宜灭火剂回落 label.fire_fighting_note。
+  - 新增 `firstNonEmpty()`：**跨表兜底必须跳过库里的占位符文本**（「无资料」「未填写」「-」等），
+    否则兜底会被占位符顶掉（这是本项目的一个通用坑）。
+- `label.precautionary_statements` 是 JSON 对象 `{"prevention":[...],"response":[...],"storage":[...],"disposal":[...]}`，
+  `hazard_statements` 是 JSON 数组 `["高毒、对环境有害"]`；用 Jackson 解析（ruoyi-system 已在用 ObjectMapper）。
+
+**实测**：id=5605（盐酸苯胺）「无资料」从 **153 处降到 142 处**（全文 222 个字段），页数 11→12；
+新增：警示词「警告」、GHS 危险性类别「高毒、对环境有害」、GHS 标签要素「警告；GHS06（毒性）、GHS09（环境危害）」、
+象形图、危险性说明 H302~H410、防范说明 P201~P501、预防/响应/储存/处置措施、闪点 193℃。
+另取 7 个样本实测，无资料数 47~149（数据最全的「2-碘酰基苯甲酸」47 处 / 12 页；最少的「敌菌酮」124 处 / 12 页）。
+
+**统计 SQL 的三个坑（写覆盖率报表时踩的）**
+
+1. **`SELECT ... INTO @var` 的字符串字面量里不能直接嵌套单引号** —— 用 `QUOTE()` 生成带转义的列表，
+   再把 `@var` 作为 `CONCAT()` 的独立参数拼进去；否则 SQL 在引号处被截断报 1064。
+2. **`real` / `col` 是 MySQL 保留字**，别名要加前缀（`t_real` / `t_col`），否则报 1064。
+3. **`source` 执行的 SQL 文件里中文字面量容易乱码** → 用 `UNHEX()` + `CAST(... AS CHAR CHARACTER SET utf8mb4)`
+   或 `CONVERT(UNHEX(...) USING utf8mb4)` 构造中文值。
+4. 动态生成统计语句时，`UPDATE t1 JOIN t2` 必须带 SET、子查询不能引用目标表（ERROR 1093）——同 2026-12-08 那条。
+
+**已知限制**：PDF 的 ToUnicode 里部分汉字被映射成「康熙部首」码位（无→⽆ U+2F46、一→⼀ U+2F00、子→⼦ U+2F66），
+是 Noto Sans SC 把 CJK 与康熙部首映射到同一字形、iText 子集反向 cmap 取了部首码位所致。
+**视觉显示完全正常**，仅影响 PDF 文字复制 / 全文检索。
+

@@ -1,0 +1,13 @@
+Write-Output '--- generated route.tsx member section ---'
+docker exec msdsfrontend sh -c "grep -n -A 12 "path: '/member'" /app/src/.umi/core/route.tsx | head -40"
+Write-Output '--- wait for compile ---'
+$deadline = (Get-Date).AddSeconds(260)
+$done = $false
+while ((Get-Date) -lt $deadline) {
+  $log = (docker logs --since 20m msdsfrontend 2>&1 | Out-String)
+  $idx = $log.LastIndexOf('Preparing...')
+  $after = if ($idx -ge 0) { $log.Substring($idx) } else { $log }
+  if ($after -match 'Compiled in') { $done = $true; break }
+  Start-Sleep -Seconds 10
+}
+if ($done) { Write-Output 'COMPILED_OK' } else { Write-Output 'COMPILE_TIMEOUT' }

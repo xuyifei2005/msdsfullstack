@@ -8,6 +8,10 @@ declare namespace API {
       productName: string;         // 化学品中文名
       productAlias?: string;       // 化学品别名
       productEnglishName?: string; // 化学品英文名
+      molecularFormula?: string;   // 分子式（来自理化特性/成分表）
+      molecularWeight?: string;    // 分子量
+      unNumber?: string;           // UN编号
+      dangerousGoodsNumber?: string; // 危险货物编号
       categoryId?: number;         // 化学品分类ID
       companyName: string;         // 企业名称
       companyAddress?: string;     // 企业地址

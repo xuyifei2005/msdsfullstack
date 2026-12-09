@@ -120,7 +120,7 @@
 </template>
 
 <script>
-import { listMsds } from '@/api/msds/msds'
+import { publicListMsds } from '@/api/msds/msds'
 
 export default {
   data() {
@@ -149,9 +149,18 @@ export default {
     },
     showMenu() {
       uni.showActionSheet({
-          itemList: ['帮助', '反馈'],
+          itemList: ['使用帮助', '意见反馈'],
           success: (res) => {
-              console.log('选中了第' + (res.tapIndex + 1) + '个按钮');
+              if (res.tapIndex === 0) {
+                uni.showModal({
+                  title: '扫码查阅帮助',
+                  content: '将化学品标签上的二维码对准扫描框即可查询；也可点底部相册按钮识别二维码，或点键盘按钮按名称/CAS号搜索。扫码结果仅供参考，完整安全信息请进入详情查看。',
+                  showCancel: false,
+                  confirmText: '知道了'
+                });
+              } else if (res.tapIndex === 1) {
+                uni.navigateTo({ url: '/pages/mine/feedback/index' });
+              }
           }
       });
     },
@@ -172,20 +181,28 @@ export default {
         uni.showLoading({ title: '查询中...' });
         
         try {
-            // 简单的判断逻辑：如果是CAS号格式则按CAS查询，否则按名称查询
-            const query = {};
-            // CAS正则：1-7位数字-2位数字-1位数字
-            const casRegex = /^\d{1,7}-\d{2}-\d$/;
-            
-            if (casRegex.test(result)) {
-                query.casNumber = result;
-            } else {
-                query.productName = result;
+            // 扫码内容兼容三种形态：①纯 CAS 号；②旧版详情二维码 MSDS:id|CAS；③后端标签二维码 URL（含 /detail/id 或 id=）
+            const raw = String(result || '').trim();
+            const casMatch = raw.match(/\d{1,7}-\d{2}-\d/);
+            const idMatch = raw.match(/(?:MSDS:|\/detail\/|[?&]id=)(\d+)/i);
+
+            // 含化学品 ID 的二维码直接进详情页，避免把整段 URL/文本当名称搜索
+            if (idMatch && !casMatch) {
+                uni.hideLoading();
+                uni.navigateTo({ url: '/pages/detail/index?id=' + idMatch[1] });
+                return;
             }
-            
-            const res = await listMsds(query);
+
+            const query = {};
+            if (casMatch) {
+                query.casNumber = casMatch[0];
+            } else {
+                query.productName = raw;
+            }
+
+            const res = await publicListMsds(query);
             uni.hideLoading();
-            
+
             if (res.rows && res.rows.length > 0) {
                 const data = res.rows[0];
                 this.scanData = {
@@ -193,15 +210,19 @@ export default {
                     nameEn: data.productEnglishName || '-',
                     cas: data.casNumber || '-',
                     formula: '-', // 列表接口通常不包含成分信息，此处暂置为空，详情页会加载
-                    isDanger: data.riskLevel && data.riskLevel !== '无' && data.riskLevel !== '低', 
+                    isDanger: data.riskLevel && data.riskLevel !== '无' && data.riskLevel !== '低',
                     supplier: data.supplierName || '未知供应商',
                     updateTime: data.updateTime || data.createTime || '-',
                     id: data.id
                 };
-                
-                // 存入历史记录
+
+                // 收藏状态与本地收藏夹保持一致
+                const favorites = uni.getStorageSync('MSDS_FAVORITES') || [];
+                this.isCollected = favorites.some(f => String(f.id) === String(data.id));
+
+                // 存入浏览历史（与详情页同一存储键，供「我的-浏览历史」读取）
                 this.addToHistory(this.scanData);
-                
+
                 this.showResult = true;
             } else {
                 this.scanData = null;
@@ -217,25 +238,41 @@ export default {
     },
     addToHistory(item) {
         try {
-            let history = uni.getStorageSync('scan_history') || [];
-            // 去重：移除旧的相同ID记录
-            history = history.filter(h => h.id !== item.id);
-            // 添加到头部
-            history.unshift(item);
-            // 限制数量
-            if (history.length > 10) history.pop();
-            uni.setStorageSync('scan_history', history);
+            const list = uni.getStorageSync('MSDS_HISTORY') || [];
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            const time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            const idx = list.findIndex(h => String(h.id) === String(item.id));
+            const prevCount = idx > -1 ? (list[idx].count || 1) : 0;
+            const record = {
+                id: item.id,
+                title: `${item.name || '未命名化学品'}${item.cas && item.cas !== '-' ? ' [' + item.cas + ']' : ''}`,
+                subtitle: item.nameEn && item.nameEn !== '-' ? item.nameEn : '',
+                type: 'msds',
+                tags: [],
+                time: time,
+                date: date,
+                count: prevCount + 1,
+                isFavorite: this.isCollected
+            };
+            if (idx > -1) list.splice(idx, 1);
+            list.unshift(record);
+            uni.setStorageSync('MSDS_HISTORY', list.slice(0, 50));
         } catch (e) {
             console.error('Save history failed', e);
         }
     },
-    // 手动触发（模拟）
+    // 中间大按钮：调起微信扫码（真实扫码，不再使用模拟数据）
     manualTrigger() {
-        // 拍照识别逻辑，这里简化为从相册选或模拟
-        // uni.showToast({ title: '请使用扫码功能', icon: 'none' });
-        const mockCodes = ['64-17-5', '67-56-1', '乙醇', '甲醇'];
-        const randomCode = mockCodes[Math.floor(Math.random() * mockCodes.length)];
-        this.processScanResult(randomCode);
+        uni.scanCode({
+            onlyFromCamera: true,
+            scanType: ['qrCode', 'barCode'],
+            success: (scanRes) => {
+                this.processScanResult(scanRes.result);
+            },
+            fail: () => {}
+        });
     },
     // 相册选择
     chooseImage() {
@@ -267,11 +304,26 @@ export default {
         this.scanData = null;
     },
     toggleCollect() {
-        this.isCollected = !this.isCollected;
-        uni.showToast({
-            title: this.isCollected ? '收藏成功' : '取消收藏',
-            icon: 'none'
-        });
+        if (!this.scanData || !this.scanData.id) return;
+        const favorites = uni.getStorageSync('MSDS_FAVORITES') || [];
+        const idx = favorites.findIndex(f => String(f.id) === String(this.scanData.id));
+        if (idx > -1) {
+            favorites.splice(idx, 1);
+            this.isCollected = false;
+            uni.showToast({ title: '已取消收藏', icon: 'none' });
+        } else {
+            favorites.unshift({
+                id: this.scanData.id,
+                name: this.scanData.name,
+                englishName: this.scanData.nameEn && this.scanData.nameEn !== '-' ? this.scanData.nameEn : '',
+                cas: this.scanData.cas && this.scanData.cas !== '-' ? this.scanData.cas : '',
+                tags: [],
+                addTime: Date.now()
+            });
+            this.isCollected = true;
+            uni.showToast({ title: '已收藏', icon: 'success' });
+        }
+        uni.setStorageSync('MSDS_FAVORITES', favorites);
     },
     viewDetail() {
         if (this.scanData && this.scanData.id) {

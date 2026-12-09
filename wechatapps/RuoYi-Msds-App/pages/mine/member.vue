@@ -86,11 +86,14 @@
 
 <script>
 import { getMySubscription, publicStatistics } from '@/api/msds/msds'
+import config from '@/config'
 
 export default {
   data() {
     return {
       statusBarHeight: 20,
+      // 首版会员入口关闭时，直达本页也立即跳回（config.appInfo.memberEnabled）
+      memberDisabled: false,
       member: false,
       planCode: '',
       planName: '',
@@ -117,10 +120,17 @@ export default {
     }
   },
   onLoad() {
+    if (config.appInfo.memberEnabled === false) {
+      this.memberDisabled = true;
+      uni.showToast({ title: '会员服务暂未开放', icon: 'none' });
+      setTimeout(() => uni.reLaunch({ url: '/pages/index' }), 400);
+      return;
+    }
     const systemInfo = uni.getSystemInfoSync();
     this.statusBarHeight = systemInfo.statusBarHeight || 20;
   },
   onShow() {
+    if (this.memberDisabled) return;
     this.loadSubscription();
     this.loadStatistics();
   },

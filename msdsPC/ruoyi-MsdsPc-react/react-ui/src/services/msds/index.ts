@@ -20,6 +20,7 @@ export * from './otherInfo';
 export * from './search';
 export * from './suggestion';
 export * from './category';
+export * from './public';
 
 // 统一对外导出的 MSDS 预览相关类型，供前端模块间复用
 export interface MsdsPreviewItem {

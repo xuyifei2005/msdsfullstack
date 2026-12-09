@@ -1,0 +1,12 @@
+$claude = 'D:\XUYIFEI\XUPROJECTS\msdsfullstack\CLAUDE.md'
+$frag  = 'D:\XUYIFEI\XUPROJECTS\msdsfullstack\aboutproject\msdsdatabases\.tmp_claude_fragment.md'
+$fragText = [System.IO.File]::ReadAllText($frag, [System.Text.Encoding]::UTF8)
+$claudeText = [System.IO.File]::ReadAllText($claude, [System.Text.Encoding]::UTF8)
+if ($claudeText.Contains('会员与套餐管理升为一级目录')) { Write-Output 'ALREADY_PRESENT' }
+else {
+  [System.IO.File]::WriteAllText($claude, $claudeText + $fragText, (New-Object System.Text.UTF8Encoding($false)))
+  Write-Output 'APPENDED'
+}
+$after = [System.IO.File]::ReadAllText($claude, [System.Text.Encoding]::UTF8)
+Write-Output ('total_lines=' + ($after -split "`n").Count)
+Write-Output ('contains_section=' + $after.Contains('会员与套餐管理升为一级目录'))

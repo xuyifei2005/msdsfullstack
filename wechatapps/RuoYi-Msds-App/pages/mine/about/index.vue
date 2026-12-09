@@ -1,16 +1,13 @@
 <template>
   <view class="about-container">
-    <!-- Glass Background -->
-    <view class="glass-bg"></view>
-    
     <!-- Custom Navbar -->
     <u-navbar
       title="关于我们"
       :autoBack="true"
       placeholder
       bgColor="transparent"
-      leftIconColor="#333"
-      titleStyle="color: #333; font-weight: 600;"
+      leftIconColor="#1C1B18"
+      titleStyle="color: #1C1B18; font-weight: 600;"
     ></u-navbar>
 
     <view class="content-wrapper">
@@ -18,6 +15,12 @@
         <image class="logo" src="/static/logo200.png" mode="widthFix"></image>
         <view class="app-name">试剂簿</view>
         <view class="app-version">Version {{version}}</view>
+      </view>
+
+      <!-- 静态产品简介：后端「关于我们」未对游客开放时页面仍完整 -->
+      <view class="glass-card intro-card">
+        <view class="intro-title">产品简介</view>
+        <view class="intro-text">试剂簿是化学品安全技术说明书（SDS/MSDS）查询与化学品标签预览工具，支持按品名、CAS 号检索理化特性、危害分类与储运信息，并可预览 GHS 标签版式供打印前核对。资料仅供参考，不提供化学品交易。</view>
       </view>
 
       <view class="glass-card" v-if="aboutList.length > 0">
@@ -30,7 +33,7 @@
             :url="'/pages/mine/about/detail?id=' + item.id"
             @click="handleAboutClick(item)"
             icon="file-text"
-            :iconStyle="{color: '#007AFF', fontSize: '20px'}"
+            :iconStyle="{color: '#1B4F8C', fontSize: '20px'}"
           ></u-cell>
         </u-cell-group>
       </view>
@@ -41,22 +44,22 @@
             title="版本信息"
             :value="'v' + version"
             icon="info-circle"
-            :iconStyle="{color: '#007AFF', fontSize: '20px'}"
+            :iconStyle="{color: '#1B4F8C', fontSize: '20px'}"
           ></u-cell>
           <u-cell
-            title="公司网站"
+            title="官方网站"
             :value="url"
             :isLink="true"
             icon="globe"
-            :iconStyle="{color: '#007AFF', fontSize: '20px'}"
+            :iconStyle="{color: '#1B4F8C', fontSize: '20px'}"
             @click="openLink"
           ></u-cell>
         </u-cell-group>
       </view>
 
       <view class="copyright">
-        <view>Copyright &copy; 2025 sxjfkj.com</view>
-        <view>All Rights Reserved.</view>
+        <view>Copyright © 2026 试剂簿 · aqzk.cn</view>
+        <view>化学品安全信息查询工具 · 资料仅供参考</view>
       </view>
     </view>
   </view>
@@ -79,7 +82,10 @@
     methods: {
       getList() {
         listAbout().then(response => {
-          this.aboutList = response.rows;
+          this.aboutList = (response && response.rows) || [];
+        }).catch(() => {
+          // 游客 401 / 网络异常时隐藏动态卡片，静态简介与版本信息仍完整
+          this.aboutList = [];
         });
       },
       handleAboutClick(item) {
@@ -101,34 +107,13 @@
 <style lang="scss" scoped>
 @import "@/static/scss/bridge.scss";
   page {
-    background-color: #f5f7fa;
+    background-color: #F2EFE7;
   }
 
   .about-container {
     position: relative;
     min-height: 100vh;
-  }
-
-  /* Glass Background Animation */
-  .glass-bg {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-image: url('https://images.unsplash.com/photo-1579546929518-9e396f3cc809?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxleHBsb3JlLWZlZWR8MXx8fGVufDB8fHx8&w=1000&q=80');
-    background-size: cover;
-    background-position: center;
-    opacity: 0.15;
-    z-index: 0;
-    filter: saturate(1.2) brightness(1.1);
-    pointer-events: none;
-    animation: subtle-move 30s infinite alternate ease-in-out;
-  }
-
-  @keyframes subtle-move {
-    0% { transform: scale(1.0); }
-    100% { transform: scale(1.05); }
+    background-color: #F2EFE7;
   }
 
   .content-wrapper {
@@ -152,34 +137,51 @@
     }
     
     .app-name {
+      font-family: serif;
       font-size: 40rpx;
-      font-weight: bold;
-      color: #333;
+      font-weight: 600;
+      letter-spacing: 4rpx;
+      color: #1C1B18;
       margin-bottom: 10rpx;
     }
-    
+
     .app-version {
       font-size: 26rpx;
-      color: #888;
+      color: #8C8677;
     }
   }
 
+  .intro-card {
+    padding: 28rpx 30rpx;
+    margin-bottom: 20rpx;
+  }
+
+  .intro-title {
+    font-size: 28rpx;
+    font-weight: 600;
+    color: #1C1B18;
+    margin-bottom: 14rpx;
+  }
+
+  .intro-text {
+    font-size: 25rpx;
+    line-height: 1.7;
+    color: #4A463D;
+  }
+
   .glass-card {
-    background: rgba(255, 255, 255, 0.65);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-radius: 24rpx;
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    box-shadow: 0 8rpx 32rpx rgba(31, 38, 135, 0.07);
+    background: #FFFDF8;
+    border-radius: 16rpx;
+    border: 1rpx solid #D8D1BF;
     overflow: hidden;
   }
 
   .copyright {
     margin-top: 60rpx;
     text-align: center;
-    color: #999;
+    color: #8C8677;
     font-size: 24rpx;
-    line-height: 1.6;
+    line-height: 1.8;
     padding-bottom: 40rpx;
   }
 </style>

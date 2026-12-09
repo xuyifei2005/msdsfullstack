@@ -28,6 +28,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="viscosity"    column="viscosity"    />
         <result property="molecularWeight"    column="molecular_weight"    />
         <result property="molecularFormula"    column="molecular_formula"    />
+        <result property="vaporPressureTemp"    column="vapor_pressure_temp"    />
+        <result property="waterSolubility"    column="water_solubility"    />
+        <result property="ignitionTemperature"    column="ignition_temperature"    />
+        <result property="mainComponents"    column="main_components"    />
+        <result property="criticalTemperature"    column="critical_temperature"    />
+        <result property="heatOfCombustion"    column="heat_of_combustion"    />
+        <result property="criticalPressure"    column="critical_pressure"    />
+        <result property="mainUsage"    column="main_usage"    />
+        <result property="otherProperties"    column="other_properties"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
@@ -35,7 +44,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectMsdsPhysicalChemicalVo">
-        select id, msds_id, appearance, odor, odor_threshold, pH_value, ph_concentration, melting_point, boiling_point, flash_point, flammability, explosive_limit_lower, explosive_limit_upper, vapor_pressure, vapor_density, relative_density, solubility, partition_coefficient, autoignition_temperature, decomposition_temperature, viscosity, molecular_weight, molecular_formula, create_by, create_time, update_by, update_time from msds_physical_chemical
+        select id, msds_id, appearance, odor, odor_threshold, pH_value, ph_concentration, melting_point, boiling_point, flash_point, flammability, explosive_limit_lower, explosive_limit_upper, vapor_pressure, vapor_density, relative_density, solubility, partition_coefficient, autoignition_temperature, decomposition_temperature, viscosity, molecular_weight, molecular_formula, vapor_pressure_temp, water_solubility, ignition_temperature, main_components, critical_temperature, heat_of_combustion, critical_pressure, main_usage, other_properties, create_by, create_time, update_by, update_time from msds_physical_chemical
     </sql>
 
     <select id="selectMsdsPhysicalChemicalList" parameterType="MsdsPhysicalChemical" resultMap="MsdsPhysicalChemicalResult">
@@ -101,6 +110,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="viscosity != null">viscosity,</if>
             <if test="molecularWeight != null">molecular_weight,</if>
             <if test="molecularFormula != null">molecular_formula,</if>
+            <if test="vaporPressureTemp != null">vapor_pressure_temp,</if>
+            <if test="waterSolubility != null">water_solubility,</if>
+            <if test="ignitionTemperature != null">ignition_temperature,</if>
+            <if test="mainComponents != null">main_components,</if>
+            <if test="criticalTemperature != null">critical_temperature,</if>
+            <if test="heatOfCombustion != null">heat_of_combustion,</if>
+            <if test="criticalPressure != null">critical_pressure,</if>
+            <if test="mainUsage != null">main_usage,</if>
+            <if test="otherProperties != null">other_properties,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
@@ -130,6 +148,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="viscosity != null">#{viscosity},</if>
             <if test="molecularWeight != null">#{molecularWeight},</if>
             <if test="molecularFormula != null">#{molecularFormula},</if>
+            <if test="vaporPressureTemp != null">#{vaporPressureTemp},</if>
+            <if test="waterSolubility != null">#{waterSolubility},</if>
+            <if test="ignitionTemperature != null">#{ignitionTemperature},</if>
+            <if test="mainComponents != null">#{mainComponents},</if>
+            <if test="criticalTemperature != null">#{criticalTemperature},</if>
+            <if test="heatOfCombustion != null">#{heatOfCombustion},</if>
+            <if test="criticalPressure != null">#{criticalPressure},</if>
+            <if test="mainUsage != null">#{mainUsage},</if>
+            <if test="otherProperties != null">#{otherProperties},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
@@ -163,6 +190,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="viscosity != null">viscosity = #{viscosity},</if>
             <if test="molecularWeight != null">molecular_weight = #{molecularWeight},</if>
             <if test="molecularFormula != null">molecular_formula = #{molecularFormula},</if>
+            <if test="vaporPressureTemp != null">vapor_pressure_temp = #{vaporPressureTemp},</if>
+            <if test="waterSolubility != null">water_solubility = #{waterSolubility},</if>
+            <if test="ignitionTemperature != null">ignition_temperature = #{ignitionTemperature},</if>
+            <if test="mainComponents != null">main_components = #{mainComponents},</if>
+            <if test="criticalTemperature != null">critical_temperature = #{criticalTemperature},</if>
+            <if test="heatOfCombustion != null">heat_of_combustion = #{heatOfCombustion},</if>
+            <if test="criticalPressure != null">critical_pressure = #{criticalPressure},</if>
+            <if test="mainUsage != null">main_usage = #{mainUsage},</if>
+            <if test="otherProperties != null">other_properties = #{otherProperties},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>

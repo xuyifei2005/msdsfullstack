@@ -2,7 +2,7 @@
   "pages": [{
     "path": "pages/index",
     "style": {
-      "navigationBarTitleText": "MSDS仓库",
+      "navigationBarTitleText": "试剂簿",
       "navigationStyle": "custom"
     }
   }, {
@@ -182,6 +182,11 @@
     "path": "pages/common/textview/index",
     "style": {
       "navigationBarTitleText": "浏览文本"
+    }
+  }, {
+    "path": "pages/common/notice/detail",
+    "style": {
+      "navigationBarTitleText": "通知公告"
     }
   }],
   "tabBar": {

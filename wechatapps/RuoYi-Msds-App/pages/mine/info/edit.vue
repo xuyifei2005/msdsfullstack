@@ -186,7 +186,7 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background-image: url('https://images.unsplash.com/photo-1579546929518-9e396f3cc809?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxleHBsb3JlLWZlZWR8MXx8fGVufDB8fHx8&w=1000&q=80');
+    background: linear-gradient(160deg, #F2EFE7 0%, #E6DFCE 100%);
     background-size: cover;
     background-position: center;
     opacity: 0.15;

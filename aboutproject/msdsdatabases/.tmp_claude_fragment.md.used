@@ -1,0 +1,47 @@
+
+### 后台菜单重组：会员与套餐管理升为一级目录（2026-12-08）
+
+**背景**：会员管理 / 套餐管理 / 支付订单原先都是「MSDS管理」（2000）下的平级叶子菜单，
+散在 MSDS 管理列表里，且没有独立的业务归属入口。需求：单独建一个一级菜单把这三个功能收拢进去。
+
+**变更矩阵**（补丁 `aboutproject/msdsdatabases/msds_ext_member_menu_patch.sql`，幂等可重复执行）：
+
+| menu_id | 菜单 | 变更前 | 变更后 |
+|---|---|---|---|
+| 2400 | 会员与套餐管理 | — | **新增**：M / parent=0 / path=member / icon=crown |
+| 2200 | 会员管理 | parent 2000 / order 5 | parent **2400** / order 1 / path=subscription |
+| 2210 | 套餐管理 | parent 2000 / order 6 | parent **2400** / order 2 / path=plan |
+| 2220 | 支付订单 | parent 2000 / order 7 | parent **2400** / order 3 / path=payment |
+
+- 按钮权限（2201~2205 / 2211~2213 / 2221~2222）仍挂在各自 C 菜单下，**无需改动**。
+- 角色授权：凡持有这三个菜单的角色**自动补上父级 2400**（否则子菜单会从菜单树里消失）；
+  超级管理员（role_id=1）显式持有。实测库内仅 role 1 持有这三个菜单。
+- 前端配套：`react-ui/config/routes.ts` 注册 `/member` 一级组 +
+  `/member/subscription`、`/member/plan`、`/member/payment` 三条静态路由；
+  旧的 `/msds/subscription` 等三条已删除（后端下发的 path 已变为相对值，
+  前端拼出来必须是 `/member/<子路径>`，否则点击 404）。
+
+**路由路径推导（本项目实测口径，与「危化品标签」一级目录同源）**：
+
+- 后端 `SysMenuServiceImpl.getRouterPath`：`parent_id=0 且 menu_type=M 且 is_frame=1` → 下发 `path="/member"`（带前导斜杠）；
+  子菜单 path 为相对值（`subscription` / `plan` / `payment`）→ 前端拼成 `/member/<子路径>`。
+- 前端 `src/services/session.ts#patchRouteItems` 会用后端下发的 component 字符串
+  （`Msds/Subscription` 等）反推 `@/pages/...`，**静态路由必须与 path 拼接结果完全一致**，
+  否则菜单点击后匹配不到路由 → 404。
+
+**踩坑（Windows + Docker 绑定挂载）**：改 `react-ui/config/routes.ts` 后
+**容器内 webpack 监听不到宿主机的文件变更事件**（`.umi/core/route.tsx` 不会重新生成，页面 404）。
+在容器内 `touch` 同样无效；可靠做法是 **`docker restart msdsfrontend`**，
+等日志出现 `Compiled in ...` 再验证（编译约 45~60 秒）。
+判断是否真的生成了：看 `/app/src/.umi/core/route.tsx` 里有没有新 path，
+或 `curl http://localhost:8000/umi.js | grep '<新路径>'`。
+
+**实测（2026-12-08）**：
+
+- `GET /getRouters` 返回顶级 `Member`（path=/member）下挂 3 个子菜单（subscription/plan/payment），
+  `Msds` 降为 4 个子项（main/analytics/favorite/suggestion）——结构符合预期。
+- 侧边栏渲染正确：一级项「会员与套餐管理」带皇冠图标，展开为
+  会员管理 / 套餐管理 / 支付订单三项。
+- 三个子页面直接访问 `/member/subscription`、`/member/plan`、`/member/payment` **均正常渲染、均非 404**
+  （会员管理显示真实列表表头「用户名/套餐/状态/生效时间/到期时间/剩余天数/单次可见条数/续费次数/备注」，
+  支付订单显示「商户订单号/用户/套餐/金额（元）/渠道/状态」+ 退款记录 Tab）。

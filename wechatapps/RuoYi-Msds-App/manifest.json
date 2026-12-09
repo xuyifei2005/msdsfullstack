@@ -5,7 +5,7 @@
     "versionName" : "1.2.0",
     "versionCode" : "100",
     "transformPx" : false,
-	"sassImplementationName": "node-sass",
+    "sassImplementationName" : "node-sass",
     "app-plus" : {
         "usingComponents" : true,
         "nvueCompiler" : "uni-app",
@@ -42,7 +42,7 @@
     },
     "quickapp" : {},
     "mp-weixin" : {
-        "appid" : "wx4929a8cceb740827",
+        "appid" : "wx21b64a36872ee2d8",
         "setting" : {
             "urlCheck" : false,
             "es6" : false,

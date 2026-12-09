@@ -54,6 +54,10 @@ public class MsdsExportServiceImpl implements IMsdsExportService
     @Autowired
     private MsdsTemplateGeneratorService templateGeneratorService;
 
+    /** 完整版 MSDS PDF 生成器（16 个部分 + 中文字体） */
+    @Autowired
+    private MsdsPdfExportService msdsPdfExportService;
+
     /**
      * 导出MSDS数据为Excel格式
      */
@@ -268,22 +272,29 @@ public class MsdsExportServiceImpl implements IMsdsExportService
     {
         try
         {
-            // 设置PDF响应头
+            // 设置PDF响应头（文件名含中文时按 RFC 5987 同时给出 ASCII 兜底名与 UTF-8 名）
             response.setContentType("application/pdf");
             response.setCharacterEncoding("UTF-8");
-            String encodedFileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8.toString());
-            response.setHeader("Content-Disposition", "attachment; filename=" + encodedFileName + ".pdf");
+            String encodedFileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8.toString()).replace("+", "%20");
+            String asciiFileName = fileName.replaceAll("[^\\x20-\\x7E]", "_").replace("\"", "");
+            response.setHeader("Content-Disposition", "attachment; filename=\"" + asciiFileName
+                    + ".pdf\"; filename*=UTF-8''" + encodedFileName + ".pdf");
 
-            // 初始化PDF文档
+            // 完整版 MSDS PDF：按 GB/T 16483-2008 的 16 个部分输出，中文字体内嵌
+            if (msdsMain.getId() != null)
+            {
+                msdsPdfExportService.writePdf(response.getOutputStream(), msdsMain.getId());
+                return;
+            }
+
+            // 极端情况：主表记录缺少主键时退化为基本信息表格
             PdfWriter writer = new PdfWriter(response.getOutputStream());
             PdfDocument pdf = new PdfDocument(writer);
             Document document = new Document(pdf);
 
-            // 中文字体：使用标准字体
             PdfFont font = PdfFontFactory.createFont(StandardFonts.HELVETICA);
             document.setFont(font);
 
-            // 标题
             Paragraph title = new Paragraph("化学品安全技术说明书 (MSDS)")
                 .setBold()
                 .setFontSize(16)
@@ -292,7 +303,6 @@ public class MsdsExportServiceImpl implements IMsdsExportService
 
             document.add(new Paragraph(" ")); // 空行
 
-            // 基本信息表格
             Table table = new Table(com.itextpdf.layout.properties.UnitValue.createPercentArray(new float[]{25, 75}))
                 .useAllAvailableWidth();
 
@@ -967,15 +977,20 @@ public class MsdsExportServiceImpl implements IMsdsExportService
     {
         try
         {
+            // 完整版 MSDS PDF：按 GB/T 16483-2008 的 16 个部分输出，中文字体内嵌
+            if (msds.getId() != null)
+            {
+                msdsPdfExportService.writePdf(outputStream, msds.getId());
+                return;
+            }
+
             PdfWriter writer = new PdfWriter(outputStream);
             PdfDocument pdf = new PdfDocument(writer);
             Document document = new Document(pdf);
 
-            // 中文字体支持
             PdfFont font = PdfFontFactory.createFont(StandardFonts.HELVETICA);
             document.setFont(font);
 
-            // 标题
             Paragraph title = new Paragraph("化学品安全技术说明书 (MSDS)")
                 .setBold()
                 .setFontSize(16)
@@ -984,7 +999,6 @@ public class MsdsExportServiceImpl implements IMsdsExportService
 
             document.add(new Paragraph(" ")); // 空行
 
-            // 基本信息表格
             Table table = new Table(com.itextpdf.layout.properties.UnitValue.createPercentArray(new float[]{25, 75}))
                 .useAllAvailableWidth();
 

@@ -99,6 +99,7 @@
 <script>
   import { addFeedback } from "@/api/system/feedback";
   import upload from "@/utils/upload";
+  import { requireLoginPage } from '@/utils/guard';
 
   export default {
     data() {
@@ -123,6 +124,10 @@
           ]
         }
       }
+    },
+    onLoad() {
+      // 反馈提交与图片上传均需登录，游客进入时直接引导登录并返回，避免提交时 401
+      if (!requireLoginPage('意见反馈')) return;
     },
     methods: {
       // 删除图片

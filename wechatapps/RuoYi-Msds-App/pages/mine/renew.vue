@@ -81,11 +81,14 @@
 <script>
 import { listPayPlans, getPayConfig } from '@/api/msds/pay'
 import { getMySubscription } from '@/api/msds/msds'
+import config from '@/config'
 
 export default {
   data() {
     return {
       statusBarHeight: 20,
+      // 首版会员入口关闭时，直达本页也立即跳回（config.appInfo.memberEnabled）
+      memberDisabled: false,
       plans: [],
       loading: true,
       payEnabled: true,
@@ -119,12 +122,19 @@ export default {
     }
   },
   onLoad() {
+    if (config.appInfo.memberEnabled === false) {
+      this.memberDisabled = true;
+      uni.showToast({ title: '会员服务暂未开放', icon: 'none' });
+      setTimeout(() => uni.reLaunch({ url: '/pages/index' }), 400);
+      return;
+    }
     const systemInfo = uni.getSystemInfoSync();
     this.statusBarHeight = systemInfo.statusBarHeight || 20;
     const platform = systemInfo.platform || systemInfo.osName || '';
     this.isIOS = String(platform).toLowerCase().indexOf('ios') === 0;
   },
   onShow() {
+    if (this.memberDisabled) return;
     this.loadPlans();
     this.loadConfig();
     this.loadSubscription();

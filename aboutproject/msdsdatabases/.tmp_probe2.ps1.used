@@ -1,0 +1,10 @@
+Write-Output '--- recent log lines ---'
+docker logs --tail 15 msdsfrontend 2>&1 | Out-String
+Write-Output '--- umi.js head ---'
+$umi = (docker exec msdsfrontend sh -c "curl -s http://localhost:8000/umi.js" | Out-String)
+Write-Output ("umi.js length = " + $umi.Length)
+Write-Output ($umi.Substring(0, [Math]::Min(300, $umi.Length)))
+Write-Output '--- grep member across dist chunks ---'
+docker exec msdsfrontend sh -c "grep -rl 'member/subscription' /app/dist /app/src/.umi 2>/dev/null | head -5"
+Write-Output '--- umi temp routes file ---'
+docker exec msdsfrontend sh -c "ls /app/src/.umi/core/ 2>/dev/null | head -20"

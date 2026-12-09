@@ -287,6 +287,19 @@ export default {
     this.isEditMode = false;
     this.selectedIds = [];
   },
+  onShareAppMessage() {
+    return {
+      title: '试剂簿 · 化学品安全技术说明书检索与查阅',
+      path: '/pages/index',
+      imageUrl: '/static/share/share-card.png'
+    };
+  },
+  onShareTimeline() {
+    return {
+      title: '试剂簿 · 化学品安全技术说明书检索与查阅',
+      imageUrl: '/static/share/share-card.png'
+    };
+  },
   methods: {
     checkCategoryMatch(item, catKey) {
       if (!item.tags || item.tags.length === 0) return false;
@@ -423,7 +436,7 @@ export default {
         }
       } else {
         uni.navigateTo({
-          url: `/pages/document/detail?id=${item.id}`
+          url: `/pages/detail/index?id=${item.id}`
         });
       }
     },
@@ -457,7 +470,12 @@ export default {
         });
     },
     shareItem(item) {
-        uni.showToast({ title: '分享功能开发中', icon: 'none' });
+        uni.showModal({
+            title: '分享给同事',
+            content: '小程序内请点右上角「···」，选择「发送给朋友」。',
+            showCancel: false,
+            confirmText: '知道了'
+        });
     },
     formatTime(timestamp) {
         if (!timestamp) return '';

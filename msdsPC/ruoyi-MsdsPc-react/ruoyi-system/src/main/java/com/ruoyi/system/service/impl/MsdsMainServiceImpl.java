@@ -510,6 +510,9 @@ public class MsdsMainServiceImpl implements IMsdsMainService
 
             // 保存其他相关表数据
             saveRelatedMsdsData(msdsMain, content);
+            
+            // 子表保存完成后，把分子式/分子量/UN号/危险货物编号回写到主表
+            syncChemicalIdentity(msdsMain.getId());
 
             successCount++;
         }
@@ -941,6 +944,9 @@ public class MsdsMainServiceImpl implements IMsdsMainService
 
             // 保存其他相关表数据
             saveRelatedMsdsData(msdsMain, content);
+            
+            // 子表保存完成后，把分子式/分子量/UN号/危险货物编号回写到主表
+            syncChemicalIdentity(msdsMain.getId());
 
             successCount++;
         }
@@ -3360,7 +3366,16 @@ public class MsdsMainServiceImpl implements IMsdsMainService
         Matcher m = p.matcher(content);
         if (m.find())
         {
-            return m.group(1).trim();
+            // 正则由调用方拼接而成，可能不含捕获组，或捕获组未参与匹配，
+            // 此时 m.group(1) 会返回 null（甚至抛 IndexOutOfBoundsException），
+            // 必须显式兜住，否则会抛出 NPE 并被上层静默吞掉，导致整段字段不入库
+            if (m.groupCount() >= 1) {
+                String value = m.group(1);
+                if (value != null) {
+                    return value.trim();
+                }
+            }
+            return null;
         }
         return null;
     }
@@ -5397,27 +5412,32 @@ public class MsdsMainServiceImpl implements IMsdsMainService
      */
     private String extractSectionContent(String content, String sectionName, String fieldName) {
         // 构建多种可能的正则表达式模式
+        // 注意：sectionName 可能是 "|" 分隔的多个候选（如 "灭火方法|灭火介质"），
+        // 直接拼接会让 候选1|候选2 + "\\s*([^\\n]+)" 变成 "候选1|候选2\\s*(...)"，
+        // 即只有最后一个候选带捕获组，命中前几个候选时 group(1) 为 null。
+        // 这里统一用非捕获组 (?:\u2026) 包住候选集合。
+        final String sn = "(?:" + sectionName + ")";
         String[] patterns = {
             // 标准格式：字段名：内容
-            sectionName + "\\s*[：:：]?\\s*([^\\n\\r]+)",
+            sn + "\\s*[：:：]?\\s*([^\\n\\r]+)",
             // 带编号的格式：2.1 字段名：内容
-            "\\d+\\.\\d+\\s*" + sectionName + "\\s*[：:：]?\\s*([^\\n\\r]+)",
+            "\\d+\\.\\d+\\s*" + sn + "\\s*[：:：]?\\s*([^\\n\\r]+)",
             // 括号格式：（字段名）：内容
-            "[（(]" + sectionName + "[）)]\\s*[：:：]?\\s*([^\\n\\r]+)",
+            "[（(]" + sn + "[）)]\\s*[：:：]?\\s*([^\\n\\r]+)",
             // 多行格式：字段名\n内容
-            sectionName + "\\s*\\n\\s*([^\\n\\r]+)",
+            sn + "\\s*\\n\\s*([^\\n\\r]+)",
             // 复杂格式：在某个部分中查找
-            "第[一二三四五六七八九十]+部分[^\\n]*" + sectionName + "[^\\n]*\\n([\\s\\S]*?)(?=第[一二三四五六七八九十]+部分|$)",
+            "第[一二三四五六七八九十]+部分[^\\n]*" + sn + "[^\\n]*\\n([\\s\\S]*?)(?=第[一二三四五六七八九十]+部分|$)",
             // 英文格式匹配
-            sectionName.replaceAll("危险性", "Hazard").replaceAll("说明", "Statement") + "\\s*[：:：]?\\s*([^\\n\\r]+)",
+            sn.replaceAll("危险性", "Hazard").replaceAll("说明", "Statement") + "\\s*[：:：]?\\s*([^\\n\\r]+)",
             // 表格格式匹配：字段名 | 内容
-            sectionName + "\\s*[|｜]\\s*([^\\n\\r|｜]+)",
+            sn + "\\s*[|｜]\\s*([^\\n\\r|｜]+)",
             // 带序号的格式：(1) 字段名：内容
-            "[（(]\\d+[）)]\\s*" + sectionName + "\\s*[：:：]?\\s*([^\\n\\r]+)",
+            "[（(]\\d+[）)]\\s*" + sn + "\\s*[：:：]?\\s*([^\\n\\r]+)",
             // 更宽松的匹配：包含关键词的行
-            ".*" + sectionName + ".*[：:：]\\s*([^\\n\\r]+)",
+            ".*" + sn + ".*[：:：]\\s*([^\\n\\r]+)",
             // 多行内容匹配：字段名后的多行内容
-            sectionName + "\\s*[：:：]?\\s*\\n([\\s\\S]*?)(?=\\n\\s*[\\u4e00-\\u9fa5]+[：:：]|\\n\\s*\\d+\\.|$)"
+            sn + "\\s*[：:：]?\\s*\\n([\\s\\S]*?)(?=\\n\\s*[\\u4e00-\\u9fa5]+[：:：]|\\n\\s*\\d+\\.|$)"
         };
         
         for (String pattern : patterns) {
@@ -5425,10 +5445,10 @@ public class MsdsMainServiceImpl implements IMsdsMainService
             if (StringUtils.isNotEmpty(result)) {
                 // 清理提取的内容
                 result = result.trim();
-                // 移除可能的前缀标识符
-                result = result.replaceAll("^[：:：\\s]*", "");
+                // 移除可能的前缀标识符（含表格行被拼成“标签 | 值”时残留的竖线、括号格式残留的右括号）
+                result = result.replaceAll("^[：:：\\s|｜）)】\\]]+", "");
                 // 移除可能的后缀标识符
-                result = result.replaceAll("[：:：\\s]*$", "");
+                result = result.replaceAll("[：:：\\s|｜]+$", "");
                 // 清理多余的空白字符
                 result = result.replaceAll("\\s+", " ");
                 
@@ -5909,6 +5929,9 @@ public class MsdsMainServiceImpl implements IMsdsMainService
                         
                         // 保存子表数据
                         saveCsvRelatedData(msdsMain.getId(), values, headerMap);
+                        
+                        // 子表保存完成后，把分子式/分子量/UN号/危险货物编号回写到主表
+                        syncChemicalIdentity(msdsMain.getId());
                         
                         successList.add(msdsMain.getProductName());
                         logger.info("CSV导入：新增MSDS数据 - 产品名称: {}, ID: {}", msdsMain.getProductName(), msdsMain.getId());
@@ -7498,9 +7521,12 @@ Element componentElement = (Element) componentList.item(i);
             logger.error("其他信息数据保存失败", e);
         }
         
+        // 子表保存完成后，把分子式/分子量/UN号/危险货物编号回写到主表
+        syncChemicalIdentity(msdsId);
+        
         return msdsId;
     }
-
+    
     // 辅助方法：保存各个章节数据
     @SuppressWarnings("unchecked")
     private void saveXmlFirstAid(Long msdsId, Map<String, Object> msdsData) {
@@ -7790,6 +7816,118 @@ Element componentElement = (Element) componentList.item(i);
             logger.info("其他信息数据保存成功，MSDS ID: {}", msdsId);
         } else {
             logger.warn("其他信息数据为空或null");
+        }
+    }
+
+    /**
+     * 同步化学标识字段到主表（分子式 / 分子量 / UN号 / 危险货物编号）
+     * <p>
+     * 这四个字段在 msds_main 上冗余一份：真实来源分别在理化特性表、成分表与运输信息表，
+     * 但列表检索、详情页与 PDF 导出都需要直接取用。导入链路保存完子表后统一回写一次，
+     * 避免新导入的文档再次出现「分子式为空」。
+     * <p>
+     * 分子式取值优先级：成分表（CAS 与主表一致）> 理化特性表 > 成分表任一，
+     * 与补丁脚本 msds_ext_chemical_identity_patch.sql 的回填口径保持一致。
+     */
+    private void syncChemicalIdentity(Long msdsId)
+    {
+        if (msdsId == null)
+        {
+            return;
+        }
+        try
+        {
+            MsdsMain main = msdsMainMapper.selectMsdsMainById(msdsId);
+            if (main == null)
+            {
+                return;
+            }
+
+            // 成分表：CAS 与主表一致的那条最准
+            MsdsComponent matchedComponent = null;
+            MsdsComponent anyComponent = null;
+            List<MsdsComponent> components = msdsComponentMapper.selectMsdsComponentByMsdsId(msdsId);
+            if (components != null)
+            {
+                for (MsdsComponent component : components)
+                {
+                    if (StringUtils.isEmpty(component.getMolecularFormula()))
+                    {
+                        continue;
+                    }
+                    if (anyComponent == null)
+                    {
+                        anyComponent = component;
+                    }
+                    if (matchedComponent == null
+                            && StringUtils.isNotEmpty(component.getCasNumber())
+                            && StringUtils.isNotEmpty(main.getCasNumber())
+                            && component.getCasNumber().trim().equals(main.getCasNumber().trim()))
+                    {
+                        matchedComponent = component;
+                    }
+                }
+            }
+
+            MsdsPhysicalChemical physicalChemical = msdsPhysicalChemicalMapper.selectMsdsPhysicalChemicalByMsdsId(msdsId);
+            boolean physicalHasFormula = physicalChemical != null
+                    && StringUtils.isNotEmpty(physicalChemical.getMolecularFormula());
+
+            String formula = null;
+            String weight = null;
+            MsdsComponent formulaComponent = matchedComponent != null ? matchedComponent
+                    : (physicalHasFormula ? null : anyComponent);
+            if (formulaComponent != null)
+            {
+                formula = formulaComponent.getMolecularFormula();
+                if (formulaComponent.getMolecularWeight() != null)
+                {
+                    weight = formulaComponent.getMolecularWeight().toPlainString();
+                }
+            }
+            if (StringUtils.isEmpty(formula) && physicalChemical != null)
+            {
+                formula = physicalChemical.getMolecularFormula();
+            }
+            if (StringUtils.isEmpty(weight) && physicalChemical != null)
+            {
+                weight = physicalChemical.getMolecularWeight();
+            }
+
+            MsdsTransportation transportation = msdsTransportationMapper.selectMsdsTransportationByMsdsId(msdsId);
+
+            MsdsMain update = new MsdsMain();
+            update.setId(msdsId);
+            if (StringUtils.isNotEmpty(formula))
+            {
+                update.setMolecularFormula(formula);
+            }
+            if (StringUtils.isNotEmpty(weight))
+            {
+                update.setMolecularWeight(weight);
+            }
+            if (transportation != null)
+            {
+                if (StringUtils.isNotEmpty(transportation.getUnNumber()))
+                {
+                    update.setUnNumber(transportation.getUnNumber());
+                }
+                if (StringUtils.isNotEmpty(transportation.getDangerousGoodsNumber()))
+                {
+                    update.setDangerousGoodsNumber(transportation.getDangerousGoodsNumber());
+                }
+            }
+
+            if (update.getMolecularFormula() == null && update.getMolecularWeight() == null
+                    && update.getUnNumber() == null && update.getDangerousGoodsNumber() == null)
+            {
+                return;
+            }
+            msdsMainMapper.updateMsdsMain(update);
+        }
+        catch (Exception e)
+        {
+            logger.warn("同步化学标识字段失败 - MSDS ID: {}, {}", msdsId, e.getMessage());
         }
     }
 

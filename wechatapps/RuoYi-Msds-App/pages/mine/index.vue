@@ -59,6 +59,7 @@
 
 <script>
 import { getToken } from '@/utils/auth'
+import config from '@/config'
 
 export default {
   data() {
@@ -69,9 +70,9 @@ export default {
         { title: '我的收藏', desc: '已归档的收藏条目', icon: 'star-filled', path: '/pages/favorites/index' },
         { title: '浏览历史', desc: '历史查阅记录', icon: 'eye-filled', path: '/pages/mine/history/index' },
         { title: '修改密码', desc: '更新登录凭据', icon: 'auth-filled', path: '/pages/mine/pwd/index' }
-      ],
+      ].filter(item => item.path !== '/pages/mine/member' || config.appInfo.memberEnabled !== false),
       setList: [
-        { title: '应用设置', desc: '通知与通用偏好', icon: 'settings-filled', path: '/pages/mine/setting/index' },
+        { title: '应用设置', desc: '账号、缓存与数据管理', icon: 'settings-filled', path: '/pages/mine/setting/index' },
         { title: '意见反馈', desc: '提交问题与建议', icon: 'compose', path: '/pages/mine/feedback/index' },
         { title: '常见问题', desc: '使用说明与解答', icon: 'help-filled', path: '/pages/mine/help/index' },
         { title: '关于我们', desc: '平台与版本信息', icon: 'info-filled', path: '/pages/mine/about/index' }

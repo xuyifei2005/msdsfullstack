@@ -23,13 +23,9 @@
       </view>
     </view>
 
-    <view class="content" v-else-if="!label">
-      <view class="empty">未找到对应的 MSDS 记录</view>
-    </view>
-
-    <view class="content" v-else>
-      <!-- ============ 化学品选择（工作台入口无 id 时） ============ -->
-      <view class="picker" v-if="!chemicalId">
+    <!-- 工作台入口无 id：先检索并选择化学品（原实现把选择器嵌在 label 非空分支内，无 id 时不可达） -->
+    <view class="content" v-else-if="!chemicalId">
+      <view class="picker">
         <view class="plate">
           <text class="plate-k">SELECT · 选择化学品</text>
           <text class="plate-v">输入中文名、别名或 CAS 号，检索后点选即可查看其法定标签要素。</text>
@@ -62,8 +58,17 @@
         <view class="empty" v-else-if="searched">无匹配化学品</view>
         <view class="empty" v-else>请输入关键字检索</view>
       </view>
+    </view>
 
-      <block v-else>
+    <!-- 带 id 进入但未取到标签：展示原因并提供重试 -->
+    <view class="content" v-else-if="!label">
+      <view class="empty">未找到对应的 MSDS 记录</view>
+      <view class="empty-detail" v-if="errorMsg">{{ errorMsg }}</view>
+      <view class="retry-btn" @click="retry">重新加载</view>
+    </view>
+
+    <view class="content" v-else>
+      <block>
         <!-- ============ 合规状态条 ============ -->
         <view class="pass-card" :class="statusClass">
           <view class="hd">
@@ -232,6 +237,7 @@ export default {
       loading: false,
       chemicalId: '',
       label: null,
+      errorMsg: '',
       qrUrl: '',
       keyword: '',
       searched: false,
@@ -304,7 +310,22 @@ export default {
       return seg.join('　');
     },
     supplier() {
-      return (this.label && this.label.supplier) || {};
+      // 清洗后端解析器残留的占位/管道符脏值（线上抽样存在 "| 供应商"、"名称： | 供应商地址"、"未提供"）
+      const s = (this.label && this.label.supplier) || {};
+      const clean = (v) => {
+        if (v === null || v === undefined) return '';
+        const t = String(v).trim();
+        if (!t || t === '无资料' || t === '未提供' || t === '暂无' || t === '无') return '';
+        if (t.indexOf('|') !== -1) return '';
+        return t;
+      };
+      return {
+        name: clean(s.name),
+        address: clean(s.address),
+        zipCode: clean(s.zipCode),
+        phone: clean(s.phone),
+        emergencyPhone: clean(s.emergencyPhone)
+      };
     },
     sourceText() {
       const s = this.label && this.label.elementSource;
@@ -362,11 +383,12 @@ export default {
     },
     loadLabel(id) {
       this.loading = true;
+      this.errorMsg = '';
       getLabelPublicPreview(id).then(res => {
         const data = res && res.data;
         if (!data) {
           this.label = null;
-          uni.showToast({ title: (res && res.msg) || '标签数据加载失败', icon: 'none' });
+          this.errorMsg = (res && res.msg) || '标签数据加载失败，请稍后重试';
           return;
         }
         this.label = data;
@@ -375,10 +397,17 @@ export default {
         const base = (config.baseUrl || '').replace(/\/$/, '');
         this.qrUrl = base ? base + '/system/msds/label/public/qr/' + id + '.png' : '';
       }).catch(() => {
+        // request.js 已对 500/网络异常弹过 toast；空态内保留可读原因与重试入口，避免提示消失后只剩一句空文案
         this.label = null;
+        this.errorMsg = '标签数据加载失败，请检查网络或稍后重试';
       }).finally(() => {
         this.loading = false;
       });
+    },
+    retry() {
+      if (this.chemicalId) {
+        this.loadLabel(this.chemicalId);
+      }
     },
     onQrError() {
       this.qrUrl = '';
@@ -682,4 +711,25 @@ export default {
 .lb-qr { width: 150rpx; height: 150rpx; margin-left: 18rpx; flex: 0 0 auto; }
 
 .bottom-space { height: calc(120rpx + env(safe-area-inset-bottom)); }
+
+/* ---------------- 错误空态 / 重试 ---------------- */
+.empty-detail {
+  margin: -36rpx 48rpx 0;
+  text-align: center;
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: $ink-3;
+}
+.retry-btn {
+  width: 240rpx;
+  margin: 44rpx auto 0;
+  padding: 18rpx 0;
+  text-align: center;
+  font-size: 26rpx;
+  letter-spacing: 4rpx;
+  color: #FFFDF8;
+  background: $blue;
+  border-radius: $radius;
+}
+.retry-btn:active { opacity: 0.85; }
 </style>

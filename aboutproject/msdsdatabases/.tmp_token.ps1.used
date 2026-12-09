@@ -1,0 +1,5 @@
+$ErrorActionPreference = 'Stop'
+$body = Get-Content -Raw -Encoding UTF8 'D:\XUYIFEI\XUPROJECTS\msdsfullstack\aboutproject\msdsdatabases\.tmp_login_payload.json'
+$login = Invoke-RestMethod -Uri 'http://localhost:18081/login' -Method Post -ContentType 'application/json' -Body $body
+$login | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 'D:\XUYIFEI\XUPROJECTS\msdsfullstack\aboutproject\msdsdatabases\.tmp_login_result.json'
+Write-Output ("token_len=" + $login.token.Length + " expire=" + $login.expireTime)

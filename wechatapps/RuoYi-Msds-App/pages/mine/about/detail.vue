@@ -52,7 +52,7 @@
 <style lang="scss" scoped>
 @import "@/static/scss/bridge.scss";
   page {
-    background-color: #f5f7fa;
+    background-color: #F2EFE7;
   }
 
   .about-detail-container {
@@ -60,19 +60,18 @@
     min-height: 100vh;
   }
 
-  /* Glass Background Animation */
+  /* 纸质底色渐变（原外部 unsplash 背景图已移除，避免第三方域名与真机不渲染） */
   .glass-bg {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background-image: url('https://images.unsplash.com/photo-1579546929518-9e396f3cc809?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxleHBsb3JlLWZlZWR8MXx8fGVufDB8fHx8&w=1000&q=80');
+    background: linear-gradient(160deg, #F2EFE7 0%, #E6DFCE 100%);
     background-size: cover;
     background-position: center;
-    opacity: 0.15;
+    opacity: 1;
     z-index: 0;
-    filter: saturate(1.2) brightness(1.1);
     pointer-events: none;
     animation: subtle-move 30s infinite alternate ease-in-out;
   }

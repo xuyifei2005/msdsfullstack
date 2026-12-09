@@ -63,6 +63,8 @@ const detectOne = (u) => new Promise((resolve) => {
 const request = options => {
   // 是否需要设置 token
   const isToken = (options.headers || {}).isToken === false
+  // 静默请求：后台预加载类接口（如公告）失败时不弹错误提示或登录过期弹窗
+  const silent = options.silent === true
   options.header = options.header || {}
   if (getToken() && !isToken) {
     options.header['Authorization'] = 'Bearer ' + getToken()
@@ -110,19 +112,21 @@ const request = options => {
         const code = res.data.code || 200
         const msg = errorCode[code] || res.data.msg || errorCode['default']
         if (code === 401) {
-          showConfirm('登录状态已过期，您可以继续留在该页面，或者重新登录?').then(res => {
-            if (res.confirm) {
-              store.dispatch('LogOut').then(res => {
-                uni.reLaunch({ url: '/pages/login' })
-              })
-            }
-          })
+          if (!silent) {
+            showConfirm('登录状态已过期，您可以继续留在该页面，或者重新登录?').then(res => {
+              if (res.confirm) {
+                store.dispatch('LogOut').then(res => {
+                  uni.reLaunch({ url: '/pages/login' })
+                })
+              }
+            })
+          }
           reject('无效的会话，或者会话已过期，请重新登录。')
         } else if (code === 500) {
-          toast(msg)
+          if (!silent) toast(msg)
           reject('500')
         } else if (code !== 200) {
-          toast(msg)
+          if (!silent) toast(msg)
           reject(code)
         }
         resolve(res.data)
@@ -136,10 +140,9 @@ const request = options => {
         } else if (message.includes('Request failed with status code')) {
           message = '系统接口' + message.substr(message.length - 3) + '异常'
         }
-        toast(message)
+        if (!silent) toast(message)
         reject(error)
       })
   })
 }
-
 export default request

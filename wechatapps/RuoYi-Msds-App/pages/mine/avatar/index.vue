@@ -48,6 +48,7 @@
   import config from '@/config'
   import store from "@/store"
   import { uploadAvatar } from "@/api/system/user"
+  import { requireLoginPage } from '@/utils/guard'
   
   const baseUrl = config.baseUrl
 	let sysInfo = uni.getSystemInfoSync()
@@ -104,6 +105,12 @@
 				qualityWidth: DRAW_IMAGE_W,
 				innerAspectRadio: DRAFG_MOVE_RATIO
 			}
+		},
+		/**
+		 * 生命周期函数--监听页面加载
+		 */
+		onLoad: function () {
+			if (!requireLoginPage('修改头像')) return;
 		},
 		/**
 		 * 生命周期函数--监听页面初次渲染完成

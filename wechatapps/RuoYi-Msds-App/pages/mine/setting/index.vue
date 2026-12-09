@@ -21,7 +21,7 @@
         </view>
         <view class="user-info">
           <view class="user-name">{{ userInfo.nickName || '管理员' }}</view>
-          <view class="user-email">{{ userInfo.email || 'admin@msds.com' }}</view>
+          <view class="user-email" v-if="userInfo.email">{{ userInfo.email }}</view>
         </view>
         <uni-icons type="right" color="#c7c7cc" size="14"></uni-icons>
       </view>
@@ -29,28 +29,6 @@
       <!-- 通用设置 -->
       <view class="settings-group-title">通用</view>
       <view class="settings-group">
-        <view class="settings-item">
-          <view class="settings-icon" style="background-color: #007AFF;">
-            <uni-icons type="notification-filled" color="#ffffff" size="18"></uni-icons>
-          </view>
-          <view class="settings-info">
-            <view class="settings-title">通知</view>
-            <view class="settings-subtitle">推送通知和提醒</view>
-          </view>
-          <u-switch v-model="settings.notification" active-color="#34c759" size="20"></u-switch>
-        </view>
-        
-        <view class="settings-item">
-          <view class="settings-icon" style="background-color: #34C759;">
-            <uni-icons type="download-filled" color="#ffffff" size="18"></uni-icons>
-          </view>
-          <view class="settings-info">
-            <view class="settings-title">自动下载</view>
-            <view class="settings-subtitle">WiFi环境下自动下载更新</view>
-          </view>
-          <u-switch v-model="settings.autoDownload" active-color="#34c759" size="20"></u-switch>
-        </view>
-        
         <view class="settings-item" @click="handleLanguage">
           <view class="settings-icon" style="background-color: #FF9500;">
             <uni-icons type="more-filled" color="#ffffff" size="18"></uni-icons> <!-- language icon substitute -->
@@ -63,77 +41,16 @@
         </view>
       </view>
 
-      <!-- 网络设置 -->
-      <view class="settings-group-title">网络</view>
-      <view class="settings-group">
-        <view class="settings-item" @click="handleAutoDetect">
-          <view class="settings-icon" style="background-color: #0A84FF;">
-            <uni-icons type="refresh" color="#ffffff" size="18"></uni-icons>
-          </view>
-          <view class="settings-info">
-            <view class="settings-title">自动探测最佳地址</view>
-            <view class="settings-subtitle">清除当前地址并重新探测</view>
-          </view>
-          <uni-icons type="right" color="#c7c7cc" size="14"></uni-icons>
-        </view>
-
-        <view class="settings-item">
-          <view class="settings-icon" style="background-color: #34C759;">
-            <uni-icons type="paperplane" color="#ffffff" size="18"></uni-icons>
-          </view>
-          <view class="settings-info">
-            <view class="settings-title">当前后端地址</view>
-            <view class="settings-subtitle">{{ currentUrl || '未设置' }}</view>
-          </view>
-        </view>
-
-        <view class="settings-item" v-for="url in envList" :key="url" @click="handleChooseBaseUrl(url)">
-          <view class="settings-icon" style="background-color: #8E8E93;">
-            <uni-icons type="link" color="#ffffff" size="18"></uni-icons>
-          </view>
-          <view class="settings-info">
-            <view class="settings-title">{{ url }}</view>
-          </view>
-          <view class="settings-value" v-if="currentUrl === url">已选择</view>
-          <uni-icons :type="currentUrl === url ? 'checkmarkempty' : 'right'" color="#c7c7cc" size="14"></uni-icons>
-        </view>
-
-        <view class="settings-item">
-          <view class="settings-icon" style="background-color: #FF9F0A;">
-            <uni-icons type="compose" color="#ffffff" size="18"></uni-icons>
-          </view>
-          <view class="settings-info">
-            <view class="settings-title">自定义后端地址</view>
-            <view class="settings-subtitle">示例: http://192.168.1.215:18081</view>
-          </view>
-        </view>
-        <view class="custom-row">
-          <uni-easyinput v-model="customUrl" placeholder="输入完整地址" :clearable="true"></uni-easyinput>
-          <u-button type="primary" size="mini" @click="handleSetCustomUrl">设置并测试</u-button>
-        </view>
-      </view>
-
       <!-- 数据管理 -->
       <view class="settings-group-title">数据管理</view>
       <view class="settings-group">
-        <view class="settings-item">
-          <view class="settings-icon" style="background-color: #5856D6;">
-            <uni-icons type="cloud-upload-filled" color="#ffffff" size="18"></uni-icons>
-          </view>
-          <view class="settings-info">
-            <view class="settings-title">云同步</view>
-            <view class="settings-subtitle">同步收藏和搜索历史</view>
-          </view>
-          <u-switch v-model="settings.cloudSync" active-color="#34c759" size="20"></u-switch>
-        </view>
-        
         <view class="settings-item" @click="handleCleanTmp">
           <view class="settings-icon" style="background-color: #32D74B;">
             <uni-icons type="trash-filled" color="#ffffff" size="18"></uni-icons>
           </view>
           <view class="settings-info">
             <view class="settings-title">缓存管理</view>
-            <view class="settings-subtitle">已使用 128MB</view>
+            <view class="settings-subtitle">已使用 {{ cacheSizeText }}</view>
           </view>
           <uni-icons type="right" color="#c7c7cc" size="14"></uni-icons>
         </view>
@@ -153,17 +70,6 @@
       <!-- 安全设置 -->
       <view class="settings-group-title">安全</view>
       <view class="settings-group">
-        <view class="settings-item">
-          <view class="settings-icon" style="background-color: #FF3B30;">
-            <uni-icons type="locked-filled" color="#ffffff" size="18"></uni-icons>
-          </view>
-          <view class="settings-info">
-            <view class="settings-title">安全验证</view>
-            <view class="settings-subtitle">Face ID / Touch ID</view>
-          </view>
-          <u-switch v-model="settings.securityVerification" active-color="#34c759" size="20"></u-switch>
-        </view>
-        
         <view class="settings-item" @click="handleToPwd">
           <view class="settings-icon" style="background-color: #8E8E93;">
             <uni-icons type="auth-filled" color="#ffffff" size="18"></uni-icons>
@@ -183,18 +89,8 @@
             <uni-icons type="info-filled" color="#ffffff" size="18"></uni-icons>
           </view>
           <view class="settings-info">
-            <view class="settings-title">关于 MSDS</view>
-            <view class="settings-subtitle">版本 1.0.0</view>
-          </view>
-          <uni-icons type="right" color="#c7c7cc" size="14"></uni-icons>
-        </view>
-
-        <view class="settings-item" @click="handleRateApp">
-          <view class="settings-icon" style="background-color: #34C759;">
-            <uni-icons type="star-filled" color="#ffffff" size="18"></uni-icons>
-          </view>
-          <view class="settings-info">
-            <view class="settings-title">评价应用</view>
+            <view class="settings-title">关于试剂簿</view>
+            <view class="settings-subtitle">版本 1.2.0</view>
           </view>
           <uni-icons type="right" color="#c7c7cc" size="14"></uni-icons>
         </view>
@@ -238,7 +134,7 @@
       </view>
       
       <view class="version-info">
-        © 2025 MSDS Management System. All rights reserved.
+        试剂簿 · 化学品安全技术说明书查询工具
       </view>
     </view>
   </view>
@@ -246,29 +142,18 @@
 
 <script>
   import { mapGetters } from 'vuex'
-  import cfg from '@/config'
-  
+
   export default {
     computed: {
       ...mapGetters(['userInfo'])
     },
     data() {
       return {
-        settings: {
-          notification: true,
-          autoDownload: false,
-          cloudSync: true,
-          securityVerification: false
-        },
-        envList: [],
-        currentUrl: '',
-        customUrl: ''
+        cacheSizeText: '0KB'
       }
     },
     onShow() {
-      this.envList = (cfg.baseUrlList || []).slice()
-      const cached = uni.getStorageSync('baseUrl')
-      this.currentUrl = cached || cfg.baseUrl || (this.envList[0] || '')
+      this.refreshCacheSize()
     },
     methods: {
       handleUserProfile() {
@@ -284,79 +169,91 @@
         this.$tab.navigateTo('/pages/mine/pwd/index')
       },
       handleToUpgrade() {
-        this.$modal.showToast('当前已是最新版本')
+        this.$tab.navigateTo('/pages/mine/about/index')
+      },
+      refreshCacheSize() {
+        try {
+          const info = uni.getStorageInfoSync()
+          const kb = info.currentSize || 0
+          this.cacheSizeText = kb >= 1024 ? (kb / 1024).toFixed(1) + 'MB' : kb + 'KB'
+        } catch (e) {
+          this.cacheSizeText = '0KB'
+        }
       },
       handleCleanTmp() {
-        this.$modal.confirm('确定清理缓存吗？').then(() => {
-          this.$modal.msgSuccess('清理成功')
+        this.$modal.confirm('确定清理缓存吗？收藏、浏览历史与登录状态不会被清除。').then(() => {
+          try {
+            const keepKeys = ['App-Token', 'MSDS_FAVORITES', 'MSDS_HISTORY', 'baseUrl']
+            const info = uni.getStorageInfoSync()
+            ;(info.keys || []).forEach(k => {
+              if (keepKeys.indexOf(k) === -1) uni.removeStorageSync(k)
+            })
+            this.refreshCacheSize()
+            this.$modal.msgSuccess('缓存已清理')
+          } catch (e) {
+            this.$modal.msgError('清理失败，请重试')
+          }
         })
       },
       handleDataExport() {
-        this.$modal.confirm('确定要导出所有收藏和历史记录吗？').then(() => {
-          // 模拟导出过程
-          this.$modal.loading("正在导出...")
-          setTimeout(() => {
-            this.$modal.closeLoading()
-            this.$modal.msgSuccess('导出成功，文件已保存至手机存储')
-          }, 1500)
+        const favorites = uni.getStorageSync('MSDS_FAVORITES') || []
+        const history = uni.getStorageSync('MSDS_HISTORY') || []
+        if (!favorites.length && !history.length) {
+          this.$modal.showToast('暂无收藏或浏览记录可导出')
+          return
+        }
+        const pad = n => String(n).padStart(2, '0')
+        const now = new Date()
+        const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`
+        const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        let body = `<h2>试剂簿 · 我的数据导出</h2><p>导出时间：${now.toLocaleString()}</p>`
+        body += `<h3>我的收藏（${favorites.length} 条）</h3><ol>`
+        favorites.forEach(f => {
+          body += `<li>${esc(f.name)}${f.cas ? ' [' + esc(f.cas) + ']' : ''}${f.englishName ? '（' + esc(f.englishName) + '）' : ''}</li>`
         })
-      },
-      handleRateApp() {
-        this.$modal.showToast('感谢您的支持！')
+        body += `</ol><h3>浏览历史（${history.length} 条）</h3><ol>`
+        history.forEach(h => {
+          body += `<li>${esc(h.title)}　${esc(h.date || '')} ${esc(h.time || '')}（浏览 ${h.count || 1} 次）</li>`
+        })
+        body += '</ol>'
+        const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"></head><body>${body}</body></html>`
+        const filePath = `${wx.env.USER_DATA_PATH}/试剂簿-我的数据-${stamp}.doc`
+        const fs = uni.getFileSystemManager()
+        this.$modal.loading('正在生成文件...')
+        fs.writeFile({
+          filePath,
+          data: html,
+          encoding: 'utf8',
+          success: () => {
+            this.$modal.closeLoading()
+            uni.openDocument({
+              filePath,
+              fileType: 'doc',
+              showMenu: true,
+              fail: () => {
+                uni.setClipboardData({
+                  data: body.replace(/<[^>]+>/g, ''),
+                  success: () => this.$modal.msgSuccess('文件打开失败，内容已复制到剪贴板')
+                })
+              }
+            })
+          },
+          fail: () => {
+            this.$modal.closeLoading()
+            this.$modal.msgError('导出失败，请重试')
+          }
+        })
       },
       handleHelpFeedback() {
         this.$tab.navigateTo('/pages/mine/help/index')
       },
-      handleAutoDetect() {
-        uni.removeStorageSync('baseUrl')
-        cfg.baseUrl = ''
-        this.currentUrl = ''
-        this.$modal.msgSuccess('已清除，下一次请求将自动探测')
-      },
-      handleChooseBaseUrl(url) {
-        cfg.baseUrl = url
-        uni.setStorageSync('baseUrl', url)
-        this.currentUrl = url
-        this.$modal.msgSuccess('已切换到指定地址')
-      },
-      handleSetCustomUrl() {
-        const normalize = (u) => (u && u.startsWith('http')) ? u : (u ? 'http://' + u : '')
-        const candidate = normalize(this.customUrl || '')
-        if (!candidate) {
-          this.$modal.msgError('请输入地址')
-          return
-        }
-        this.$modal.loading('正在测试...')
-        uni.request({
-          method: 'get',
-          timeout: 1500,
-          url: candidate + '/captchaImage',
-          header: { isToken: false },
-          dataType: 'json'
-        }).then(r => {
-          this.$modal.closeLoading()
-          const [, res] = r
-          if (res && res.statusCode === 200) {
-            cfg.baseUrl = candidate
-            uni.setStorageSync('baseUrl', candidate)
-            this.currentUrl = candidate
-            this.$modal.msgSuccess('已设置并通过连通性测试')
-          } else {
-            this.$modal.msgError('测试失败，请检查服务可用性')
-          }
-        }).catch(() => {
-          this.$modal.closeLoading()
-          this.$modal.msgError('测试失败，请检查网络或地址')
-        })
-      },
       handleClearAllData() {
-        this.$modal.confirm('此操作将清除所有本地数据且不可恢复，确定继续吗？').then(() => {
-           this.$modal.loading("正在清除...")
-           setTimeout(() => {
-             this.$modal.closeLoading()
-             this.$modal.msgSuccess('所有数据已清除')
-             // 可以选择重置设置或退出登录
-           }, 1500)
+        this.$modal.confirm('此操作将清除本机全部收藏、浏览历史与登录状态，且不可恢复，确定继续吗？').then(() => {
+          uni.clearStorageSync()
+          this.$modal.msgSuccess('已清除全部本地数据')
+          setTimeout(() => {
+            this.$tab.reLaunch('/pages/login')
+          }, 800)
         })
       },
       handleLogout() {
@@ -385,12 +282,9 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background-image: url('https://images.unsplash.com/photo-1579546929518-9e396f3cc809?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxleHBsb3JlLWZlZWR8MXx8fGVufDB8fHx8&w=1000&q=80');
-    background-size: cover;
-    background-position: center;
-    opacity: 0.2;
+    background: linear-gradient(180deg, #EFEAE0 0%, #f5f5f7 55%);
+    opacity: 0.6;
     z-index: 0;
-    filter: saturate(1.2) brightness(1.1);
     pointer-events: none;
     animation: subtle-move 30s infinite alternate ease-in-out;
   }

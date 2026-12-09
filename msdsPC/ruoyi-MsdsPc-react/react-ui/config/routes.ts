@@ -200,27 +200,8 @@ export default [
         component: './Msds/Suggestion',
         icon: 'profile',
       },
-      // 新增：会员订阅与续费管理
-      {
-        name: '会员管理',
-        path: '/msds/subscription',
-        component: './Msds/Subscription',
-        icon: 'money',
-      },
-      // 新增：会员套餐与价格维护（支付金额以套餐表为准）
-      {
-        name: '套餐管理',
-        path: '/msds/plan',
-        component: './Msds/Plan',
-        icon: 'tags',
-      },
-      // 新增：会员支付订单与退款
-      {
-        name: '支付订单',
-        path: '/msds/payment',
-        component: './Msds/Payment',
-        icon: 'shopping-cart',
-      },
+      // 会员订阅 / 套餐 / 支付订单已重组为一级目录「会员与套餐管理」，
+      // 路由见下方 /member 分组（必须与后端 sys_menu 下发的 path 拼接一致）
       // 新增：MSDS 预览页面路由
       {
         name: 'MSDS预览',
@@ -303,6 +284,41 @@ export default [
         path: '/label/supplier',
         component: './Msds/LabelSupplier',
         icon: 'build',
+      },
+    ]
+  },
+  {
+    // 会员与套餐管理（一级目录）：会员订阅 / 套餐 / 支付订单
+    // 路径必须与后端 sys_menu 下发的 path 拼接结果一致，
+    // 否则菜单点击后匹配不到路由（历史踩坑：菜单有子菜单会被当目录渲染 → 404）
+    name: 'member',
+    path: '/member',
+    icon: 'crown',
+    routes: [
+      {
+        path: '/member',
+        redirect: '/member/subscription',
+      },
+      // 会员订阅与续费管理
+      {
+        name: '会员管理',
+        path: '/member/subscription',
+        component: './Msds/Subscription',
+        icon: 'money',
+      },
+      // 会员套餐与价格维护（支付金额以套餐表为准）
+      {
+        name: '套餐管理',
+        path: '/member/plan',
+        component: './Msds/Plan',
+        icon: 'tags',
+      },
+      // 会员支付订单与退款
+      {
+        name: '支付订单',
+        path: '/member/payment',
+        component: './Msds/Payment',
+        icon: 'shopping-cart',
       },
     ]
   },

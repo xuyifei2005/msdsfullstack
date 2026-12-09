@@ -1,0 +1,18 @@
+$ErrorActionPreference = 'Stop'
+$body = Get-Content -Raw -Encoding UTF8 'D:\XUYIFEI\XUPROJECTS\msdsfullstack\aboutproject\msdsdatabases\.tmp_login_payload.json'
+$login = Invoke-RestMethod -Uri 'http://localhost:18081/login' -Method Post -ContentType 'application/json' -Body $body
+if ($login.code -ne 200) { Write-Output ("LOGIN_FAIL code=" + $login.code + " msg=" + $login.msg); exit 1 }
+$token = $login.token
+Write-Output "LOGIN_OK"
+$headers = @{ Authorization = "Bearer $token" }
+$routers = Invoke-RestMethod -Uri 'http://localhost:18081/getRouters' -Method Get -Headers $headers
+if ($routers.code -ne 200) { Write-Output ("ROUTERS_FAIL code=" + $routers.code); exit 1 }
+function Walk($items, $depth) {
+  foreach ($m in $items) {
+    $line = ('  ' * $depth) + ("[{0}] name={1} path={2} component={3} title={4} children={5}" -f $m.menuType, $m.name, $m.path, $m.component, $m.meta.title, ($m.children.Count))
+    Write-Output $line
+    if ($m.children -and $m.children.Count -gt 0) { Walk $m.children ($depth + 1) }
+  }
+}
+Write-Output "--- ROUTERS ---"
+Walk $routers.data 0

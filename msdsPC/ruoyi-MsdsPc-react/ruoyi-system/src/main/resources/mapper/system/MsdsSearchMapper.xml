@@ -11,6 +11,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="productName"          column="product_name"          />
         <result property="productAlias"         column="product_alias"         />
         <result property="productEnglishName"   column="product_english_name"   />
+        <result property="molecularFormula"     column="molecular_formula"     />
+        <result property="molecularWeight"      column="molecular_weight"      />
+        <result property="unNumber"             column="un_number"             />
+        <result property="dangerousGoodsNumber" column="dangerous_goods_number" />
         <result property="categoryId"           column="category_id"           />
         <result property="companyName"          column="company_name"          />
         <result property="companyAddress"       column="company_address"       />
@@ -38,6 +42,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     
     <sql id="selectMsdsMainVo">
         select m.id, m.cas_number, m.msds_code, m.product_name, m.product_alias, m.product_english_name,
+            m.molecular_formula, m.molecular_weight, m.un_number, m.dangerous_goods_number,
             m.category_id, m.company_name, m.company_address, m.zip_code, m.fax_number, m.contact_phone,
             m.email, m.emergency_phone, m.recommended_usage, m.restricted_usage, m.version,
             m.revision_date, m.effective_date, m.status, m.approver, m.approval_date,
@@ -48,6 +53,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <!-- 检索结果专用：关联文档真实统计（查看/下载/收藏次数，无记录为 0） -->
     <sql id="selectMsdsMainWithStatsVo">
         select m.id, m.cas_number, m.msds_code, m.product_name, m.product_alias, m.product_english_name,
+            m.molecular_formula, m.molecular_weight, m.un_number, m.dangerous_goods_number,
             m.category_id, m.company_name, m.company_address, m.zip_code, m.fax_number, m.contact_phone,
             m.email, m.emergency_phone, m.recommended_usage, m.restricted_usage, m.version,
             m.revision_date, m.effective_date, m.status, m.approver, m.approval_date,
@@ -143,24 +149,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         order by length(m.product_name) asc, m.id asc
     </select>
     
-    <!-- 分子式检索：分子式存放在成分表(msds_component.molecular_formula)，需关联主表 -->
+    <!--
+        分子式检索：分子式已冗余到主表 msds_main.molecular_formula
+        （由 msds_physical_chemical / msds_component 回填，覆盖 2918/3138 篇），
+        直接查主表即可，不必 join 成分表（成分表仅 280 行有分子式）。
+    -->
     <select id="searchByFormula" resultMap="MsdsMainResult">
-        select distinct
-            m.id, m.cas_number, m.msds_code, m.product_name, m.product_alias, m.product_english_name,
-            m.category_id, m.company_name, m.company_address, m.zip_code, m.fax_number, m.contact_phone,
-            m.email, m.emergency_phone, m.recommended_usage, m.restricted_usage, m.version,
-            m.revision_date, m.effective_date, m.status, m.approver, m.approval_date,
-            m.is_active, m.create_time, m.update_time, m.remark,
-            coalesce(s.view_count, 0) as viewCount,
-            coalesce(s.download_count, 0) as downloadCount,
-            coalesce(s.favorite_count, 0) as favoriteCount
-        from msds_main m
-        inner join msds_component c on c.msds_id = m.id
-        left join msds_document_statistics s on s.msds_id = m.id
+        <include refid="selectMsdsMainWithStatsVo"/>
         where m.is_active = 1
-        and c.molecular_formula is not null
-        and c.molecular_formula &lt;&gt; ''
-        and c.molecular_formula like concat('%', #{formula}, '%')
+        and m.molecular_formula is not null
+        and m.molecular_formula &lt;&gt; ''
+        and m.molecular_formula like concat('%', #{formula}, '%')
         order by length(m.product_name) asc, m.id asc
     </select>
     

@@ -1,0 +1,15 @@
+$deadline = (Get-Date).AddSeconds(280)
+$done = $false
+while ((Get-Date) -lt $deadline) {
+  $log = (docker logs --since 12m msdsfrontend 2>&1 | Out-String)
+  $idx = $log.LastIndexOf('Setting up frontend development environment')
+  $after = if ($idx -ge 0) { $log.Substring($idx) } else { $log }
+  if ($after -match 'Compiled in') { $done = $true; break }
+  Start-Sleep -Seconds 10
+}
+if ($done) { Write-Output 'COMPILED_OK' } else { Write-Output 'COMPILE_TIMEOUT' }
+Write-Output '--- umi.js route check ---'
+$umi = (docker exec msdsfrontend sh -c "curl -s http://localhost:8000/umi.js" | Out-String)
+foreach ($p in @('/member/subscription','/member/plan','/member/payment','/label/workbench','/msds/main')) {
+  if ($umi -match [regex]::Escape($p)) { Write-Output ("FOUND " + $p) } else { Write-Output ("MISSING " + $p) }
+}

@@ -1,0 +1,13 @@
+docker restart msdsfrontend | Out-Null
+$deadline = (Get-Date).AddSeconds(220)
+$done = $false
+while ((Get-Date) -lt $deadline) {
+  Start-Sleep -Seconds 10
+  $log = (docker logs --since 4m msdsfrontend 2>&1 | Out-String)
+  if ($log -match 'Compiled in') { $done = $true; break }
+}
+if ($done) { Write-Output 'COMPILED_OK' } else { Write-Output 'COMPILE_TIMEOUT' }
+Write-Output '--- bundle check ---'
+$umi = (docker exec msdsfrontend sh -c "curl -s http://localhost:8000/umi.js" | Out-String)
+if ($umi -match '/member/subscription') { Write-Output 'BUNDLE_HAS_MEMBER' } else { Write-Output 'BUNDLE_MISSING_MEMBER' }
+if ($umi -match '/label/workbench') { Write-Output 'BUNDLE_HAS_LABEL' }
