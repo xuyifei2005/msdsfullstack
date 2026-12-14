@@ -1,9 +1,9 @@
 {
     "name" : "试剂簿",
-    "appid" : "__UNI__25A9D80",
+    "appid" : "__UNI__EEFCBCD",
     "description" : "",
-    "versionName" : "1.2.0",
-    "versionCode" : "100",
+    "versionName" : "1.2.1",
+    "versionCode" : "101",
     "transformPx" : false,
     "sassImplementationName" : "node-sass",
     "app-plus" : {
@@ -52,6 +52,7 @@
         "optimization" : {
             "subPackages" : true
         },
+        "lazyCodeLoading" : "requiredComponents",
         "usingComponents" : true,
         "unipush" : {
             "enable" : false
