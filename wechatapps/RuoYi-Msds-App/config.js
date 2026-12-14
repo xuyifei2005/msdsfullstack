@@ -12,33 +12,37 @@ isH5Production = process.env.NODE_ENV === 'production'
 //   微信后台合法域名只校验域名（https://aqzk.cn），不校验路径，加前缀无需改白名单。
 const PROD_BASE_URL = 'https://aqzk.cn/prod-api'
 
-// 小程序「发行」编译时 NODE_ENV = production，「运行」调试时为 development。
-// 若发现正式包仍连局域网地址，先打印 process.env.NODE_ENV 核实，再改这里。
-const isProd = process.env.NODE_ENV === 'production'
+// ===== 强制线上开关（关键，勿随意改）=====
+// true  = 所有环境一律走 PROD_BASE_URL：小程序开发版/体验版/正式版 + H5。
+//         不再依赖 NODE_ENV / envVersion 等隐式判断，彻底杜绝「发布包因环境判断失误
+//         回退到局域网地址」导致的线上「后端接口连接异常」。请保持 true。
+// false = 仅在需要连本机局域网后端调试时临时改为 false，并按需调整下方 DEV_BASE_URL_LIST。
+const FORCE_PROD = true
+
+// 本地调试候选地址（仅 FORCE_PROD = false 时生效）
+const DEV_BASE_URL_LIST = [
+  'http://192.168.0.114:18081', // 手机真机同 Wi-Fi（宿主机 18081 -> 容器 8080）
+  'http://localhost:18081',     // PC 模拟器 / 微信开发者工具
+  'http://192.168.0.114:180/prod-api' // Nginx 统一入口备用
+]
+
+// 锁定地址：非空时 request.js 会跳过所有探测直接使用。
+// 小程序端 FORCE_PROD=true 时恒为线上地址；H5 生产沿用同源相对路径（Nginx 代理）。
+const LOCKED_BASE_URL = FORCE_PROD ? PROD_BASE_URL : ''
 
 // 应用全局配置
 module.exports = {
-  // 正式包只保留生产域名，禁止把内网地址打进发行版本
-  baseUrlList: (isH5Production || isProd) ? [PROD_BASE_URL] : [
-    // ① 手机真机调试（手机与电脑同一 Wi-Fi）→ 走电脑局域网 IP
-    //    18081 = 宿主机端口 -> msdsbackend 容器 8080（docker-compose 已发布 0.0.0.0）
-    //    注意：局域网 IP 随网络变化，2026-12-09 实测电脑 WLAN 为 192.168.0.114；
-    //    换网络后用 ipconfig 查新 IPv4 同步此处，或直接用体验版/正式版（走 PROD_BASE_URL，不依赖局域网）。
-    'http://192.168.0.114:18081',
-    // ② PC 端微信开发者工具 / 模拟器（本机回环）
-    'http://localhost:18081',
-    // ③ Nginx 统一入口备用（宿主机 180 -> 容器 80，/prod-api 反代后端）
-    'http://192.168.0.114:180/prod-api'
-  ],
-  // 非空时 request.js 不再探测，直接用该地址（正式版必走这一支）
-  baseUrl: isH5Production ? '/prod-api' : (isProd ? PROD_BASE_URL : ''),
+  // 候选列表：FORCE_PROD=true 时只有线上地址，绝不回退局域网
+  baseUrlList: FORCE_PROD ? [PROD_BASE_URL] : DEV_BASE_URL_LIST,
+  // 锁定地址：小程序非空直连线上；H5 生产使用同源 /prod-api
+  baseUrl: isH5Production ? '/prod-api' : LOCKED_BASE_URL,
 
   // 应用信息
   appInfo: {
     // 应用名称
     name: "试剂簿",
-    // 应用版本
-    version: "1.2.0",
+    // 应用版本（与 manifest.json versionName 保持一致，便于「关于我们」页展示）
+    version: "1.2.1",
     // 会员/付费入口总开关（首版提审关闭）：
     // 个人主体无法开通微信支付，且后端无兑换码闭环；关闭后隐藏首页/我的/检索页全部会员、续费入口与配额营销条，
     // 小程序以「免费查询工具」定位过审。待企业主体+微信支付/虚拟支付资质就绪后改为 true 并重新发版。

@@ -41,6 +41,43 @@
         </view>
       </view>
 
+      <!-- 网络诊断 -->
+      <view class="settings-group-title">网络诊断</view>
+      <view class="settings-group">
+        <view class="settings-item" @click="handleNetworkDiag">
+          <view class="settings-icon" style="background-color: #007AFF;">
+            <uni-icons type="wifi" color="#ffffff" size="18"></uni-icons>
+          </view>
+          <view class="settings-info">
+            <view class="settings-title">当前后端地址</view>
+            <view class="settings-subtitle api-url">{{ apiBaseUrl || '未获取' }}</view>
+          </view>
+          <uni-icons type="right" color="#c7c7cc" size="14"></uni-icons>
+        </view>
+
+        <view class="settings-item" @click="handleTestApi">
+          <view class="settings-icon" style="background-color: #34C759;">
+            <uni-icons type="checkmarkempty" color="#ffffff" size="18"></uni-icons>
+          </view>
+          <view class="settings-info">
+            <view class="settings-title">测试接口连通性</view>
+            <view class="settings-subtitle">点击实测后端是否可达</view>
+          </view>
+          <uni-icons type="right" color="#c7c7cc" size="14"></uni-icons>
+        </view>
+
+        <view class="settings-item" @click="handleResetApiCache">
+          <view class="settings-icon" style="background-color: #FF9500;">
+            <uni-icons type="reload" color="#ffffff" size="18"></uni-icons>
+          </view>
+          <view class="settings-info">
+            <view class="settings-title">重置后端地址缓存</view>
+            <view class="settings-subtitle">清除旧地址缓存并重新加载</view>
+          </view>
+          <uni-icons type="right" color="#c7c7cc" size="14"></uni-icons>
+        </view>
+      </view>
+
       <!-- 数据管理 -->
       <view class="settings-group-title">数据管理</view>
       <view class="settings-group">
@@ -142,6 +179,7 @@
 
 <script>
   import { mapGetters } from 'vuex'
+  import cfg from '@/config'
 
   export default {
     computed: {
@@ -149,13 +187,64 @@
     },
     data() {
       return {
-        cacheSizeText: '0KB'
+        cacheSizeText: '0KB',
+        apiBaseUrl: ''
       }
     },
     onShow() {
       this.refreshCacheSize()
+      this.refreshApiBaseUrl()
     },
     methods: {
+      refreshApiBaseUrl() {
+        // 显示 request.js 实际使用的地址：storage 缓存优先，其次 config 锁定值
+        let url = ''
+        try { url = uni.getStorageSync('baseUrl') || '' } catch (e) {}
+        this.apiBaseUrl = url || (cfg && cfg.baseUrl) || '(自动探测中)'
+      },
+      handleNetworkDiag() {
+        const cached = (() => { try { return uni.getStorageSync('baseUrl') || '' } catch (e) { return '' } })()
+        const ended = this.apiBaseUrl
+        uni.showModal({
+          title: '当前后端地址',
+          content: '实际使用：' + ended + '\n本地缓存：' + (cached || '无') + '\n配置锁定：' + ((cfg && cfg.baseUrl) || '空(自动探测)'),
+          showCancel: false,
+          confirmText: '知道了'
+        })
+      },
+      handleTestApi() {
+        const base = this.apiBaseUrl && this.apiBaseUrl !== '(自动探测中)' ? this.apiBaseUrl : ((cfg && cfg.baseUrl) || 'https://aqzk.cn/prod-api')
+        uni.showLoading({ title: '测试中...' })
+        uni.request({
+          url: base.replace(/\/$/, '') + '/captchaImage',
+          method: 'GET',
+          timeout: 10000,
+          header: { isToken: false },
+          success: (res) => {
+            uni.hideLoading()
+            if (res.statusCode === 200) {
+              this.$modal.msgSuccess('连接正常（HTTP 200）')
+            } else {
+              this.$modal.msgError('响应异常（HTTP ' + res.statusCode + '）')
+            }
+          },
+          fail: (err) => {
+            uni.hideLoading()
+            this.$modal.msgError('连接失败：' + (err.errMsg || '未知错误'))
+          }
+        })
+      },
+      handleResetApiCache() {
+        this.$modal.confirm('清除本地缓存的后端地址，按最新配置重新加载？（不影响登录状态与收藏）').then(() => {
+          try {
+            uni.removeStorageSync('baseUrl')
+            this.refreshApiBaseUrl()
+            this.$modal.msgSuccess('已重置为：' + this.apiBaseUrl)
+          } catch (e) {
+            this.$modal.msgError('重置失败')
+          }
+        })
+      },
       handleUserProfile() {
         this.$tab.navigateTo('/pages/mine/info/index')
       },
@@ -449,6 +538,12 @@
   .settings-subtitle {
     font-size: 14px;
     color: #6e6e73;
+  }
+
+  .settings-subtitle.api-url {
+    font-size: 13px;
+    word-break: break-all;
+    line-height: 1.4;
   }
 
   .settings-value {
