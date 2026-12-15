@@ -656,7 +656,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ open, onOpenChange, onSuccess
           style={{ padding: '20px' }}
         >
           <p className="ant-upload-drag-icon">
-            <InboxOutlined style={{ fontSize: '48px', color: '#1890ff' }} />
+            <InboxOutlined style={{ fontSize: '48px', color: '#0958d9' }} />
           </p>
           <p className="ant-upload-text">点击或拖拽文件到此区域上传</p>
           <p className="ant-upload-hint">
@@ -777,7 +777,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ open, onOpenChange, onSuccess
                       <div>成功：{summary.successCount}</div>
                       <div>重复（未覆盖）：{summary.duplicateCount}</div>
                       <div>失败：{summary.failureCount}</div>
-                      {hasMismatch && <div style={{ color: '#ff4d4f' }}>未归类：{summary.missingCount}</div>}
+                      {hasMismatch && <div style={{ color: '#cf1322' }}>未归类：{summary.missingCount}</div>}
                     </div>
                   }
                   type={hasMismatch || summary.failureCount > 0 ? 'warning' : 'success'}
@@ -891,7 +891,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ open, onOpenChange, onSuccess
                       renderItem={(error: any, index: number) => (
                         <List.Item>
                           <Space direction="vertical" style={{ width: '100%' }}>
-                            <Text strong style={{ color: '#ff4d4f' }}>
+                            <Text strong style={{ color: '#cf1322' }}>
                               第{error.row}行，第{error.column}列：{error.field}
                             </Text>
                             <Text>{error.message}</Text>
@@ -933,7 +933,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ open, onOpenChange, onSuccess
                           dataIndex: 'dbField',
                           width: 200,
                           render: (text, record) => (
-                            <span style={{ color: record.status === 'success' ? '#52c41a' : '#ff4d4f' }}>
+                            <span style={{ color: record.status === 'success' ? '#237804' : '#cf1322' }}>
                               {text || '未匹配'}
                             </span>
                           ),
@@ -997,23 +997,23 @@ const ImportModal: React.FC<ImportModalProps> = ({ open, onOpenChange, onSuccess
                   ellipsis: true,
                   render: (text, record) => {
                     if (!text || text.trim() === '') {
-                      return <span style={{ color: '#ff4d4f', fontStyle: 'italic' }}>未解析到</span>;
+                      return <span style={{ color: '#cf1322', fontStyle: 'italic' }}>未解析到</span>;
                     }
                     return (
                       <Tooltip title={text}>
                         <span 
                           style={{ 
-                            color: '#1890ff', 
+                            color: '#0958d9', 
                             fontWeight: 'bold',
                             cursor: 'pointer',
                             textDecoration: 'none'
                           }}
                           onMouseEnter={(e) => {
-                            (e.target as HTMLElement).style.color = '#40a9ff';
+                            (e.target as HTMLElement).style.color = '#096dd9';
                             (e.target as HTMLElement).style.textDecoration = 'underline';
                           }}
                           onMouseLeave={(e) => {
-                            (e.target as HTMLElement).style.color = '#1890ff';
+                            (e.target as HTMLElement).style.color = '#0958d9';
                             (e.target as HTMLElement).style.textDecoration = 'none';
                           }}
                           onClick={() => {
@@ -1033,7 +1033,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ open, onOpenChange, onSuccess
                   ellipsis: true,
                   render: (text) => {
                     if (!text || text.trim() === '') {
-                      return <span style={{ color: '#d9d9d9', fontStyle: 'italic' }}>-</span>;
+                      return <span style={{ color: '#64748b', fontStyle: 'italic' }}>-</span>;
                     }
                     return (
                       <Tooltip title={text}>
@@ -1048,7 +1048,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ open, onOpenChange, onSuccess
                   width: 120,
                   render: (text) => {
                     if (!text || text.trim() === '') {
-                      return <span style={{ color: '#d9d9d9', fontStyle: 'italic' }}>-</span>;
+                      return <span style={{ color: '#64748b', fontStyle: 'italic' }}>-</span>;
                     }
                     return <span style={{ fontFamily: 'monospace' }}>{text}</span>;
                   },
@@ -1060,7 +1060,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ open, onOpenChange, onSuccess
                   ellipsis: true,
                   render: (text) => {
                     if (!text || text.trim() === '') {
-                      return <span style={{ color: '#ff4d4f', fontStyle: 'italic' }}>未解析到</span>;
+                      return <span style={{ color: '#cf1322', fontStyle: 'italic' }}>未解析到</span>;
                     }
                     return (
                       <Tooltip title={text}>
@@ -1075,7 +1075,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ open, onOpenChange, onSuccess
                   width: 80,
                   render: (text) => {
                     if (!text || text.trim() === '') {
-                      return <span style={{ color: '#d9d9d9', fontStyle: 'italic' }}>-</span>;
+                      return <span style={{ color: '#64748b', fontStyle: 'italic' }}>-</span>;
                     }
                     return <span style={{ fontFamily: 'monospace' }}>{text}</span>;
                   },

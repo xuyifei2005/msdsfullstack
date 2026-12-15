@@ -226,7 +226,7 @@ const AuditStatisticsPage: React.FC = () => {
                 title="总操作数"
                 value={auditStats?.totalLogs || 0}
                 prefix={<FileTextOutlined />}
-                valueStyle={{ color: '#1890ff' }}
+                valueStyle={{ color: '#0958d9' }}
               />
             </Card>
           </Col>
@@ -236,7 +236,7 @@ const AuditStatisticsPage: React.FC = () => {
                 title="成功操作"
                 value={auditStats?.successLogs || 0}
                 prefix={<CheckCircleOutlined />}
-                valueStyle={{ color: '#52c41a' }}
+                valueStyle={{ color: '#237804' }}
               />
             </Card>
           </Col>
@@ -246,7 +246,7 @@ const AuditStatisticsPage: React.FC = () => {
                 title="失败操作"
                 value={auditStats?.failedLogs || 0}
                 prefix={<CloseCircleOutlined />}
-                valueStyle={{ color: '#ff4d4f' }}
+                valueStyle={{ color: '#cf1322' }}
               />
             </Card>
           </Col>
@@ -308,7 +308,7 @@ const AuditStatisticsPage: React.FC = () => {
               {getOperationTypePieData().length > 0 ? (
                 <Pie {...pieConfig} height={400} />
               ) : (
-                <div style={{ textAlign: 'center', padding: '60px 0', color: '#999' }}>
+                <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
                   暂无操作类型数据
                 </div>
               )}
@@ -345,7 +345,7 @@ const AuditStatisticsPage: React.FC = () => {
               {getOperatorColumnData().length > 0 ? (
                 <Column {...columnConfig} height={400} />
               ) : (
-                <div style={{ textAlign: 'center', padding: '60px 0', color: '#999' }}>
+                <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
                   暂无操作人员数据
                 </div>
               )}

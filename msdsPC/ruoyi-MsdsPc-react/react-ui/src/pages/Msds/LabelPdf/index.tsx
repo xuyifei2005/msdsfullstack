@@ -63,7 +63,7 @@ const LabelPdfList: React.FC = () => {
       render: (_, row) => (
         <div>
           <div style={{ fontWeight: 500 }}>{row.productName || `ID ${row.msdsId}`}</div>
-          <div style={{ fontSize: 12, color: '#8c8677' }}>CAS {row.casNumber || '-'}</div>
+          <div style={{ fontSize: 12, color: '#6b6455' }}>CAS {row.casNumber || '-'}</div>
         </div>
       ),
     },
@@ -194,7 +194,7 @@ const LabelPdfList: React.FC = () => {
                 value: o.id,
               }))}
             />
-            <div style={{ marginTop: 6, fontSize: 12, color: '#8c8677' }}>
+            <div style={{ marginTop: 6, fontSize: 12, color: '#6b6455' }}>
               已选 {selected.length} 条；法定要素缺失的化学品会被后端阻断，需先补录。
             </div>
           </div>

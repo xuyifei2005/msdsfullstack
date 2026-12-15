@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>试剂簿 · 30s 宣传动画</title>
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <div id="stage">
+    <!-- 背景装饰 -->
+    <div class="bg-decor">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+      <div class="grid-overlay"></div>
+    </div>
+
+    <!-- 顶部品牌栏 -->
+    <div class="topbar" id="topbar">
+      <div class="brand">
+        <span class="brand-logo" id="brandLogo"></span>
+        <span class="brand-name">试剂簿</span>
+      </div>
+      <span class="brand-sub">化学品安全管理</span>
+    </div>
+
+    <!-- 四个场景 -->
+    <div id="scenes">
+      <section class="scene" id="scene-cas"></section>
+      <section class="scene" id="scene-labels"></section>
+      <section class="scene" id="scene-scan"></section>
+      <section class="scene" id="scene-cta"></section>
+    </div>
+
+    <!-- 全局字幕（由 main.js 按 cues 填充） -->
+    <div class="subtitle" id="subtitle"></div>
+
+    <!-- 安全区参考线（?guide=1） -->
+    <div class="guide">
+      <div class="guide-box"></div>
+      <div class="guide-label guide-top">顶部避让 200</div>
+      <div class="guide-label guide-bottom">底部避让 270</div>
+      <div class="guide-label guide-right">右侧互动栏避让</div>
+    </div>
+  </div>
+
+  <script src="src/timeline.js"></script>
+  <script src="src/data.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/scene_cas.js"></script>
+  <script src="src/scene_labels.js"></script>
+  <script src="src/scene_scan.js"></script>
+  <script src="src/scene_cta.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

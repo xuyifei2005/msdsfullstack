@@ -220,6 +220,7 @@
 </template>
 <script>
 import { getLabelPublicPreview, searchPublicMsds } from '@/api/msds/label'
+import { requireLoginPage } from '@/utils/guard'
 import config from '@/config'
 
 const SIGNAL_TEXT = {
@@ -347,6 +348,8 @@ export default {
     }
   },
   onLoad(options) {
+    // 标签预览为登录后功能，页面级守卫防止绕过入口直达
+    if (!requireLoginPage('标签预览')) return;
     const systemInfo = uni.getSystemInfoSync();
     this.statusBarHeight = systemInfo.statusBarHeight || 20;
 

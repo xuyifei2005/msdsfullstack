@@ -80,7 +80,7 @@ const Step8ExposureControl = forwardRef<any, Step8ExposureControlProps>(
       <div style={{ padding: '24px', backgroundColor: '#f8f9fa' }}>
         <Card>
           <div style={{ marginBottom: '24px' }}>
-            <Title level={4} style={{ color: '#1890ff', marginBottom: '8px' }}>
+            <Title level={4} style={{ color: '#0958d9', marginBottom: '8px' }}>
               <SafetyOutlined style={{ marginRight: '8px' }} />
               第8节：接触控制/个体防护
             </Title>
@@ -109,7 +109,7 @@ const Step8ExposureControl = forwardRef<any, Step8ExposureControlProps>(
                       <Space>
                         时间加权平均浓度(TWA)
                         <Tooltip title="8小时工作日的时间加权平均浓度">
-                          <InfoCircleOutlined style={{ color: '#1890ff' }} />
+                          <InfoCircleOutlined style={{ color: '#0958d9' }} />
                         </Tooltip>
                       </Space>
                     }
@@ -140,7 +140,7 @@ const Step8ExposureControl = forwardRef<any, Step8ExposureControlProps>(
                       <Space>
                         短时间接触浓度(STEL)
                         <Tooltip title="15分钟短时间接触浓度限值">
-                          <InfoCircleOutlined style={{ color: '#1890ff' }} />
+                          <InfoCircleOutlined style={{ color: '#0958d9' }} />
                         </Tooltip>
                       </Space>
                     }
@@ -174,7 +174,7 @@ const Step8ExposureControl = forwardRef<any, Step8ExposureControlProps>(
                       <Space>
                         最高容许浓度(MAC)
                         <Tooltip title="工作场所有害因素最高容许浓度">
-                          <InfoCircleOutlined style={{ color: '#1890ff' }} />
+                          <InfoCircleOutlined style={{ color: '#0958d9' }} />
                         </Tooltip>
                       </Space>
                     }

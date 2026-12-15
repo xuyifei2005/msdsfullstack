@@ -59,11 +59,11 @@ const RealtimeStats: React.FC = () => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'normal':
-        return '#52c41a';
+        return '#237804';
       case 'warning':
-        return '#faad14';
+        return '#ad4e00';
       case 'error':
-        return '#ff4d4f';
+        return '#cf1322';
       default:
         return '#d9d9d9';
     }
@@ -86,7 +86,7 @@ const RealtimeStats: React.FC = () => {
     <Space size="large">
       {/* 当前时间 */}
       <Space size="small">
-        <ClockCircleOutlined style={{ color: '#1890ff' }} />
+        <ClockCircleOutlined style={{ color: '#0958d9' }} />
         <Text style={{ fontSize: 14, fontWeight: 500 }}>
           {currentTime.format('YYYY-MM-DD HH:mm:ss')}
         </Text>
@@ -95,11 +95,11 @@ const RealtimeStats: React.FC = () => {
       {/* 在线用户 */}
       <Tooltip title="当前在线用户数">
         <Space size="small">
-          <UserOutlined style={{ color: '#52c41a' }} />
+          <UserOutlined style={{ color: '#237804' }} />
           <Badge
             count={realtimeData.onlineUsers}
             style={{
-              backgroundColor: '#52c41a',
+              backgroundColor: '#237804',
               fontSize: 12,
               height: 18,
               lineHeight: '18px',
@@ -149,7 +149,7 @@ const RealtimeStats: React.FC = () => {
 
       {/* 数据更新时间 */}
       <Tooltip title={`数据更新时间: ${realtimeData.lastUpdateTime}`}>
-        <Text style={{ fontSize: 12, color: '#999' }}>
+        <Text style={{ fontSize: 12, color: '#475569' }}>
           数据已更新
         </Text>
       </Tooltip>

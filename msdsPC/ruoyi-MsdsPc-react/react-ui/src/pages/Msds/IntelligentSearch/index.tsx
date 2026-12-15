@@ -434,7 +434,7 @@ const IntelligentSearch: React.FC = () => {
                     style={{ padding: '8px 0' }}
                   >
                     <div><strong>{item.name}</strong></div>
-                    <div style={{ fontSize: '12px', color: '#999' }}>
+                    <div style={{ fontSize: '12px', color: '#64748b' }}>
                       {item.casNumber && `CAS: ${item.casNumber}`}
                       {item.englishName && ` | ${item.englishName}`}
                     </div>
@@ -578,16 +578,20 @@ const IntelligentSearch: React.FC = () => {
                     className={styles.hotSearchItem}
                     onClick={() => handleHotSearchClick(item.keyword)}
                   >
-                    <Badge count={index + 1} style={{ backgroundColor: index < 3 ? '#ff4d4f' : '#d9d9d9' }} />
+                    {/* 排名徽标：白字底色必须 >= 4.5:1，#d9d9d9 只有 1.4:1 */}
+                    <Badge
+                      count={index + 1}
+                      style={{ backgroundColor: index < 3 ? '#cf1322' : '#6b7280' }}
+                    />
                     <span style={{ marginLeft: 12 }}>{item.keyword}</span>
-                    <span style={{ marginLeft: 'auto', color: '#999', fontSize: '12px' }}>
+                    <span style={{ marginLeft: 'auto', color: '#64748b', fontSize: '12px' }}>
                       {item.searchCount}
                     </span>
                   </div>
                 ))}
               </Space>
             ) : (
-              <div style={{ color: '#999', fontSize: '13px' }}>暂无热门搜索记录</div>
+              <div style={{ color: '#64748b', fontSize: '13px' }}>暂无热门搜索记录</div>
             )}
           </Card>
         </Col>

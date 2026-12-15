@@ -355,7 +355,7 @@ const MsdsPreviewPage: React.FC = () => {
                         bordered
                         style={{
                           borderLeft: `4px solid ${
-                            err > 0 ? '#ff4d4f' : warn > 0 ? '#faad14' : '#52c41a'
+                            err > 0 ? '#cf1322' : warn > 0 ? '#ad4e00' : '#237804'
                           }`
                         }}
                       >

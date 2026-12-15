@@ -157,7 +157,7 @@ const DataReport: React.FC = () => {
     xField: 'date',
     yField: 'visits',
     smooth: true,
-    color: '#1890ff',
+    color: '#0958d9',
     point: {
       size: 4,
       shape: 'circle',
@@ -171,7 +171,7 @@ const DataReport: React.FC = () => {
       lineWidth: 2,
     },
     areaStyle: {
-      fill: 'l(270) 0:#ffffff 0.5:#7ec2f3 1:#1890ff',
+      fill: 'l(270) 0:#ffffff 0.5:#7ec2f3 1:#0958d9',
       fillOpacity: 0.2,
     },
   };
@@ -249,16 +249,21 @@ const DataReport: React.FC = () => {
       key: 'index',
       width: 80,
       render: (_: any, __: any, index: number) => {
-        const colors = ['#fbbf24', '#d1d5db', '#fb923c'];
-        const color = index < 3 ? colors[index] : '#d1d5db';
+        // 徽标底色必须能承载文字：白字需 >= 4.5:1，故金/银/铜分别使用深色调
+        const medals = [
+          { bg: '#a16207', fg: '#ffffff' },
+          { bg: '#d1d5db', fg: '#4b5563' },
+          { bg: '#c2410c', fg: '#ffffff' },
+        ];
+        const medal = medals[index] || { bg: '#d1d5db', fg: '#4b5563' };
         return (
           <div
             style={{
               width: 24,
               height: 24,
               borderRadius: '50%',
-              background: color,
-              color: index < 3 ? '#fff' : '#666',
+              background: medal.bg,
+              color: medal.fg,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -279,7 +284,7 @@ const DataReport: React.FC = () => {
         <div>
           <div style={{ fontWeight: 500 }}>{text}</div>
           {record.englishName && (
-            <div style={{ fontSize: 12, color: '#999' }}>{record.englishName}</div>
+            <div style={{ fontSize: 12, color: '#64748b' }}>{record.englishName}</div>
           )}
         </div>
       ),
@@ -320,7 +325,7 @@ const DataReport: React.FC = () => {
         const isPositive = rate > 0;
         const isNegative = rate < 0;
         return (
-          <span style={{ color: isPositive ? '#52c41a' : isNegative ? '#ff4d4f' : '#8c8c8c' }}>
+          <span style={{ color: isPositive ? '#237804' : isNegative ? '#cf1322' : '#64748b' }}>
             {isPositive ? '+' : ''}
             {rate}%
           </span>
@@ -378,16 +383,16 @@ const DataReport: React.FC = () => {
             <Statistic
               title="MSDS文档总数"
               value={summaryData?.totalMsds || 0}
-              prefix={<FileTextOutlined style={{ color: '#1890ff' }} />}
+              prefix={<FileTextOutlined style={{ color: '#0958d9' }} />}
               suffix={
                 <div className={styles.trendUp}>
                   <ArrowUpOutlined />
                   <span>{summaryData?.msdsGrowthRate || '+0%'}</span>
                 </div>
               }
-              valueStyle={{ color: '#1890ff' }}
+              valueStyle={{ color: '#0958d9' }}
             />
-            <div style={{ marginTop: 8, fontSize: 12, color: '#999' }}>较上月</div>
+            <div style={{ marginTop: 8, fontSize: 12, color: '#64748b' }}>较上月</div>
           </Card>
         </Col>
         <Col xs={24} sm={12} lg={6}>
@@ -395,16 +400,16 @@ const DataReport: React.FC = () => {
             <Statistic
               title="高危化学品"
               value={summaryData?.highHazardCount || 0}
-              prefix={<ExclamationCircleOutlined style={{ color: '#ff4d4f' }} />}
+              prefix={<ExclamationCircleOutlined style={{ color: '#cf1322' }} />}
               suffix={
                 <div className={styles.trendDown}>
                   <ArrowDownOutlined />
                   <span>{summaryData?.hazardGrowthRate || '0%'}</span>
                 </div>
               }
-              valueStyle={{ color: '#ff4d4f' }}
+              valueStyle={{ color: '#cf1322' }}
             />
-            <div style={{ marginTop: 8, fontSize: 12, color: '#999' }}>较上月</div>
+            <div style={{ marginTop: 8, fontSize: 12, color: '#64748b' }}>较上月</div>
           </Card>
         </Col>
         <Col xs={24} sm={12} lg={6}>
@@ -412,16 +417,16 @@ const DataReport: React.FC = () => {
             <Statistic
               title="本月访问量"
               value={summaryData?.monthlyVisits || 0}
-              prefix={<EyeOutlined style={{ color: '#52c41a' }} />}
+              prefix={<EyeOutlined style={{ color: '#237804' }} />}
               suffix={
                 <div className={styles.trendUp}>
                   <ArrowUpOutlined />
                   <span>{summaryData?.visitsGrowthRate || '+0%'}</span>
                 </div>
               }
-              valueStyle={{ color: '#52c41a' }}
+              valueStyle={{ color: '#237804' }}
             />
-            <div style={{ marginTop: 8, fontSize: 12, color: '#999' }}>较上月</div>
+            <div style={{ marginTop: 8, fontSize: 12, color: '#64748b' }}>较上月</div>
           </Card>
         </Col>
         <Col xs={24} sm={12} lg={6}>
@@ -438,7 +443,7 @@ const DataReport: React.FC = () => {
               }
               valueStyle={{ color: '#722ed1' }}
             />
-            <div style={{ marginTop: 8, fontSize: 12, color: '#999' }}>持平</div>
+            <div style={{ marginTop: 8, fontSize: 12, color: '#64748b' }}>持平</div>
           </Card>
         </Col>
       </Row>
@@ -560,7 +565,7 @@ const DataReport: React.FC = () => {
                 </div>
                 <Progress
                   percent={userActivityData?.dailyActiveRate || 0}
-                  strokeColor="#1890ff"
+                  strokeColor="#0958d9"
                   showInfo={false}
                 />
               </div>
@@ -574,7 +579,7 @@ const DataReport: React.FC = () => {
                 </div>
                 <Progress
                   percent={userActivityData?.weeklyActiveRate || 0}
-                  strokeColor="#52c41a"
+                  strokeColor="#237804"
                   showInfo={false}
                 />
               </div>

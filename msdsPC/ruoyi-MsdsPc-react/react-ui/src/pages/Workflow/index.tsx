@@ -99,31 +99,31 @@ type ChatMessage = {
 const STATUS_META: Record<WorkflowStatus, { title: string; gradient: string; summaryBg: string; summaryColor: string; badgeColor: string; }> = {
   pending: {
     title: '待处理',
-    gradient: 'linear-gradient(135deg, #1890ff, #40a9ff)',
+    gradient: 'linear-gradient(135deg, #0958d9, #096dd9)',
     summaryBg: '#E6F4FF',
-    summaryColor: '#1677FF',
-    badgeColor: '#ffffff33',
+    summaryColor: '#0958d9',
+    badgeColor: 'rgba(0, 0, 0, 0.28)',
   },
   reviewing: {
     title: '审核中',
-    gradient: 'linear-gradient(135deg, #faad14, #ffd666)',
+    gradient: 'linear-gradient(135deg, #ad4e00, #b45309)',
     summaryBg: '#FFF7E6',
-    summaryColor: '#FA8C16',
-    badgeColor: '#ffffff33',
+    summaryColor: '#AD4E00',
+    badgeColor: 'rgba(0, 0, 0, 0.28)',
   },
   approved: {
     title: '已通过',
-    gradient: 'linear-gradient(135deg, #52c41a, #73d13d)',
+    gradient: 'linear-gradient(135deg, #237804, #2f7a06)',
     summaryBg: '#F6FFED',
-    summaryColor: '#52C41A',
-    badgeColor: '#ffffff33',
+    summaryColor: '#237804',
+    badgeColor: 'rgba(0, 0, 0, 0.28)',
   },
   rejected: {
     title: '已拒绝',
-    gradient: 'linear-gradient(135deg, #ff4d4f, #ff7875)',
+    gradient: 'linear-gradient(135deg, #cf1322, #a8071a)',
     summaryBg: '#FFF1F0',
-    summaryColor: '#F5222D',
-    badgeColor: '#ffffff33',
+    summaryColor: '#CF1322',
+    badgeColor: 'rgba(0, 0, 0, 0.28)',
   },
 };
 

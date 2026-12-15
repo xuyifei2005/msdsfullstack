@@ -139,7 +139,7 @@
         >
           <text class="btn-label">登 录</text>
           <view class="btn-arrow">
-            <uni-icons type="arrowright" color="#F5F2EA" size="18"></uni-icons>
+            <uni-icons type="arrow-right" color="#F5F2EA" size="18"></uni-icons>
           </view>
         </button>
 

@@ -97,19 +97,19 @@ const AccessTrendChart: React.FC = () => {
     xField: 'date',
     yField: 'value',
     smooth: true,
-    color: '#1890ff',
+    color: '#0958d9',
     point: {
       size: 4,
       shape: 'circle',
       style: {
-        fill: '#1890ff',
+        fill: '#0958d9',
         stroke: '#fff',
         lineWidth: 2,
       },
     },
     area: {
       style: {
-        fill: 'l(270) 0:#1890ff1a 1:#1890ff05',
+        fill: 'l(270) 0:#0958d91a 1:#0958d905',
       },
     },
     xAxis: {

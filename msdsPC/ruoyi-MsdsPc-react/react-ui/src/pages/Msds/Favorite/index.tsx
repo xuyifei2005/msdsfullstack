@@ -81,7 +81,7 @@ const FavoriteList: React.FC = () => {
         </a>,
         <a
           key="remove"
-          style={{ marginLeft: 8, color: '#ff4d4f' }}
+          style={{ marginLeft: 8, color: '#cf1322' }}
           onClick={async () => {
             try {
               await removeFavorite(record.msdsId);

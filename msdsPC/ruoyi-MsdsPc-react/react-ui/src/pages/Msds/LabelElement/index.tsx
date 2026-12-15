@@ -250,7 +250,7 @@ const LabelElementWorkbench: React.FC = () => {
       render: (_, row) => (
         <div>
           <div style={{ fontWeight: 500 }}>{row.productName || `ID ${row.msdsId}`}</div>
-          <div style={{ fontSize: 12, color: '#8c8677' }}>CAS {row.casNumber || '-'}</div>
+          <div style={{ fontSize: 12, color: '#6b6455' }}>CAS {row.casNumber || '-'}</div>
         </div>
       ),
     },
@@ -259,7 +259,7 @@ const LabelElementWorkbench: React.FC = () => {
       dataIndex: 'hazardCategory',
       width: 160,
       hideInSearch: true,
-      render: (_, row) => row.hazardCategory || <span style={{ color: '#bfb9a8' }}>未登记</span>,
+      render: (_, row) => row.hazardCategory || <span style={{ color: '#6b6455' }}>未登记</span>,
     },
     {
       title: '置信度',
@@ -293,7 +293,7 @@ const LabelElementWorkbench: React.FC = () => {
       hideInSearch: true,
       render: (_, row) => {
         const codes = (row.pictogramCodes || '').split(',').filter(Boolean);
-        if (!codes.length) return <span style={{ color: '#bfb9a8' }}>未确定</span>;
+        if (!codes.length) return <span style={{ color: '#6b6455' }}>未确定</span>;
         return (
           <Space size={4}>
             {codes.map((code) => (
@@ -442,7 +442,7 @@ const LabelElementWorkbench: React.FC = () => {
                   <span>
                     象形图
                     <Tooltip title="GB 15258-2009：每种化学品最多 2 个标志">
-                      <span style={{ color: '#8c8677', marginLeft: 4, fontWeight: 400 }}>（最多 2 个）</span>
+                      <span style={{ color: '#6b6455', marginLeft: 4, fontWeight: 400 }}>（最多 2 个）</span>
                     </Tooltip>
                   </span>
                 }

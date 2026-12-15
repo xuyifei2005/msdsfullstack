@@ -60,7 +60,7 @@ const DocumentStatsCard: React.FC<DocumentStatsProps> = ({ data }) => {
     legend: {
       position: 'bottom' as const,
     },
-    color: ['#52c41a', '#faad14', '#ff4d4f'],
+    color: ['#237804', '#ad4e00', '#cf1322'],
     interactions: [
       {
         type: 'element-active',
@@ -76,7 +76,7 @@ const DocumentStatsCard: React.FC<DocumentStatsProps> = ({ data }) => {
             <Statistic
               title="文档总数"
               value={data.total}
-              prefix={<FileTextOutlined style={{ color: '#1890ff' }} />}
+              prefix={<FileTextOutlined style={{ color: '#0958d9' }} />}
               valueStyle={{ fontSize: 24, fontWeight: 'bold' }}
             />
           </div>
@@ -85,7 +85,7 @@ const DocumentStatsCard: React.FC<DocumentStatsProps> = ({ data }) => {
             <Row justify="space-between" align="middle">
               <Col>
                 <span>
-                  <CheckCircleOutlined style={{ color: '#52c41a', marginRight: 8 }} />
+                  <CheckCircleOutlined style={{ color: '#237804', marginRight: 8 }} />
                   有效文档
                 </span>
               </Col>
@@ -95,7 +95,7 @@ const DocumentStatsCard: React.FC<DocumentStatsProps> = ({ data }) => {
             </Row>
             <Progress
               percent={validPercent}
-              strokeColor="#52c41a"
+              strokeColor="#237804"
               showInfo={false}
               size="small"
             />
@@ -105,7 +105,7 @@ const DocumentStatsCard: React.FC<DocumentStatsProps> = ({ data }) => {
             <Row justify="space-between" align="middle">
               <Col>
                 <span>
-                  <ClockCircleOutlined style={{ color: '#faad14', marginRight: 8 }} />
+                  <ClockCircleOutlined style={{ color: '#ad4e00', marginRight: 8 }} />
                   待审核
                 </span>
               </Col>
@@ -115,7 +115,7 @@ const DocumentStatsCard: React.FC<DocumentStatsProps> = ({ data }) => {
             </Row>
             <Progress
               percent={pendingPercent}
-              strokeColor="#faad14"
+              strokeColor="#ad4e00"
               showInfo={false}
               size="small"
             />
@@ -125,7 +125,7 @@ const DocumentStatsCard: React.FC<DocumentStatsProps> = ({ data }) => {
             <Row justify="space-between" align="middle">
               <Col>
                 <span>
-                  <ExclamationCircleOutlined style={{ color: '#ff4d4f', marginRight: 8 }} />
+                  <ExclamationCircleOutlined style={{ color: '#cf1322', marginRight: 8 }} />
                   已过期
                 </span>
               </Col>
@@ -135,7 +135,7 @@ const DocumentStatsCard: React.FC<DocumentStatsProps> = ({ data }) => {
             </Row>
             <Progress
               percent={expiredPercent}
-              strokeColor="#ff4d4f"
+              strokeColor="#cf1322"
               showInfo={false}
               size="small"
             />

@@ -126,12 +126,12 @@ const DownloadAnalyticsChart: React.FC = () => {
     xField: 'date',
     yField: 'downloads',
     smooth: true,
-    color: '#52c41a',
+    color: '#237804',
     point: {
       size: 4,
       shape: 'circle',
       style: {
-        fill: '#52c41a',
+        fill: '#237804',
         stroke: '#fff',
         lineWidth: 2,
       },
@@ -207,16 +207,16 @@ const DownloadAnalyticsChart: React.FC = () => {
               <Statistic
                 title="总下载量"
                 value={getTotalDownloads()}
-                prefix={<DownloadOutlined style={{ color: '#52c41a' }} />}
-                valueStyle={{ color: '#52c41a' }}
+                prefix={<DownloadOutlined style={{ color: '#237804' }} />}
+                valueStyle={{ color: '#237804' }}
               />
             </Col>
             <Col span={6}>
               <Statistic
                 title="日均下载"
                 value={getAvgDailyDownloads()}
-                prefix={<RiseOutlined style={{ color: '#1890ff' }} />}
-                valueStyle={{ color: '#1890ff' }}
+                prefix={<RiseOutlined style={{ color: '#0958d9' }} />}
+                valueStyle={{ color: '#0958d9' }}
               />
             </Col>
             <Col span={6}>
@@ -230,7 +230,7 @@ const DownloadAnalyticsChart: React.FC = () => {
               <Statistic
                 title="文档数量"
                 value={new Set(data.map(item => item.documentId)).size}
-                valueStyle={{ color: '#fa8c16' }}
+                valueStyle={{ color: '#ad4e00' }}
               />
             </Col>
           </Row>

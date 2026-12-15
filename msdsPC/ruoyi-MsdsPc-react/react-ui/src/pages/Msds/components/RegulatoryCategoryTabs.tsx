@@ -25,15 +25,48 @@ export type RegulatoryCategoryTabsProps = {
 };
 
 const FALLBACK_COLOR: Record<string, string> = {
-  ALL: '#1677ff',
+  ALL: '#0958d9',
   PRECURSOR: '#722ed1',
   EXPLOSIVE: '#fa541c',
   TOXIC: '#f5222d',
-  UNCLASSIFIED: '#8c8c8c',
+  UNCLASSIFIED: '#64748b',
 };
 
 const lighten = (color: string) =>
   /^#[0-9a-fA-F]{6}$/.test(color) ? `${color}12` : '#f0f5ff';
+
+/**
+ * 把颜色压深，直到其上的白字达到 WCAG AA 对比度（>= 4.5:1）
+ *
+ * 分类色来自后端（msds_chemical_category_tag / 分类接口），部分色值偏亮
+ * （如 #fa541c 白字只有 3.3:1），直接当徽标底色会导致数字看不清。
+ * 这里统一压深，既保证徽标白字可读，也提升浅底上的正文对比度。
+ */
+const darkenForWhite = (hex: string, minRatio = 4.5): string => {
+  const m = /^#([0-9a-fA-F]{6})$/.exec(hex);
+  if (!m) return hex;
+  const r0 = parseInt(m[1].slice(0, 2), 16);
+  const g0 = parseInt(m[1].slice(2, 4), 16);
+  const b0 = parseInt(m[1].slice(4, 6), 16);
+  const ch = (v: number) => {
+    v /= 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  };
+  const lum = (r: number, g: number, b: number) =>
+    0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
+  const ratio = (r: number, g: number, b: number) => 1.05 / (lum(r, g, b) + 0.05);
+  let factor = 1;
+  while (
+    factor > 0.2 &&
+    ratio(Math.round(r0 * factor), Math.round(g0 * factor), Math.round(b0 * factor)) < minRatio
+  ) {
+    factor -= 0.04;
+  }
+  const hex2 = (v: number) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0');
+  return `#${hex2(Math.round(r0 * factor))}${hex2(Math.round(g0 * factor))}${hex2(
+    Math.round(b0 * factor),
+  )}`;
+};
 
 const RegulatoryCategoryTabs: React.FC<RegulatoryCategoryTabsProps> = ({
   categories,
@@ -68,7 +101,7 @@ const RegulatoryCategoryTabs: React.FC<RegulatoryCategoryTabsProps> = ({
       fontWeight: 700,
       color: '#1e293b',
     },
-    '.rcat-title-icon': { color: '#1677ff', fontSize: 17 },
+    '.rcat-title-icon': { color: '#0958d9', fontSize: 17 },
     '.rcat-actions': { display: 'inline-flex', gap: 4 },
 
     '.rcat-tabs': {
@@ -99,7 +132,7 @@ const RegulatoryCategoryTabs: React.FC<RegulatoryCategoryTabsProps> = ({
       whiteSpace: 'nowrap',
       cursor: 'pointer',
       transition: 'all .18s ease',
-      '&:hover': { borderColor: '#93c5fd', color: '#1677ff' },
+      '&:hover': { borderColor: '#93c5fd', color: '#0958d9' },
       '&:focus-visible': { outline: '2px solid #93c5fd', outlineOffset: 2 },
     },
     '.rcat-tab-active': { fontWeight: 700 },
@@ -113,7 +146,7 @@ const RegulatoryCategoryTabs: React.FC<RegulatoryCategoryTabsProps> = ({
       padding: '0 6px',
       borderRadius: 999,
       background: '#f1f5f9',
-      color: '#64748b',
+      color: '#475569',
       textAlign: 'center',
     },
     '.rcat-indicator': {
@@ -132,7 +165,7 @@ const RegulatoryCategoryTabs: React.FC<RegulatoryCategoryTabsProps> = ({
       flexWrap: 'wrap',
       marginTop: 10,
     },
-    '.rcat-sublabel': { fontSize: 12, color: '#94a3b8', flex: '0 0 auto' },
+    '.rcat-sublabel': { fontSize: 12, color: '#64748b', flex: '0 0 auto' },
     '.rcat-subtabs': {
       display: 'flex',
       gap: 8,
@@ -152,9 +185,9 @@ const RegulatoryCategoryTabs: React.FC<RegulatoryCategoryTabsProps> = ({
       whiteSpace: 'nowrap',
       cursor: 'pointer',
       transition: 'all .18s ease',
-      '&:hover': { borderColor: '#93c5fd', color: '#1677ff' },
+      '&:hover': { borderColor: '#93c5fd', color: '#0958d9' },
     },
-    '.rcat-foot': { marginTop: 10, fontSize: 12, color: '#94a3b8', lineHeight: 1.6 },
+    '.rcat-foot': { marginTop: 10, fontSize: 12, color: '#64748b', lineHeight: 1.6 },
 
     '@media (max-width: 768px)': {
       padding: '12px 12px 10px',
@@ -215,7 +248,7 @@ const RegulatoryCategoryTabs: React.FC<RegulatoryCategoryTabsProps> = ({
               </div>
             }
           >
-            <InfoCircleOutlined style={{ color: '#94a3b8', cursor: 'help' }} />
+            <InfoCircleOutlined style={{ color: '#64748b', cursor: 'help' }} />
           </Tooltip>
         </Space>
         <div className="rcat-actions">
@@ -242,7 +275,7 @@ const RegulatoryCategoryTabs: React.FC<RegulatoryCategoryTabsProps> = ({
       {loading && categories.length === 0 ? (
         <Skeleton active paragraph={false} title={{ width: '100%' }} />
       ) : error ? (
-        <div style={{ color: '#ff4d4f', fontSize: 13, padding: '8px 0' }}>
+        <div style={{ color: '#cf1322', fontSize: 13, padding: '8px 0' }}>
           分类数据加载失败：{error}
           <Button type="link" size="small" onClick={onRefresh}>
             重试
@@ -255,7 +288,9 @@ const RegulatoryCategoryTabs: React.FC<RegulatoryCategoryTabsProps> = ({
           <div className="rcat-tabs" role="tablist" aria-label="MSDS监管分类">
             {categories.map((cat) => {
               const selected = cat.categoryCode === currentCode;
-              const color = cat.color || FALLBACK_COLOR[cat.categoryCode] || '#1677ff';
+              const color = darkenForWhite(
+                cat.color || FALLBACK_COLOR[cat.categoryCode] || '#0958d9',
+              );
               return (
                 <Tooltip key={cat.categoryCode} title={tooltipTitle(cat)}>
                   <button
@@ -299,7 +334,7 @@ const RegulatoryCategoryTabs: React.FC<RegulatoryCategoryTabsProps> = ({
                       ? {
                           borderColor: current?.color,
                           color: current?.color,
-                          background: lighten(current?.color || '#1677ff'),
+                          background: lighten(current?.color || '#0958d9'),
                           fontWeight: 600,
                         }
                       : undefined
@@ -318,7 +353,7 @@ const RegulatoryCategoryTabs: React.FC<RegulatoryCategoryTabsProps> = ({
                         ? {
                             borderColor: current?.color,
                             color: current?.color,
-                            background: lighten(current?.color || '#1677ff'),
+                            background: lighten(current?.color || '#0958d9'),
                             fontWeight: 600,
                           }
                         : undefined

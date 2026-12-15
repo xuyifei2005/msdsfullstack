@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.MsdsStorageMapper">
+
+    <!-- ============ 房间 ============ -->
+    <resultMap id="RoomResult" type="MsdsStorageRoom">
+        <id property="id" column="id"/>
+        <result property="roomCode" column="room_code"/>
+        <result property="roomName" column="room_name"/>
+        <result property="building" column="building"/>
+        <result property="floor" column="floor"/>
+        <result property="roomType" column="room_type"/>
+        <result property="areaM2" column="area_m2"/>
+        <result property="keeper" column="keeper"/>
+        <result property="doubleLock" column="double_lock"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <sql id="roomColumns">id, room_code, room_name, building, floor, room_type, area_m2, keeper, double_lock, status, remark, create_by, create_time</sql>
+
+    <select id="selectRoomList" resultMap="RoomResult">
+        select <include refid="roomColumns"/> from msds_storage_room
+        <where>
+            <if test="q.roomName != null and q.roomName != ''"> and room_name like concat('%', #{q.roomName}, '%')</if>
+            <if test="q.roomCode != null and q.roomCode != ''"> and room_code = #{q.roomCode}</if>
+            <if test="q.status != null"> and status = #{q.status}</if>
+        </where>
+        order by id desc
+    </select>
+
+    <select id="selectRoomById" resultMap="RoomResult">
+        select <include refid="roomColumns"/> from msds_storage_room where id = #{id}
+    </select>
+
+    <insert id="insertRoom" parameterType="MsdsStorageRoom" useGeneratedKeys="true" keyProperty="id">
+        insert into msds_storage_room(room_code, room_name, building, floor, room_type, area_m2, keeper, double_lock, status, remark, create_by, create_time)
+        values(#{roomCode}, #{roomName}, #{building}, #{floor}, IFNULL(#{roomType},'危化品仓库'), #{areaM2}, #{keeper}, IFNULL(#{doubleLock},0), IFNULL(#{status},1), #{remark}, #{createBy}, now())
+    </insert>
+
+    <update id="updateRoom" parameterType="MsdsStorageRoom">
+        update msds_storage_room
+        <set>
+            <if test="roomName != null">room_name=#{roomName},</if>
+            <if test="building != null">building=#{building},</if>
+            <if test="floor != null">floor=#{floor},</if>
+            <if test="roomType != null">room_type=#{roomType},</if>
+            <if test="areaM2 != null">area_m2=#{areaM2},</if>
+            <if test="keeper != null">keeper=#{keeper},</if>
+            <if test="doubleLock != null">double_lock=#{doubleLock},</if>
+            <if test="status != null">status=#{status},</if>
+            <if test="remark != null">remark=#{remark},</if>
+            update_by=#{updateBy}, update_time=now()
+        </set>
+        where id=#{id}
+    </update>
+
+    <delete id="deleteRoomById">
+        delete from msds_storage_room where id=#{id}
+    </delete>
+
+    <!-- ============ 柜 ============ -->
+    <resultMap id="CabinetResult" type="MsdsStorageCabinet">
+        <id property="id" column="id"/>
+        <result property="cabinetCode" column="cabinet_code"/>
+        <result property="cabinetName" column="cabinet_name"/>
+        <result property="roomId" column="room_id"/>
+        <result property="roomName" column="room_name"/>
+        <result property="cabinetType" column="cabinet_type"/>
+        <result property="material" column="material"/>
+        <result property="capacityL" column="capacity_l"/>
+        <result property="fireRated" column="fire_rated"/>
+        <result property="ventilated" column="ventilated"/>
+        <result property="doubleLock" column="double_lock"/>
+        <result property="positionDesc" column="position_desc"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <sql id="cabinetColumns">c.id, c.cabinet_code, c.cabinet_name, c.room_id, r.room_name, c.cabinet_type, c.material, c.capacity_l, c.fire_rated, c.ventilated, c.double_lock, c.position_desc, c.status, c.remark, c.create_by, c.create_time</sql>
+
+    <select id="selectCabinetList" resultMap="CabinetResult">
+        select <include refid="cabinetColumns"/> from msds_storage_cabinet c
+        left join msds_storage_room r on r.id = c.room_id
+        <where>
+            <if test="q.cabinetName != null and q.cabinetName != ''"> and c.cabinet_name like concat('%', #{q.cabinetName}, '%')</if>
+            <if test="q.cabinetType != null and q.cabinetType != ''"> and c.cabinet_type = #{q.cabinetType}</if>
+            <if test="q.roomId != null"> and c.room_id = #{q.roomId}</if>
+            <if test="q.status != null"> and c.status = #{q.status}</if>
+        </where>
+        order by c.id desc
+    </select>
+
+    <select id="selectCabinetById" resultMap="CabinetResult">
+        select <include refid="cabinetColumns"/> from msds_storage_cabinet c
+        left join msds_storage_room r on r.id = c.room_id
+        where c.id = #{id}
+    </select>
+
+    <insert id="insertCabinet" parameterType="MsdsStorageCabinet" useGeneratedKeys="true" keyProperty="id">
+        insert into msds_storage_cabinet(cabinet_code, cabinet_name, room_id, cabinet_type, material, capacity_l, fire_rated, ventilated, double_lock, position_desc, status, remark, create_by, create_time)
+        values(#{cabinetCode}, #{cabinetName}, #{roomId}, IFNULL(#{cabinetType},'一般试剂柜'), #{material}, #{capacityL}, IFNULL(#{fireRated},0), IFNULL(#{ventilated},0), IFNULL(#{doubleLock},0), #{positionDesc}, IFNULL(#{status},1), #{remark}, #{createBy}, now())
+    </insert>
+
+    <update id="updateCabinet" parameterType="MsdsStorageCabinet">
+        update msds_storage_cabinet
+        <set>
+            <if test="cabinetName != null">cabinet_name=#{cabinetName},</if>
+            <if test="roomId != null">room_id=#{roomId},</if>
+            <if test="cabinetType != null">cabinet_type=#{cabinetType},</if>
+            <if test="material != null">material=#{material},</if>
+            <if test="capacityL != null">capacity_l=#{capacityL},</if>
+            <if test="fireRated != null">fire_rated=#{fireRated},</if>
+            <if test="ventilated != null">ventilated=#{ventilated},</if>
+            <if test="doubleLock != null">double_lock=#{doubleLock},</if>
+            <if test="positionDesc != null">position_desc=#{positionDesc},</if>
+            <if test="status != null">status=#{status},</if>
+            <if test="remark != null">remark=#{remark},</if>
+            update_by=#{updateBy}, update_time=now()
+        </set>
+        where id=#{id}
+    </update>
+
+    <delete id="deleteCabinetById">
+        delete from msds_storage_cabinet where id=#{id}
+    </delete>
+
+    <!-- ============ 层 ============ -->
+    <resultMap id="LayerResult" type="MsdsStorageLayer">
+        <id property="id" column="id"/>
+        <result property="layerCode" column="layer_code"/>
+        <result property="layerName" column="layer_name"/>
+        <result property="cabinetId" column="cabinet_id"/>
+        <result property="layerNo" column="layer_no"/>
+        <result property="capacitySlots" column="capacity_slots"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <select id="selectLayerList" resultMap="LayerResult">
+        select id, layer_code, layer_name, cabinet_id, layer_no, capacity_slots, status, remark
+        from msds_storage_layer
+        <where>
+            <if test="q.cabinetId != null"> and cabinet_id = #{q.cabinetId}</if>
+            <if test="q.status != null"> and status = #{q.status}</if>
+        </where>
+        order by cabinet_id, layer_no
+    </select>
+
+    <select id="selectLayerById" resultMap="LayerResult">
+        select id, layer_code, layer_name, cabinet_id, layer_no, capacity_slots, status, remark
+        from msds_storage_layer where id = #{id}
+    </select>
+
+    <insert id="insertLayer" parameterType="MsdsStorageLayer" useGeneratedKeys="true" keyProperty="id">
+        insert into msds_storage_layer(layer_code, layer_name, cabinet_id, layer_no, capacity_slots, status, remark, create_by, create_time)
+        values(#{layerCode}, #{layerName}, #{cabinetId}, IFNULL(#{layerNo},1), IFNULL(#{capacitySlots},0), IFNULL(#{status},1), #{remark}, #{createBy}, now())
+    </insert>
+
+    <update id="updateLayer" parameterType="MsdsStorageLayer">
+        update msds_storage_layer
+        <set>
+            <if test="layerName != null">layer_name=#{layerName},</if>
+            <if test="layerNo != null">layer_no=#{layerNo},</if>
+            <if test="capacitySlots != null">capacity_slots=#{capacitySlots},</if>
+            <if test="status != null">status=#{status},</if>
+            <if test="remark != null">remark=#{remark},</if>
+            update_by=#{updateBy}, update_time=now()
+        </set>
+        where id=#{id}
+    </update>
+
+    <delete id="deleteLayerById">
+        delete from msds_storage_layer where id=#{id}
+    </delete>
+
+    <!-- ============ 位 ============ -->
+    <resultMap id="SlotResult" type="MsdsStorageSlot">
+        <id property="id" column="id"/>
+        <result property="slotCode" column="slot_code"/>
+        <result property="slotName" column="slot_name"/>
+        <result property="roomId" column="room_id"/>
+        <result property="cabinetId" column="cabinet_id"/>
+        <result property="layerId" column="layer_id"/>
+        <result property="slotNo" column="slot_no"/>
+        <result property="msdsId" column="msds_id"/>
+        <result property="productName" column="product_name"/>
+        <result property="casNumber" column="cas_number"/>
+        <result property="hazardCategory" column="hazard_category"/>
+        <result property="sceneTags" column="scene_tags"/>
+        <result property="quantity" column="quantity"/>
+        <result property="unit" column="unit"/>
+        <result property="batchNo" column="batch_no"/>
+        <result property="expireDate" column="expire_date"/>
+        <result property="inTime" column="in_time"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="roomName" column="room_name"/>
+        <result property="cabinetName" column="cabinet_name"/>
+        <result property="cabinetType" column="cabinet_type"/>
+        <result property="layerName" column="layer_name"/>
+    </resultMap>
+
+    <sql id="slotColumns">s.id, s.slot_code, s.slot_name, s.room_id, s.cabinet_id, s.layer_id, s.slot_no, s.msds_id, s.product_name, s.cas_number, s.hazard_category, s.scene_tags, s.quantity, s.unit, s.batch_no, s.expire_date, s.in_time, s.status, s.remark, s.create_by, s.create_time,
+        r.room_name, c.cabinet_name, c.cabinet_type, l.layer_name</sql>
+
+    <sql id="slotJoin">from msds_storage_slot s
+        left join msds_storage_room r on r.id = s.room_id
+        left join msds_storage_cabinet c on c.id = s.cabinet_id
+        left join msds_storage_layer l on l.id = s.layer_id</sql>
+
+    <select id="selectSlotList" resultMap="SlotResult">
+        select <include refid="slotColumns"/> <include refid="slotJoin"/>
+        <where>
+            <if test="q.roomId != null"> and s.room_id = #{q.roomId}</if>
+            <if test="q.cabinetId != null"> and s.cabinet_id = #{q.cabinetId}</if>
+            <if test="q.layerId != null"> and s.layer_id = #{q.layerId}</if>
+            <if test="q.status != null"> and s.status = #{q.status}</if>
+            <if test="q.productName != null and q.productName != ''"> and s.product_name like concat('%', #{q.productName}, '%')</if>
+            <if test="q.slotCode != null and q.slotCode != ''"> and s.slot_code = #{q.slotCode}</if>
+            <if test="q.msdsId != null"> and s.msds_id = #{q.msdsId}</if>
+        </where>
+        order by s.room_id, s.cabinet_id, s.layer_id, s.slot_no
+    </select>
+
+    <select id="selectSlotById" resultMap="SlotResult">
+        select <include refid="slotColumns"/> <include refid="slotJoin"/> where s.id = #{id}
+    </select>
+
+    <select id="selectSlotByCode" resultMap="SlotResult">
+        select <include refid="slotColumns"/> <include refid="slotJoin"/> where s.slot_code = #{code}
+    </select>
+
+    <insert id="insertSlot" parameterType="MsdsStorageSlot" useGeneratedKeys="true" keyProperty="id">
+        insert into msds_storage_slot(slot_code, slot_name, room_id, cabinet_id, layer_id, slot_no, status, remark, create_by, create_time)
+        values(#{slotCode}, #{slotName}, #{roomId}, #{cabinetId}, #{layerId}, IFNULL(#{slotNo},1), IFNULL(#{status},0), #{remark}, #{createBy}, now())
+    </insert>
+
+    <insert id="insertSlotBatch" parameterType="java.util.List">
+        insert into msds_storage_slot(slot_code, slot_name, room_id, cabinet_id, layer_id, slot_no, status, create_by, create_time) values
+        <foreach collection="list" item="o" separator=",">
+            (#{o.slotCode}, #{o.slotName}, #{o.roomId}, #{o.cabinetId}, #{o.layerId}, #{o.slotNo}, #{o.status}, #{o.createBy}, now())
+        </foreach>
+    </insert>
+
+    <update id="updateSlot" parameterType="MsdsStorageSlot">
+        update msds_storage_slot
+        <set>
+            <if test="slotName != null">slot_name=#{slotName},</if>
+            <if test="msdsId != null">msds_id=#{msdsId},</if>
+            <if test="productName != null">product_name=#{productName},</if>
+            <if test="casNumber != null">cas_number=#{casNumber},</if>
+            <if test="hazardCategory != null">hazard_category=#{hazardCategory},</if>
+            <if test="sceneTags != null">scene_tags=#{sceneTags},</if>
+            <if test="quantity != null">quantity=#{quantity},</if>
+            <if test="unit != null">unit=#{unit},</if>
+            <if test="batchNo != null">batch_no=#{batchNo},</if>
+            <if test="expireDate != null">expire_date=#{expireDate},</if>
+            <if test="inTime != null">in_time=#{inTime},</if>
+            <if test="status != null">status=#{status},</if>
+            <if test="remark != null">remark=#{remark},</if>
+            update_by=#{updateBy}, update_time=now()
+        </set>
+        where id=#{id}
+    </update>
+
+    <!-- 释放库位：无条件清空全部存放字段（updateSlot 动态列无法置 NULL） -->
+    <update id="clearSlot">
+        update msds_storage_slot
+        set msds_id=null, product_name=null, cas_number=null, hazard_category=null,
+            scene_tags=null, quantity=null, unit=null, batch_no=null, expire_date=null,
+            in_time=null, status=0, remark=null, update_by=#{updateBy}, update_time=now()
+        where id=#{id}
+    </update>
+
+    <delete id="deleteSlotById">
+        delete from msds_storage_slot where id=#{id}
+    </delete>
+
+    <select id="selectOccupiedByRoom" resultMap="SlotResult">
+        select <include refid="slotColumns"/> <include refid="slotJoin"/>
+        where s.room_id = #{roomId} and s.status = 1 and s.msds_id is not null
+        <if test="excludeSlotId != null"> and s.id &lt;&gt; #{excludeSlotId}</if>
+    </select>
+
+    <select id="selectOccupiedByCabinet" resultMap="SlotResult">
+        select <include refid="slotColumns"/> <include refid="slotJoin"/>
+        where s.cabinet_id = #{cabinetId} and s.status = 1 and s.msds_id is not null
+        <if test="excludeSlotId != null"> and s.id &lt;&gt; #{excludeSlotId}</if>
+    </select>
+
+    <select id="selectSlotsByMsds" resultMap="SlotResult">
+        select <include refid="slotColumns"/> <include refid="slotJoin"/>
+        where s.msds_id = #{msdsId} and s.status = 1
+    </select>
+
+    <select id="selectAllOccupied" resultMap="SlotResult">
+        select <include refid="slotColumns"/> <include refid="slotJoin"/>
+        where s.status = 1 and s.msds_id is not null
+    </select>
+
+    <select id="countEmptyByCabinet" resultType="java.util.Map">
+        select s.cabinet_id as cabinetId, c.cabinet_name as cabinetName,
+               sum(case when s.status=0 then 1 else 0 end) as emptyCount,
+               sum(case when s.status=1 then 1 else 0 end) as occupiedCount,
+               count(*) as total
+        from msds_storage_slot s left join msds_storage_cabinet c on c.id=s.cabinet_id
+        group by s.cabinet_id, c.cabinet_name
+    </select>
+
+    <!-- ============ 日志 ============ -->
+    <resultMap id="LogResult" type="MsdsStorageLog">
+        <id property="id" column="id"/>
+        <result property="logNo" column="log_no"/>
+        <result property="slotId" column="slot_id"/>
+        <result property="slotCode" column="slot_code"/>
+        <result property="msdsId" column="msds_id"/>
+        <result property="productName" column="product_name"/>
+        <result property="opType" column="op_type"/>
+        <result property="fromLocation" column="from_location"/>
+        <result property="toLocation" column="to_location"/>
+        <result property="quantity" column="quantity"/>
+        <result property="checkResult" column="check_result"/>
+        <result property="checkDetail" column="check_detail"/>
+        <result property="operator" column="operator"/>
+        <result property="opTime" column="op_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <select id="selectLogList" resultMap="LogResult">
+        select id, log_no, slot_id, slot_code, msds_id, product_name, op_type, from_location, to_location,
+               quantity, check_result, check_detail, operator, op_time, remark
+        from msds_storage_log
+        <where>
+            <if test="q.slotId != null"> and slot_id = #{q.slotId}</if>
+            <if test="q.msdsId != null"> and msds_id = #{q.msdsId}</if>
+            <if test="q.opType != null and q.opType != ''"> and op_type = #{q.opType}</if>
+            <if test="q.productName != null and q.productName != ''"> and product_name like concat('%', #{q.productName}, '%')</if>
+        </where>
+        order by op_time desc, id desc
+    </select>
+
+    <insert id="insertLog" parameterType="MsdsStorageLog">
+        insert into msds_storage_log(log_no, slot_id, slot_code, msds_id, product_name, op_type, from_location, to_location, quantity, check_result, check_detail, operator, op_time, remark)
+        values(#{logNo}, #{slotId}, #{slotCode}, #{msdsId}, #{productName}, #{opType}, #{fromLocation}, #{toLocation}, #{quantity}, #{checkResult}, #{checkDetail}, #{operator}, now(), #{remark})
+    </insert>
+
+    <!-- ============ 化学品匹配 ============ -->
+    <select id="matchChemical" resultType="java.util.Map">
+        select m.id as msds_id, m.product_name, m.cas_number, h.hazard_category,
+               case
+                 when m.cas_number = #{cas} and #{cas} &lt;&gt; '' then 'CAS'
+                 when m.product_name = #{name} then 'NAME'
+                 when m.product_alias like concat('%', #{name}, '%') then 'ALIAS'
+                 else 'FUZZY'
+               end as match_type
+        from msds_main m left join msds_hazard h on h.msds_id = m.id
+        <where>
+            <if test="cas != null and cas != ''">
+                m.cas_number = #{cas}
+            </if>
+            <if test="(cas == null or cas == '') and name != null and name != ''">
+                (m.product_name = #{name} or m.product_alias like concat('%', #{name}, '%') or m.product_name like concat('%', #{name}, '%'))
+            </if>
+        </where>
+        order by case when m.cas_number = #{cas} then 0 when m.product_name = #{name} then 1 else 2 end
+        limit 1
+    </select>
+
+    <select id="selectChemicalByMsdsId" resultType="java.util.Map">
+        select m.id as msds_id, m.product_name, m.cas_number, h.hazard_category
+        from msds_main m left join msds_hazard h on h.msds_id = m.id
+        where m.id = #{msdsId} limit 1
+    </select>
+
+    <!-- ============ 统计 ============ -->
+    <select id="overviewStats" resultType="java.util.Map">
+        select
+          (select count(*) from msds_storage_room where status=1) as roomCount,
+          (select count(*) from msds_storage_cabinet where status=1) as cabinetCount,
+          (select count(*) from msds_storage_slot) as slotCount,
+          (select count(*) from msds_storage_slot where status=1) as occupiedCount,
+          (select count(*) from msds_storage_slot where status=0) as emptyCount,
+          (select count(distinct msds_id) from msds_storage_slot where status=1 and msds_id is not null) as chemicalKinds
+    </select>
+
+</mapper>

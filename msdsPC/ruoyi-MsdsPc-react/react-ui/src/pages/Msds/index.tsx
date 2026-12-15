@@ -267,7 +267,7 @@ const MsdsMainList: React.FC = () => {
           <div style={{ color: '#1e293b' }}>
             此操作将永久删除系统内全部MSDS主信息及其关联数据，且无法恢复。
           </div>
-          <div style={{ color: '#ff4d4f', fontWeight: 600 }}>
+          <div style={{ color: '#cf1322', fontWeight: 600 }}>
             请输入 DELETE 确认执行。
           </div>
           <Input
@@ -345,19 +345,19 @@ const MsdsMainList: React.FC = () => {
               handleDetail(entity);
             }}
             style={{
-              color: '#1890ff',
+              color: '#0958d9',
               fontWeight: 500,
               cursor: 'pointer',
               textDecoration: 'none',
             }}
             onMouseEnter={(e) => {
               const el = e.currentTarget as HTMLElement;
-              el.style.color = '#40a9ff';
+              el.style.color = '#096dd9';
               el.style.textDecoration = 'underline';
             }}
             onMouseLeave={(e) => {
               const el = e.currentTarget as HTMLElement;
-              el.style.color = '#1890ff';
+              el.style.color = '#0958d9';
               el.style.textDecoration = 'none';
             }}
           >
@@ -565,7 +565,7 @@ const MsdsMainList: React.FC = () => {
             type="link"
             size="small"
             icon={<FormOutlined />}
-            style={{ color: '#1890ff' }}
+            style={{ color: '#0958d9' }}
             onClick={() => {
               setCurrentRow(record);
               setStepFormVisible(true);
@@ -651,7 +651,8 @@ const MsdsMainList: React.FC = () => {
                 setModalVisible(true);
               }}
               style={{
-                background: 'linear-gradient(135deg, #1890ff 0%, #40a9ff 100%)',
+                // 内联样式不受 global.less 约束，这里必须直接用可读配色（白字 >= 5:1）
+                background: 'linear-gradient(135deg, #0958d9 0%, #096dd9 100%)',
                 border: 'none',
                 borderRadius: '8px',
                 fontWeight: 600,
@@ -663,7 +664,7 @@ const MsdsMainList: React.FC = () => {
               type="primary"
               key="import"
               style={{
-                background: 'linear-gradient(135deg, #43cd80 0%, #6ee7b7 100%)',
+                background: 'linear-gradient(135deg, #237804 0%, #2f7a06 100%)',
                 border: 'none',
                 borderRadius: '8px',
                 fontWeight: 600,
@@ -851,7 +852,7 @@ const MsdsMainList: React.FC = () => {
               setModalVisible(true);
             }}
             style={{
-              background: 'linear-gradient(135deg, #1890ff 0%, #40a9ff 100%)',
+              background: 'linear-gradient(135deg, #0958d9 0%, #096dd9 100%)',
               border: 'none',
               borderRadius: '8px',
               fontWeight: 600,

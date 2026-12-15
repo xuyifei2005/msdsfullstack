@@ -135,7 +135,7 @@ const Step10StabilityReactivity = forwardRef<any, Step10StabilityReactivityProps
       <div style={{ padding: '24px', backgroundColor: '#f8f9fa' }}>
         <Card>
           <div style={{ marginBottom: '24px' }}>
-            <Title level={4} style={{ color: '#1890ff', marginBottom: '8px' }}>
+            <Title level={4} style={{ color: '#0958d9', marginBottom: '8px' }}>
               <ThunderboltOutlined style={{ marginRight: '8px' }} />
               第10节：稳定性和反应性
             </Title>
@@ -192,7 +192,7 @@ const Step10StabilityReactivity = forwardRef<any, Step10StabilityReactivityProps
                       <Space>
                         危险聚合
                         <Tooltip title="是否可能发生危险的聚合反应">
-                          <InfoCircleOutlined style={{ color: '#1890ff' }} />
+                          <InfoCircleOutlined style={{ color: '#0958d9' }} />
                         </Tooltip>
                       </Space>
                     }
@@ -202,7 +202,7 @@ const Step10StabilityReactivity = forwardRef<any, Step10StabilityReactivityProps
                     <Switch 
                       checkedChildren="可能发生" 
                       unCheckedChildren="不会发生"
-                      style={{ backgroundColor: formData.hazardousPolymerization ? '#ff4d4f' : '#52c41a' }}
+                      style={{ backgroundColor: formData.hazardousPolymerization ? '#cf1322' : '#237804' }}
                     />
                   </Form.Item>
                 </Col>

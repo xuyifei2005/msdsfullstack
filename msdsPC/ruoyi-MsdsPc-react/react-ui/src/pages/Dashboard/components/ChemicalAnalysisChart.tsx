@@ -20,9 +20,9 @@ interface ChemicalStatsProps {
 const ChemicalAnalysisChart: React.FC<ChemicalStatsProps> = ({ data }) => {
   // 模拟危险级别分布数据
   const dangerLevelData = [
-    { level: '高危', count: Math.floor(data.dangerousCount * 0.3), color: '#ff4d4f' },
-    { level: '中危', count: Math.floor(data.dangerousCount * 0.5), color: '#faad14' },
-    { level: '低危', count: Math.floor(data.dangerousCount * 0.2), color: '#52c41a' },
+    { level: '高危', count: Math.floor(data.dangerousCount * 0.3), color: '#cf1322' },
+    { level: '中危', count: Math.floor(data.dangerousCount * 0.5), color: '#ad4e00' },
+    { level: '低危', count: Math.floor(data.dangerousCount * 0.2), color: '#237804' },
   ];
 
   // 饼图配置
@@ -86,7 +86,7 @@ const ChemicalAnalysisChart: React.FC<ChemicalStatsProps> = ({ data }) => {
     data: categoryData,
     xField: 'category',
     yField: 'count',
-    color: '#1890ff',
+    color: '#0958d9',
     columnWidthRatio: 0.6,
     xAxis: {
       label: {
@@ -123,24 +123,24 @@ const ChemicalAnalysisChart: React.FC<ChemicalStatsProps> = ({ data }) => {
               <Statistic
                 title="化学品总数"
                 value={data.totalChemicals}
-                prefix={<ExperimentOutlined style={{ color: '#1890ff' }} />}
-                valueStyle={{ fontSize: 16, color: '#1890ff' }}
+                prefix={<ExperimentOutlined style={{ color: '#0958d9' }} />}
+                valueStyle={{ fontSize: 16, color: '#0958d9' }}
               />
             </Col>
             <Col span={6}>
               <Statistic
                 title="危险品数量"
                 value={data.dangerousCount}
-                prefix={<AlertOutlined style={{ color: '#ff4d4f' }} />}
-                valueStyle={{ fontSize: 16, color: '#ff4d4f' }}
+                prefix={<AlertOutlined style={{ color: '#cf1322' }} />}
+                valueStyle={{ fontSize: 16, color: '#cf1322' }}
               />
             </Col>
             <Col span={6}>
               <Statistic
                 title="CAS号数量"
                 value={data.casCount}
-                prefix={<SafetyCertificateOutlined style={{ color: '#52c41a' }} />}
-                valueStyle={{ fontSize: 16, color: '#52c41a' }}
+                prefix={<SafetyCertificateOutlined style={{ color: '#237804' }} />}
+                valueStyle={{ fontSize: 16, color: '#237804' }}
               />
             </Col>
             <Col span={6}>

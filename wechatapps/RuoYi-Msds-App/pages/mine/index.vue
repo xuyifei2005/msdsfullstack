@@ -24,7 +24,7 @@
           <text class="who-name">{{ name || '点击登录' }}</text>
           <text class="who-sub">{{ name ? '已登录账号 · 档案同步开启' : '登录后可同步收藏与查阅记录' }}</text>
         </view>
-        <uni-icons type="arrowright" color="#C7BFA9" size="14"></uni-icons>
+        <uni-icons type="arrow-right" color="#C7BFA9" size="14"></uni-icons>
       </view>
 
       <!-- 常用功能 -->
@@ -34,7 +34,7 @@
           <view class="row-ic"><uni-icons :type="item.icon" color="#1B4F8C" size="19"></uni-icons></view>
           <text class="row-t">{{ item.title }}</text>
           <text class="row-d">{{ item.desc }}</text>
-          <uni-icons type="arrowright" color="#C7BFA9" size="14" class="tail"></uni-icons>
+          <uni-icons type="arrow-right" color="#C7BFA9" size="14" class="tail"></uni-icons>
         </view>
       </view>
 
@@ -45,7 +45,7 @@
           <view class="row-ic"><uni-icons :type="item.icon" color="#1B4F8C" size="19"></uni-icons></view>
           <text class="row-t">{{ item.title }}</text>
           <text class="row-d">{{ item.desc }}</text>
-          <uni-icons type="arrowright" color="#C7BFA9" size="14" class="tail"></uni-icons>
+          <uni-icons type="arrow-right" color="#C7BFA9" size="14" class="tail"></uni-icons>
         </view>
       </view>
 

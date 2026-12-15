@@ -225,7 +225,7 @@ const Step11Toxicological = forwardRef<any, Step11ToxicologicalProps>(
       <div style={{ padding: '24px', backgroundColor: '#f8f9fa' }}>
         <Card>
           <div style={{ marginBottom: '24px' }}>
-            <Title level={4} style={{ color: '#1890ff', marginBottom: '8px' }}>
+            <Title level={4} style={{ color: '#0958d9', marginBottom: '8px' }}>
               <ExperimentOutlined style={{ marginRight: '8px' }} />
               第11节：毒理学资料
             </Title>

@@ -106,7 +106,7 @@ const Step9PhysicalChemical = forwardRef<any, Step9PhysicalChemicalProps>(
       <div style={{ padding: '24px', backgroundColor: '#f8f9fa' }}>
         <Card>
           <div style={{ marginBottom: '24px' }}>
-            <Title level={4} style={{ color: '#1890ff', marginBottom: '8px' }}>
+            <Title level={4} style={{ color: '#0958d9', marginBottom: '8px' }}>
               <ExperimentOutlined style={{ marginRight: '8px' }} />
               第9节：理化特性
             </Title>
@@ -205,7 +205,7 @@ const Step9PhysicalChemical = forwardRef<any, Step9PhysicalChemicalProps>(
                       <Space>
                         熔点 (°C)
                         <Tooltip title="固体物质熔化时的温度">
-                          <InfoCircleOutlined style={{ color: '#1890ff' }} />
+                          <InfoCircleOutlined style={{ color: '#0958d9' }} />
                         </Tooltip>
                       </Space>
                     }
@@ -224,7 +224,7 @@ const Step9PhysicalChemical = forwardRef<any, Step9PhysicalChemicalProps>(
                       <Space>
                         沸点 (°C)
                         <Tooltip title="液体沸腾时的温度">
-                          <InfoCircleOutlined style={{ color: '#1890ff' }} />
+                          <InfoCircleOutlined style={{ color: '#0958d9' }} />
                         </Tooltip>
                       </Space>
                     }
@@ -243,7 +243,7 @@ const Step9PhysicalChemical = forwardRef<any, Step9PhysicalChemicalProps>(
                       <Space>
                         密度 (g/cm³)
                         <Tooltip title="单位体积的质量">
-                          <InfoCircleOutlined style={{ color: '#1890ff' }} />
+                          <InfoCircleOutlined style={{ color: '#0958d9' }} />
                         </Tooltip>
                       </Space>
                     }
@@ -266,7 +266,7 @@ const Step9PhysicalChemical = forwardRef<any, Step9PhysicalChemicalProps>(
                       <Space>
                         相对密度 (水=1)
                         <Tooltip title="相对于水的密度比值">
-                          <InfoCircleOutlined style={{ color: '#1890ff' }} />
+                          <InfoCircleOutlined style={{ color: '#0958d9' }} />
                         </Tooltip>
                       </Space>
                     }
@@ -286,7 +286,7 @@ const Step9PhysicalChemical = forwardRef<any, Step9PhysicalChemicalProps>(
                       <Space>
                         相对蒸气密度 (空气=1)
                         <Tooltip title="相对于空气的蒸气密度比值">
-                          <InfoCircleOutlined style={{ color: '#1890ff' }} />
+                          <InfoCircleOutlined style={{ color: '#0958d9' }} />
                         </Tooltip>
                       </Space>
                     }
@@ -306,7 +306,7 @@ const Step9PhysicalChemical = forwardRef<any, Step9PhysicalChemicalProps>(
                       <Space>
                         pH值
                         <Tooltip title="酸碱度指标">
-                          <InfoCircleOutlined style={{ color: '#1890ff' }} />
+                          <InfoCircleOutlined style={{ color: '#0958d9' }} />
                         </Tooltip>
                       </Space>
                     }
@@ -338,7 +338,7 @@ const Step9PhysicalChemical = forwardRef<any, Step9PhysicalChemicalProps>(
                       <Space>
                         闪点 (°C)
                         <Tooltip title="可燃液体能挥发出足够的蒸气并在所用试验条件下能产生闪燃的最低温度">
-                          <InfoCircleOutlined style={{ color: '#1890ff' }} />
+                          <InfoCircleOutlined style={{ color: '#0958d9' }} />
                         </Tooltip>
                       </Space>
                     }
@@ -357,7 +357,7 @@ const Step9PhysicalChemical = forwardRef<any, Step9PhysicalChemicalProps>(
                       <Space>
                         自燃温度 (°C)
                         <Tooltip title="可燃物质在空气中无外界火源作用下发生自燃的最低温度">
-                          <InfoCircleOutlined style={{ color: '#1890ff' }} />
+                          <InfoCircleOutlined style={{ color: '#0958d9' }} />
                         </Tooltip>
                       </Space>
                     }
@@ -393,7 +393,7 @@ const Step9PhysicalChemical = forwardRef<any, Step9PhysicalChemicalProps>(
                       <Space>
                         爆炸极限 (%)
                         <Tooltip title="可燃气体或蒸气与空气混合能发生爆炸的浓度范围">
-                          <InfoCircleOutlined style={{ color: '#1890ff' }} />
+                          <InfoCircleOutlined style={{ color: '#0958d9' }} />
                         </Tooltip>
                       </Space>
                     }
@@ -408,7 +408,7 @@ const Step9PhysicalChemical = forwardRef<any, Step9PhysicalChemicalProps>(
                       <Space>
                         最小点火能 (mJ)
                         <Tooltip title="点燃可燃混合物所需的最小能量">
-                          <InfoCircleOutlined style={{ color: '#1890ff' }} />
+                          <InfoCircleOutlined style={{ color: '#0958d9' }} />
                         </Tooltip>
                       </Space>
                     }
@@ -489,7 +489,7 @@ const Step9PhysicalChemical = forwardRef<any, Step9PhysicalChemicalProps>(
                       <Space>
                         蒸气压 (kPa)
                         <Tooltip title="密闭容器中液体蒸发与凝结达到平衡时的压力">
-                          <InfoCircleOutlined style={{ color: '#1890ff' }} />
+                          <InfoCircleOutlined style={{ color: '#0958d9' }} />
                         </Tooltip>
                       </Space>
                     }
@@ -521,7 +521,7 @@ const Step9PhysicalChemical = forwardRef<any, Step9PhysicalChemicalProps>(
                       <Space>
                         粘度 (mPa·s)
                         <Tooltip title="液体的粘稠程度">
-                          <InfoCircleOutlined style={{ color: '#1890ff' }} />
+                          <InfoCircleOutlined style={{ color: '#0958d9' }} />
                         </Tooltip>
                       </Space>
                     }
@@ -544,7 +544,7 @@ const Step9PhysicalChemical = forwardRef<any, Step9PhysicalChemicalProps>(
                       <Space>
                         折射率
                         <Tooltip title="光在真空中的传播速度与光在该物质中的传播速度的比值">
-                          <InfoCircleOutlined style={{ color: '#1890ff' }} />
+                          <InfoCircleOutlined style={{ color: '#0958d9' }} />
                         </Tooltip>
                       </Space>
                     }

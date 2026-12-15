@@ -9,11 +9,12 @@ const Settings: ProLayoutProps & {
 } = {
   navTheme: 'light',
   // 现代明亮风格
-  colorPrimary: '#1890ff',
-  colorSuccess: '#43cd80',
-  colorWarning: '#faad14',
-  colorError: '#ff4d4f',
-  colorInfo: '#1890ff',
+  // 布局层主色同样压深，保证菜单选中态文字在浅蓝底上可读（>= 4.5:1）
+  colorPrimary: '#096dd9',
+  colorSuccess: '#237804',
+  colorWarning: '#ad4e00',
+  colorError: '#cf1322',
+  colorInfo: '#096dd9',
   layout: 'mix',
   contentWidth: 'Fluid',
   fixedHeader: false,

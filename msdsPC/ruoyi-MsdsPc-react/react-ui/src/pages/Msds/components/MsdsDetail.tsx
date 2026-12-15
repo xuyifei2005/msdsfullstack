@@ -1261,9 +1261,9 @@ const MsdsDetail: React.FC<MsdsDetailProps> = ({ msdsId, onEdit }) => {
             }}
           />
           <div style={{ fontSize: '12px', color: '#64748b' }}>
-            <CheckCircleOutlined style={{ color: '#52c41a', marginRight: 4 }} />
+            <CheckCircleOutlined style={{ color: '#237804', marginRight: 4 }} />
             {completeness.chapterWithData} 个章节有数据
-            <ExclamationCircleOutlined style={{ color: '#faad14', marginLeft: 12, marginRight: 4 }} />
+            <ExclamationCircleOutlined style={{ color: '#ad4e00', marginLeft: 12, marginRight: 4 }} />
             {completeness.chapterEmpty} 个章节无数据
             <span style={{ marginLeft: 12 }}>
               字段填充 {completeness.filledFields}/{completeness.totalFields}

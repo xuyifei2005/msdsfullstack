@@ -46,7 +46,7 @@
       <view class="settings-group">
         <view class="settings-item" @click="handleNetworkDiag">
           <view class="settings-icon" style="background-color: #007AFF;">
-            <uni-icons type="wifi" color="#ffffff" size="18"></uni-icons>
+            <uni-icons type="link" color="#ffffff" size="18"></uni-icons>
           </view>
           <view class="settings-info">
             <view class="settings-title">当前后端地址</view>

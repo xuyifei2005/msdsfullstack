@@ -77,7 +77,7 @@
                 <text class="scan-cas" v-if="item.cas">CAS: {{ item.cas }}</text>
                 <text class="scan-time">{{ formatTime(item.updateTime || item.createTime) }}</text>
               </view>
-              <uni-icons type="arrowright" color="#ccc" size="16"></uni-icons>
+              <uni-icons type="arrow-right" color="#ccc" size="16"></uni-icons>
             </view>
           </view>
         </view>
@@ -87,6 +87,8 @@
 </template>
 
 <script>
+import { checkQueryQuota } from '@/utils/quota'
+
 export default {
   data() {
     return {
@@ -135,6 +137,9 @@ export default {
         return;
       }
       
+      // 游客免费查询配额：前 N 次放行，第 N+1 次引导登录（被拦截时不记历史）
+      if (!checkQueryQuota('搜索档案')) return;
+
       // 保存历史记录
       this.saveHistory(this.keyword);
       

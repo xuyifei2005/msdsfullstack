@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.MsdsCompatPairMapper">
+
+    <resultMap type="MsdsCompatPair" id="MsdsCompatPairResult">
+        <result property="id"          column="id"         />
+        <result property="analysisId"  column="analysis_id" />
+        <result property="itemA"       column="item_a"     />
+        <result property="itemB"       column="item_b"     />
+        <result property="nameA"       column="name_a"     />
+        <result property="nameB"       column="name_b"     />
+        <result property="level"       column="level"      />
+        <result property="storageMode" column="storage_mode" />
+        <result property="basis"       column="basis"      />
+        <result property="confidence"  column="confidence" />
+        <result property="remark"      column="remark"     />
+        <result property="createTime"  column="create_time" />
+    </resultMap>
+
+    <insert id="insert" parameterType="MsdsCompatPair" useGeneratedKeys="true" keyProperty="id">
+        insert into msds_compat_pair
+        (analysis_id, item_a, item_b, name_a, name_b, level, storage_mode, basis, confidence, remark, create_time)
+        values
+        (#{analysisId}, #{itemA}, #{itemB}, #{nameA}, #{nameB}, #{level}, #{storageMode}, #{basis}, #{confidence}, #{remark}, now())
+    </insert>
+
+    <select id="selectByAnalysisId" parameterType="Long" resultMap="MsdsCompatPairResult">
+        select id, analysis_id, item_a, item_b, name_a, name_b, level, storage_mode, basis, confidence, remark, create_time
+        from msds_compat_pair
+        where analysis_id = #{analysisId}
+        order by
+          case level when 'TABOO' then 4 when 'SEPARATE' then 3 when 'CUT_OFF' then 2 when 'SEGREGATED' then 1 else 0 end desc,
+          id
+    </select>
+
+</mapper>

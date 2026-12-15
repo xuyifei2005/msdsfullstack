@@ -85,15 +85,34 @@ const request = options => {
         header: options.header,
         dataType: 'json'
       })
-    send().then(response => {
+    // 网络层瞬时错误重试：iOS 微信 Cronet 偶发 ERR_CONNECTION_RESET（errno 600001），微信官方建议增加重试
+    const sendWithRetry = async (maxRetry = 2) => {
+      let last = null
+      for (let i = 0; i <= maxRetry; i++) {
+        last = await send()
+        const e = last && last[0]
+        if (!e) return last
+        const msg = (e.errMsg || e.message || '')
+        if (!/CONNECTION_RESET|CONNECTION_ABORTED|NETWORK_ERROR|timeout/i.test(msg)) return last
+        if (i < maxRetry) {
+          console.warn('[REQ_RETRY] url=' + (options.baseUrl || cfg.baseUrl + options.url), 'attempt=' + (i + 1), msg)
+          await new Promise(r => setTimeout(r, 300 * (i + 1)))
+        }
+      }
+      return last
+    }
+    sendWithRetry().then(response => {
         let [error, res] = response
         if (error) {
+          console.error('[REQ_FAIL] url=' + (options.baseUrl || cfg.baseUrl + options.url), 'error=', error)
           const list = getList()
           const idx = Math.max(0, list.indexOf(normalize(cfg.baseUrl)))
           const tryNext = async (i) => {
             if (i >= list.length) {
-              toast('后端接口连接异常')
-              reject('后端接口连接异常')
+              const detail = (error && error.errMsg) || (error && error.message) || ''
+              console.error('[REQ_FAIL_FINAL]', detail)
+              toast('后端接口连接异常' + (detail ? ': ' + detail : ''))
+              reject('后端接口连接异常: ' + detail)
               return
             }
             const candidate = list[i]
@@ -101,7 +120,7 @@ const request = options => {
             if (ok) {
               cfg.baseUrl = candidate
               uni.setStorageSync('baseUrl', candidate)
-              send().then(r => resolve(r[1].data)).catch(e => reject(e))
+              sendWithRetry().then(r => resolve(r[1].data)).catch(e => reject(e))
             } else {
               tryNext(i + 1)
             }

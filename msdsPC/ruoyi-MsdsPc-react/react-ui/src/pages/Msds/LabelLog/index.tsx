@@ -22,7 +22,7 @@ const LabelLogList: React.FC = () => {
       render: (_, row) => (
         <div>
           <div style={{ fontWeight: 500 }}>{row.productName || `ID ${row.msdsId}`}</div>
-          <div style={{ fontSize: 12, color: '#8c8677' }}>CAS {row.casNumber || '-'}</div>
+          <div style={{ fontSize: 12, color: '#6b6455' }}>CAS {row.casNumber || '-'}</div>
         </div>
       ),
     },

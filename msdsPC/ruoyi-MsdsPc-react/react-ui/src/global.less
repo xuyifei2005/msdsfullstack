@@ -87,7 +87,7 @@ ol {
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, #1890ff, #43cd80, #faad14);
+    background: linear-gradient(90deg, #0958d9, #237804, #ad4e00);
     opacity: 0;
     transition: opacity 0.3s ease;
   }
@@ -124,12 +124,13 @@ ol {
   text-transform: none;
 
   &.ant-btn-primary {
-    background: linear-gradient(135deg, #1890ff 0%, #40a9ff 100%);
+    // 对比度：白字压在 #096dd9 上仅 2.4:1，几乎不可读；两端统一压深到 >= 5:1
+    background: linear-gradient(135deg, #0958d9 0%, #096dd9 100%);
     border: none;
-    box-shadow: 0 4px 12px rgba(24, 144, 255, 0.25);
+    box-shadow: 0 4px 12px rgba(9, 93, 217, 0.28);
 
     &:hover {
-      background: linear-gradient(135deg, #40a9ff 0%, #69c0ff 100%);
+      background: linear-gradient(135deg, #0a5fd2 0%, #0b6fd8 100%);
       transform: translateY(-2px);
       box-shadow: 0 8px 20px rgba(24, 144, 255, 0.35);
     }
@@ -147,7 +148,7 @@ ol {
     &:hover {
       background: rgba(24, 144, 255, 0.05);
       border-color: rgba(24, 144, 255, 0.4);
-      color: #1890ff;
+      color: #096dd9;
     }
   }
 
@@ -160,7 +161,7 @@ ol {
     &:hover {
       background: rgba(24, 144, 255, 0.05);
       border-color: rgba(24, 144, 255, 0.4);
-      color: #1890ff;
+      color: #096dd9;
     }
   }
 }
@@ -180,7 +181,7 @@ ol {
   }
 
   &:focus {
-    border-color: #1890ff;
+    border-color: #0958d9;
     box-shadow: 0 0 0 4px rgba(24, 144, 255, 0.1);
   }
 
@@ -231,39 +232,87 @@ ol {
 
   &.ant-tag-blue {
     background: rgba(24, 144, 255, 0.12);
-    color: #1890ff;
+    color: #0958d9;
     border: 1px solid rgba(24, 144, 255, 0.2);
+  }
+
+  // antd v5 状态标签（.ant-tag-success / error / warning / processing）
+  // 默认文字色配默认浅底只有 2.2~3.0:1，这里统一压深
+  &.ant-tag-success {
+    background: rgba(35, 120, 4, 0.12);
+    color: #237804;
+    border: 1px solid rgba(35, 120, 4, 0.2);
+  }
+
+  &.ant-tag-error {
+    background: rgba(207, 19, 34, 0.12);
+    color: #cf1322;
+    border: 1px solid rgba(207, 19, 34, 0.2);
+  }
+
+  &.ant-tag-warning {
+    background: rgba(173, 78, 0, 0.12);
+    color: #ad4e00;
+    border: 1px solid rgba(173, 78, 0, 0.2);
+  }
+
+  &.ant-tag-processing {
+    background: rgba(9, 109, 217, 0.12);
+    color: #0958d9;
+    border: 1px solid rgba(9, 109, 217, 0.2);
+  }
+
+  // volcano 是 antd 写死的预设色（#d4380d / #fff2e8），只有 4.37:1
+  &.ant-tag-volcano {
+    background: rgba(173, 78, 0, 0.12);
+    color: #ad4e00;
+    border: 1px solid rgba(173, 78, 0, 0.2);
   }
 
   &.ant-tag-green {
     background: rgba(67, 205, 128, 0.12);
-    color: #43cd80;
+    color: #237804;
     border: 1px solid rgba(67, 205, 128, 0.2);
   }
 
   &.ant-tag-orange {
     background: rgba(250, 173, 20, 0.12);
-    color: #faad14;
+    color: #ad4e00;
     border: 1px solid rgba(250, 173, 20, 0.2);
   }
 
   &.ant-tag-red {
     background: rgba(255, 77, 79, 0.12);
-    color: #ff4d4f;
+    color: #cf1322;
     border: 1px solid rgba(255, 77, 79, 0.2);
   }
 
   &.ant-tag-purple {
     background: rgba(168, 85, 247, 0.12);
-    color: #a855f7;
+    color: #531dab;
     border: 1px solid rgba(168, 85, 247, 0.2);
   }
 
   &.ant-tag-cyan {
     background: rgba(24, 144, 255, 0.12);
-    color: #1890ff;
+    color: #006d75;
     border: 1px solid rgba(24, 144, 255, 0.2);
   }
+}
+
+// 可读性增强：浅色底上的浅色文字对比度不足（面包屑 / 菜单选中态）
+// 注意：Ant Design v5 的样式用 :where(.css-hash) 包裹，特异性只有 (0,2,0)，
+// 运行时注入顺序又晚于本文件；不加 !important 会被 antd 覆盖回浅灰/浅蓝。
+.ant-breadcrumb .ant-breadcrumb-link,
+.ant-breadcrumb .ant-breadcrumb-separator {
+  color: rgba(0, 0, 0, 0.65) !important;
+}
+
+.ant-menu-item-selected,
+.ant-menu-item-selected .ant-menu-title-content,
+.ant-menu-submenu-selected > .ant-menu-submenu-title,
+.ant-menu-submenu-selected > .ant-menu-submenu-title .ant-menu-title-content {
+  color: #0958d9 !important;
 }
 
 // Tabs增强
@@ -287,13 +336,13 @@ ol {
 
     &.ant-tabs-tab-active {
       background: linear-gradient(90deg, rgba(24, 144, 255, 0.1), rgba(24, 144, 255, 0.05));
-      color: #1890ff;
+      color: #0958d9;
       font-weight: 600;
     }
   }
 
   .ant-tabs-ink-bar {
-    background: linear-gradient(90deg, #1890ff, #43cd80);
+    background: linear-gradient(90deg, #0958d9, #237804);
     height: 3px;
     border-radius: 2px;
   }
@@ -315,11 +364,19 @@ ol {
   background: linear-gradient(180deg, #fafbfc 0%, #f8fafc 100%);
 }
 
+// 分页省略号默认用 colorTextDisabled（rgba(0,0,0,.45)，白底仅 3.35:1）
+// 注意：antd v5 的 cssinjs 样式是运行时注入到 head 的，同特异性下会覆盖本文件，
+// 因此这里必须加 !important。
+.ant-pagination-jump-next .ant-pagination-item-container,
+.ant-pagination-item-ellipsis {
+  color: #526176 !important;
+}
+
 .ant-modal-close {
   color: #64748b;
 
   &:hover {
-    color: #ff4d4f;
+    color: #cf1322;
   }
 }
 
@@ -340,12 +397,12 @@ ol {
 
       &:hover {
         background: rgba(24, 144, 255, 0.08);
-        color: #1890ff;
+        color: #096dd9;
       }
 
       &.ant-dropdown-menu-item-selected {
         background: rgba(24, 144, 255, 0.12);
-        color: #1890ff;
+        color: #096dd9;
         font-weight: 600;
       }
     }
@@ -383,25 +440,25 @@ ol {
 
   &.ant-alert-success {
     background: rgba(67, 205, 128, 0.1);
-    border-left: 4px solid #43cd80;
+    border-left: 4px solid #237804;
     color: #065f46;
   }
 
   &.ant-alert-info {
     background: rgba(24, 144, 255, 0.1);
-    border-left: 4px solid #1890ff;
+    border-left: 4px solid #0958d9;
     color: #0369a1;
   }
 
   &.ant-alert-warning {
     background: rgba(250, 173, 20, 0.1);
-    border-left: 4px solid #faad14;
+    border-left: 4px solid #ad4e00;
     color: #92400e;
   }
 
   &.ant-alert-error {
     background: rgba(255, 77, 79, 0.1);
-    border-left: 4px solid #ff4d4f;
+    border-left: 4px solid #cf1322;
     color: #991b1b;
   }
 
@@ -417,31 +474,39 @@ ol {
 
 // Badge增强
 .ant-badge {
+  // 徽标数字压在色块上，色块过浅会导致白字不可读（默认 #ff7875 只有 1.9:1）
   .ant-badge-count {
-    background: linear-gradient(135deg, #ff4d4f, #ff7875);
+    color: #ffffff;
+
+    // 滚动数字内部单元默认继承不到徽标前景色，这里强制为白色
+    .ant-scroll-number-only-unit {
+      color: #ffffff;
+    }
+
+    background: linear-gradient(135deg, #a8071a 0%, #cf1322 100%);
     border: none;
-    box-shadow: 0 2px 8px rgba(255, 77, 79, 0.4);
+    box-shadow: 0 2px 8px rgba(207, 19, 34, 0.4);
     font-weight: 600;
   }
 
   &.ant-badge-processing {
-    background: linear-gradient(135deg, #faad14, #ffc53d);
-    box-shadow: 0 2px 8px rgba(250, 173, 20, 0.4);
+    background: linear-gradient(135deg, #ad4e00 0%, #b45309 100%);
+    box-shadow: 0 2px 8px rgba(173, 78, 0, 0.4);
   }
 
   &.ant-badge-success {
-    background: linear-gradient(135deg, #43cd80, #6ee7b7);
-    box-shadow: 0 2px 8px rgba(67, 205, 128, 0.4);
+    background: linear-gradient(135deg, #237804 0%, #2f7a06 100%);
+    box-shadow: 0 2px 8px rgba(35, 120, 4, 0.4);
   }
 
   &.ant-badge-error {
-    background: linear-gradient(135deg, #ff4d4f, #ff7875);
-  box-shadow: 0 2px 8px rgba(255, 77, 79, 0.4);
+    background: linear-gradient(135deg, #a8071a 0%, #cf1322 100%);
+    box-shadow: 0 2px 8px rgba(207, 19, 34, 0.4);
   }
 
   &.ant-badge-warning {
-    background: linear-gradient(135deg, #faad14, #ffc53d);
-    box-shadow: 0 2px 8px rgba(250, 173, 20, 0.4);
+    background: linear-gradient(135deg, #ad4e00 0%, #b45309 100%);
+    box-shadow: 0 2px 8px rgba(173, 78, 0, 0.4);
   }
 }
 
@@ -449,14 +514,14 @@ ol {
 .ant-checkbox-wrapper {
   .ant-checkbox-checked {
     .ant-checkbox-inner {
-      background: linear-gradient(135deg, #1890ff, #40a9ff);
-      border-color: #1890ff;
+      background: linear-gradient(135deg, #0958d9, #096dd9);
+      border-color: #0958d9;
     }
   }
 
   &:hover .ant-checkbox-inner,
   .ant-checkbox-input:focus + .ant-checkbox-inner {
-      border-color: #1890ff;
+      border-color: #0958d9;
   }
 }
 
@@ -464,20 +529,20 @@ ol {
 .ant-radio-wrapper {
   .ant-radio-checked {
     .ant-radio-inner {
-      background: linear-gradient(135deg, #1890ff, #40a9ff);
-      border-color: #1890ff;
+      background: linear-gradient(135deg, #0958d9, #096dd9);
+      border-color: #0958d9;
     }
   }
 
   &:hover .ant-radio-inner {
-    border-color: #1890ff;
+    border-color: #0958d9;
   }
 }
 
 // Switch增强
 .ant-switch {
   &.ant-switch-checked {
-    background: linear-gradient(90deg, #43cd80, #6ee7b7);
+    background: linear-gradient(90deg, #237804, #2f7a06);
   }
 }
 
@@ -493,7 +558,7 @@ ol {
     }
 
     .ant-progress-inner {
-      background: linear-gradient(90deg, #43cd80, #6ee7b7);
+      background: linear-gradient(90deg, #237804, #2f7a06);
     }
   }
 
@@ -503,13 +568,13 @@ ol {
     }
 
     .ant-progress-inner {
-      background: linear-gradient(90deg, #ff4d4f, #ff7875);
+      background: linear-gradient(90deg, #cf1322, #ff7875);
     }
   }
 
   &.ant-progress-active {
     .ant-progress-inner {
-      background: linear-gradient(90deg, #1890ff, #40a9ff);
+      background: linear-gradient(90deg, #0958d9, #096dd9);
     }
   }
 
@@ -546,7 +611,7 @@ ol {
   .ant-timeline-item-head {
     .ant-timeline-item-dot {
       background: rgba(15, 23, 42, 0.9);
-      border-color: #1890ff;
+      border-color: #0958d9;
       box-shadow: 0 0 0 8px rgba(24, 144, 255, 0.4);
     }
   }
@@ -559,27 +624,28 @@ ol {
 // Spin增强
 .ant-spin {
   .ant-spin-dot-item {
-    background: #1890ff;
+    background: #0958d9;
   }
 
   .ant-spin-dot {
-    background: #1890ff;
+    background: #0958d9;
     box-shadow: 0 0 8px rgba(24, 144, 255, 0.4);
   }
 }
 
 // 链接颜色全局设置
 a {
-  color: #1890ff;
+  // #0958d9 在白底上只有 3.3:1，正文级链接不可读；统一压深到 >= 5:1
+  color: #096dd9;
   transition: all 0.3s ease;
 
   &:hover {
-    color: #43cd80;
-    text-shadow: 0 0 8px rgba(24, 144, 255, 0.3);
+    color: #0958d9;
+    text-shadow: 0 0 8px rgba(9, 93, 217, 0.25);
   }
 
   &:active {
-    color: #40a9ff;
+    color: #0958d9;
   }
 }
 

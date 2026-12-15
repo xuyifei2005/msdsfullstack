@@ -3,12 +3,13 @@ import type { Settings as LayoutSettings } from '@ant-design/pro-components';
 import { SettingDrawer } from '@ant-design/pro-components';
 import type { RunTimeLayoutConfig } from '@umijs/max';
 import { history, Link } from '@umijs/max';
-import { App, Tooltip } from 'antd';
+import { App, ConfigProvider, Tooltip } from 'antd';
 import defaultSettings from '../config/defaultSettings';
 import { errorConfig } from './requestErrorConfig';
 import { clearSessionToken, getAccessToken, getRefreshToken, getTokenExpireTime } from './access';
 import { getRemoteMenu, getRoutersInfo, getUserInfo, patchRouteWithRemoteMenus, setRemoteMenu, getRemoteMenuWithRetry } from './services/session';
 import { PageEnum } from './enums/pagesEnums';
+import { antdTheme } from './theme/antd-theme';
 
 
 const isDev = process.env.NODE_ENV === 'development';
@@ -140,20 +141,23 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
     childrenRender: (children) => {
       // if (initialState?.loading) return <PageLoading />;
       return (
-        <App>
-          {children}
-          <SettingDrawer
-            disableUrlParams
-            enableDarkTheme
-            settings={initialState?.settings}
-            onSettingChange={(settings) => {
-              setInitialState((preInitialState) => ({
-                ...preInitialState,
-                settings,
-              }));
-            }}
-          />
-        </App>
+        // 统一注入 antd 主题令牌（文字对比度 WCAG AA），见 theme/antd-theme.ts
+        <ConfigProvider theme={antdTheme}>
+          <App>
+            {children}
+            <SettingDrawer
+              disableUrlParams
+              enableDarkTheme
+              settings={initialState?.settings}
+              onSettingChange={(settings) => {
+                setInitialState((preInitialState) => ({
+                  ...preInitialState,
+                  settings,
+                }));
+              }}
+            />
+          </App>
+        </ConfigProvider>
       );
     },
     ...initialState?.settings,

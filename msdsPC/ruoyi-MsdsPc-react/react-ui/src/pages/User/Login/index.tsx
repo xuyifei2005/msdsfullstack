@@ -72,7 +72,7 @@ const FeatureCard: React.FC<{
         left: 0,
         right: 0,
         height: '3px',
-        background: 'linear-gradient(90deg, #1890ff, #43cd80)',
+        background: 'linear-gradient(90deg, #69c0ff, #95de64)',
         opacity: 0,
         transition: 'opacity 0.3s ease',
       },
@@ -94,7 +94,7 @@ const FeatureCard: React.FC<{
         <span style={{
           fontSize: '28px',
           marginRight: '12px',
-          color: '#1890ff',
+          color: '#69c0ff',
           filter: 'drop-shadow(0 0 8px rgba(24, 144, 255, 0.5))'
         }}>{icon}</span>
         <h3 style={{
@@ -250,7 +250,7 @@ const Login: React.FC = () => {
 
   const loginButtonClassName = useEmotionCss(() => {
     return {
-      background: 'linear-gradient(135deg, #1890ff 0%, #43cd80 100%)',
+      background: 'linear-gradient(135deg, #0958d9 0%, #237804 100%)',
       border: 'none',
       height: '48px',
       fontSize: '16px',
@@ -454,7 +454,7 @@ const Login: React.FC = () => {
                     <ExperimentOutlined style={{
                       fontSize: '56px',
                       marginRight: '16px',
-                      color: '#1890ff',
+                      color: '#69c0ff',
                       filter: 'drop-shadow(0 0 20px rgba(24, 144, 255, 0.6))'
                     }} />
                     <h1 style={{
@@ -511,19 +511,19 @@ const Login: React.FC = () => {
                 {/* 统计数据 */}
                 <Row gutter={16} style={{ textAlign: 'center' }}>
                   <Col span={8}>
-                    <div style={{ fontSize: '36px', fontWeight: 'bold', color: '#1890ff', textShadow: '0 0 20px rgba(24, 144, 255, 0.5)' }}>10,000+</div>
+                    <div style={{ fontSize: '36px', fontWeight: 'bold', color: '#69c0ff', textShadow: '0 0 20px rgba(24, 144, 255, 0.5)' }}>10,000+</div>
                     <div style={{ fontSize: '14px', color: 'rgba(230, 247, 255, 0.7)' }}>
                       {intl.formatMessage({ id: 'pages.login.stats.documents', defaultMessage: 'MSDS文档' })}
                     </div>
                   </Col>
                   <Col span={8}>
-                    <div style={{ fontSize: '36px', fontWeight: 'bold', color: '#43cd80', textShadow: '0 0 20px rgba(67, 205, 128, 0.5)' }}>500+</div>
+                    <div style={{ fontSize: '36px', fontWeight: 'bold', color: '#95de64', textShadow: '0 0 20px rgba(67, 205, 128, 0.5)' }}>500+</div>
                     <div style={{ fontSize: '14px', color: 'rgba(230, 247, 255, 0.7)' }}>
                       {intl.formatMessage({ id: 'pages.login.stats.users', defaultMessage: '活跃用户' })}
                     </div>
                   </Col>
                   <Col span={8}>
-                    <div style={{ fontSize: '36px', fontWeight: 'bold', color: '#52c41a', textShadow: '0 0 20px rgba(82, 196, 26, 0.5)' }}>99.9%</div>
+                    <div style={{ fontSize: '36px', fontWeight: 'bold', color: '#95de64', textShadow: '0 0 20px rgba(82, 196, 26, 0.5)' }}>99.9%</div>
                     <div style={{ fontSize: '14px', color: 'rgba(230, 247, 255, 0.7)' }}>
                       {intl.formatMessage({ id: 'pages.login.stats.availability', defaultMessage: '系统可用性' })}
                     </div>
@@ -663,7 +663,7 @@ const Login: React.FC = () => {
                               alignItems: 'center',
                               justifyContent: 'center',
                               fontSize: '12px',
-                              color: '#999',
+                              color: '#64748b',
                             }}
                             onClick={() => getCaptchaCode()}
                           >
@@ -687,7 +687,7 @@ const Login: React.FC = () => {
                         </Form.Item>
                       </Col>
                       <Col>
-                        <a style={{ color: '#43cd80', textDecoration: 'none', transition: 'color 0.3s ease', '&:hover': { color: '#1890ff' } }}>
+                        <a style={{ color: '#95de64', textDecoration: 'none', transition: 'color 0.3s ease', '&:hover': { color: '#69c0ff' } }}>
                           {intl.formatMessage({ id: 'pages.login.forgotPassword', defaultMessage: '忘记密码？' })}
                         </a>
                       </Col>
@@ -729,7 +729,7 @@ const Login: React.FC = () => {
                             width: '8px',
                             height: '8px',
                             borderRadius: '50%',
-                            backgroundColor: '#43cd80',
+                            backgroundColor: '#95de64',
                             marginRight: '8px',
                             boxShadow: '0 0 10px rgba(67, 205, 128, 0.5)',
                           }}
@@ -753,11 +753,11 @@ const Login: React.FC = () => {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '12px' }}>
-                    <a href="https://beian.mps.gov.cn/#/query/webSearch?code=61019602000641" rel="noreferrer" target="_blank" style={{ color: 'rgba(230, 247, 255, 0.6)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px', transition: 'color 0.3s ease', '&:hover': { color: '#43cd80' } }}>
+                    <a href="https://beian.mps.gov.cn/#/query/webSearch?code=61019602000641" rel="noreferrer" target="_blank" style={{ color: 'rgba(230, 247, 255, 0.6)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px', transition: 'color 0.3s ease', '&:hover': { color: '#95de64' } }}>
                       <img src="/beian-icon.png" alt="公安备案" style={{ width: '16px', height: '16px' }} />
                       陕公网安备61019602000641号
                     </a>
-                    <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer" style={{ color: 'rgba(230, 247, 255, 0.6)', textDecoration: 'none', transition: 'color 0.3s ease', '&:hover': { color: '#43cd80' } }}>
+                    <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer" style={{ color: 'rgba(230, 247, 255, 0.6)', textDecoration: 'none', transition: 'color 0.3s ease', '&:hover': { color: '#95de64' } }}>
                       陕ICP备2025081905号-1
                     </a>
                   </div>

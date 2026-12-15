@@ -288,6 +288,56 @@ export default [
     ]
   },
   {
+    // 配伍禁忌（一级目录）：分析工作台 / 分析记录 / 配存规则库
+    // 路径必须与后端 sys_menu 下发的 path 拼接结果一致（menu_id 2500-2503）
+    name: 'compatibility',
+    path: '/compatibility',
+    icon: 'experiment',
+    routes: [
+      {
+        path: '/compatibility',
+        redirect: '/compatibility/workbench',
+      },
+      {
+        name: 'compat-workbench',
+        path: '/compatibility/workbench',
+        component: './Msds/Compatibility',
+        icon: 'experiment',
+      },
+      {
+        name: 'compat-history',
+        path: '/compatibility/history',
+        component: './Msds/CompatibilityHistory',
+        icon: 'history',
+      },
+      {
+        name: 'compat-rule',
+        path: '/compatibility/rule',
+        component: './Msds/CompatibilityRule',
+        icon: 'table',
+      },
+      {
+        // 危化品仓储台账（房间-柜-层-位真实落位）；菜单挂在配伍目录 2500 下
+        name: 'storage-ledger',
+        path: '/compatibility/ledger',
+        component: './Msds/StorageLedger',
+        icon: 'database',
+      },
+      {
+        name: 'storage-map',
+        path: '/compatibility/map',
+        component: './Msds/StorageMap',
+        icon: 'apps',
+      },
+      {
+        name: 'storage-audit',
+        path: '/compatibility/audit',
+        component: './Msds/StorageAudit',
+        icon: 'safety-certificate',
+      },
+    ]
+  },
+  {
     // 会员与套餐管理（一级目录）：会员订阅 / 套餐 / 支付订单
     // 路径必须与后端 sys_menu 下发的 path 拼接结果一致，
     // 否则菜单点击后匹配不到路由（历史踩坑：菜单有子菜单会被当目录渲染 → 404）

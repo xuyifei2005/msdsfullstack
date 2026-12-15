@@ -468,9 +468,9 @@ const MsdsDetail: React.FC<MsdsDetailProps> = ({ msdsId }) => {
             }}
           />
           <div style={{ fontSize: '12px', color: '#666' }}>
-            <CheckCircleOutlined style={{ color: '#52c41a', marginRight: 4 }} />
+            <CheckCircleOutlined style={{ color: '#237804', marginRight: 4 }} />
             {calculateDataCompleteness().completedCount}个章节数据完整
-            <ExclamationCircleOutlined style={{ color: '#faad14', marginLeft: 12, marginRight: 4 }} />
+            <ExclamationCircleOutlined style={{ color: '#ad4e00', marginLeft: 12, marginRight: 4 }} />
             {calculateDataCompleteness().incompleteCount}个章节数据不完整
           </div>
         </Space>

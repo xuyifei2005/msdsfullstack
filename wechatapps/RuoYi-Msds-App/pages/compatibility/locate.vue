@@ -98,6 +98,7 @@
 
 <script>
 import { locateByMsds, getSlotDetail, LEVEL_META } from '@/api/msds/storage'
+import { requireLoginPage } from '@/utils/guard'
 
 export default {
   data() {
@@ -113,6 +114,8 @@ export default {
     }
   },
   onLoad(options) {
+    // 库位查询为登录后功能，页面级守卫防止绕过入口直达
+    if (!requireLoginPage('库位查询')) return
     const info = uni.getSystemInfoSync()
     this.statusBarHeight = info.statusBarHeight || 20
     // 支持传入 msdsId 直接查存放位置（从化学品详情页进入）

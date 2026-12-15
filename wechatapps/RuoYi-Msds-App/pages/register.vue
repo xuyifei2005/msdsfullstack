@@ -204,7 +204,7 @@
         >
           <text class="btn-label">注 册</text>
           <view class="btn-arrow">
-            <uni-icons type="arrowright" color="#F5F2EA" size="18"></uni-icons>
+            <uni-icons type="arrow-right" color="#F5F2EA" size="18"></uni-icons>
           </view>
         </button>
 
@@ -333,15 +333,15 @@
         }
       },
       async register() {
-        register(this.registerForm).then(res => {
+        register(this.registerForm).then(() => {
           this.$modal.closeLoading()
           uni.showModal({
-            title: "系统提示",
-            content: "恭喜你，你的账号 " + this.registerForm.username + " 注册成功！",
-            success: function (res) {
-              if (res.confirm) {
-                uni.redirectTo({ url: `/pages/login` })
-              }
+            title: "注册申请已提交",
+            content: "账号 " + this.registerForm.username + " 的注册申请已提交，需经管理员审核通过后才能登录使用。请等待审核结果。",
+            showCancel: false,
+            confirmText: "知道了",
+            success: () => {
+              uni.redirectTo({ url: `/pages/login` })
             }
           })
         }).catch(() => {

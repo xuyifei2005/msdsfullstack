@@ -27,7 +27,7 @@
       <view class="hero">
         <text class="hero-t">化学品安全</text>
         <text class="hero-t accent">数据档案</text>
-        <text class="hero-lead">按名称、CAS 号或 UN 号检索档案，含 GHS 危险性分类、应急处置措施与法规依据条款。未登录也可查阅。</text>
+        <text class="hero-lead">按名称、CAS 号或 UN 号检索档案，含 GHS 危险性分类、应急处置措施与法规依据条款。游客可免费查询 {{ guestFreeLimit }} 次，登录后解锁文档生成、标签、配伍与库位功能。</text>
       </view>
 
       <!-- 检索入口 -->
@@ -105,7 +105,7 @@
               <text class="nm">{{ item.name }}</text>
               <text class="sub">CAS {{ item.cas || '未登记' }}</text>
             </view>
-            <uni-icons type="arrowright" color="#C7BFA9" size="14" class="tail"></uni-icons>
+            <uni-icons type="arrow-right" color="#C7BFA9" size="14" class="tail"></uni-icons>
           </view>
         </view>
         <view class="empty" v-else>暂无查阅记录</view>
@@ -118,7 +118,7 @@
               <text class="nm small">{{ n.noticeTitle }}</text>
               <text class="sub">{{ n.noticeType || '公告' }} · {{ n.noticeTime || n.createTime || '' }}</text>
             </view>
-            <uni-icons type="arrowright" color="#C7BFA9" size="14" class="tail"></uni-icons>
+            <uni-icons type="arrow-right" color="#C7BFA9" size="14" class="tail"></uni-icons>
           </view>
         </view>
         <view class="empty" v-else>暂无公告</view>
@@ -132,6 +132,7 @@
 <script>
 import { getToken } from '@/utils/auth'
 import { requireLogin } from '@/utils/guard'
+import { checkQueryQuota, getGuestFreeLimit } from '@/utils/quota'
 import { listNotice } from '@/api/system/notice'
 import { publicListMsds, publicListCategories, publicStatistics } from '@/api/msds/msds'
 import config from '@/config'
@@ -149,6 +150,7 @@ export default {
     return {
       statusBarHeight: 20,
       keyword: '',
+      guestFreeLimit: getGuestFreeLimit(),
       recentList: [],
       noticeList: [],
       isLogin: false,
@@ -223,6 +225,8 @@ export default {
         uni.showToast({ title: '请输入 CAS 号或化学品名称', icon: 'none' });
         return;
       }
+      // 游客免费查询配额：前 N 次放行，第 N+1 次引导登录
+      if (!checkQueryQuota('查询档案')) return;
       uni.navigateTo({
         url: '/pages/msds/all?keyword=' + encodeURIComponent(this.keyword.trim())
       });

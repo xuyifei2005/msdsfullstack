@@ -50,11 +50,11 @@ const HotDocumentsRank: React.FC = () => {
   const getDangerLevelColor = (level: string) => {
     switch (level) {
       case 'high':
-        return '#ff4d4f';
+        return '#cf1322';
       case 'medium':
-        return '#faad14';
+        return '#ad4e00';
       case 'low':
-        return '#52c41a';
+        return '#237804';
       default:
         return '#d9d9d9';
     }
@@ -123,8 +123,9 @@ const HotDocumentsRank: React.FC = () => {
                   <Avatar
                     size="small"
                     style={{
-                      backgroundColor: index < 3 ? '#faad14' : '#d9d9d9',
-                      color: index < 3 ? '#fff' : '#666',
+                      backgroundColor: index < 3 ? '#ad4e00' : '#d9d9d9',
+                      // #666 压在 #d9d9d9 上只有 3.9:1，改用深灰保证可读
+                      color: index < 3 ? '#fff' : '#4b5563',
                       fontSize: 12,
                       fontWeight: 'bold',
                     }}
@@ -147,7 +148,7 @@ const HotDocumentsRank: React.FC = () => {
                     >
                       {item.name}
                     </div>
-                    <div style={{ fontSize: 11, color: '#999' }}>
+                    <div style={{ fontSize: 11, color: '#64748b' }}>
                       CAS: {item.casNumber}
                     </div>
                   </div>
@@ -178,7 +179,7 @@ const HotDocumentsRank: React.FC = () => {
                         {item.downloads > 1000 ? `${(item.downloads / 1000).toFixed(1)}k` : item.downloads}
                       </span>
                     </div>
-                    <div style={{ marginTop: 2, color: '#999' }}>
+                    <div style={{ marginTop: 2, color: '#64748b' }}>
                       <ClockCircleOutlined style={{ marginRight: 2 }} />
                       {item.updateTime}
                     </div>

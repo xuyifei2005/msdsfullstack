@@ -8,6 +8,7 @@ import com.ruoyi.common.constant.UserConstants;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.RegisterBody;
 import com.ruoyi.common.core.redis.RedisCache;
+import com.ruoyi.common.enums.UserStatus;
 import com.ruoyi.common.exception.user.CaptchaException;
 import com.ruoyi.common.exception.user.CaptchaExpireException;
 import com.ruoyi.common.utils.MessageUtils;
@@ -77,6 +78,11 @@ public class SysRegisterService
         {
             sysUser.setNickName(username);
             sysUser.setPassword(SecurityUtils.encryptPassword(password));
+            // 注册审核制：新用户一律置为「停用」(status=1) 作为待审核状态。
+            // RuoYi 登录校验 UserDetailsServiceImpl 会拦截 status=1 的用户，
+            // 只有超级管理员在「用户管理」把状态改为「正常」(0) 后方可登录。
+            sysUser.setStatus(UserStatus.DISABLE.getCode());
+            sysUser.setRemark("注册待审核");
             boolean regFlag = userService.registerUser(sysUser);
             if (!regFlag)
             {

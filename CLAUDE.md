@@ -1287,3 +1287,119 @@ PDFBox 抽文本 5142 字，封面与 16 章节全部有内容（分子式 C6H8C
 是 Noto Sans SC 把 CJK 与康熙部首映射到同一字形、iText 子集反向 cmap 取了部首码位所致。
 **视觉显示完全正常**，仅影响 PDF 文字复制 / 全文检索。
 
+### PC 详情页章节取数错误（理化性质全 N/A）· 2026-12-10
+
+**现象**：PC 端「智能搜索 → 详情页 → 理化性质」Tab 的外观 / 熔点 / 沸点 / 闪点 / 相对密度 / 溶解性 **全是 N/A**，
+但库里明明有值（如硝酸钠 id=5456：外观「无色透明或白微带黄色的菱形结晶」、熔点 306.8℃、相对密度 2.26）。
+
+**根因（前端取错数据源，不是数据缺失）**：详情页只调了**主表**接口 `getMsdsMain(id)`，
+然后直接读 `msdsData.appearance / meltingPoint / boilingPoint / flashPoint / relativeDensity / solubility`。
+但 **`msds_main` 表和 `MsdsMain` 实体里根本没有这 6 个字段**（理化数据在 `msds_physical_chemical` 子表），
+所以永远是 `undefined` → 渲染成 N/A。
+
+同一页面的另外两处同源问题：
+
+- **「危险性信息」Tab 是写死的假文案**：「本品为中枢神经系统抑制剂。详细危害信息请查看完整MSDS文档。」
+  —— 这句话对盐酸苯胺成立，对硝酸钠（氧化剂）就是错的，还带着「这里可以添加更多危险性信息」的半成品注释。
+- **「基本信息」的 EINECS号 / RTECS号** 读的是 `msdsData.einecsNumber / rtecsNumber`，
+  这两个在 `MsdsMain` 上也是**无源字段**（表里没有这两列），真实值在 `msds_regulatory.einecs_number` 与 `msds_toxicological.rtecs`。
+- 头部「闪点」Tag 同样读 `msdsData.flashPoint` → 永不显示。
+
+**修复**
+
+- 新增前端 `react-ui/src/services/msds/public.ts`：封装公共只读端点
+  `/api/system/msds/public/{physicalchemical|hazard|component}/msds/{msdsId}`
+  （与移动端 `wechatapps/.../api/msds/msds.js` 的口径完全一致，游客可读）。
+- `pages/Msds/Detail/index.tsx`：主表与章节子表**并行取数**；
+  「理化性质」Tab 改读 `physicalData`（并补齐蒸气压/相对蒸气密度/pH/可燃性/自燃温度/分子式/分子量）；
+  「危险性信息」Tab 改读 `hazardData` 并删掉写死文案；闪点 Tag 改读理化表真实值。
+- `MsdsMainMapper.xml`：主表 VO 增加两个子查询带出真实 EINECS / RTECS
+  （`(select r.einecs_number from msds_regulatory r where r.msds_id = msds_main.id limit 1) as einecs_number` 等），
+  与已有的 `hazard_category` 子查询同一写法。
+- 新增 `displayValue()`：把库里「无资料」「暂无」「未填写」等**占位文本**统一显示成 N/A，
+  页面不再把原始占位符当内容展示（全页 9 处 `|| 'N/A'` 已替换）。
+
+**通用坑（本项目反复出现）**：**章节数据只存在于子表，详情页必须按章节分别取数**。
+主表只存化学标识类字段；`MsdsMain` 上还有一批「无源字段」（supplierName / einecsNumber / rtecsNumber /
+viewCount / regulatoryCategory 等）——实体里有、表里没有列，mapper 也没映射，**取到的永远是 null**。
+排查此类问题时，先把「实体字段 → 表列 → mapper select」三层对齐，再看页面为什么空。
+
+**已知差异**：详情页「警示词」显示 N/A（`msds_hazard.warning_word` 全库 0% 有值），
+而导出的 PDF 显示「警告」（PDF 接的是 `msds_label_element.signal_word`，100% 覆盖）。
+两边数据源不同但都各自真实；如需统一，可给公共只读端点补一个 labelElement 端点
+（注意 `IMsdsLabelService#selectElement` 会触发规则引擎重算并写库，匿名端点应改用只读版本）。
+
+**实测**：硝酸钠详情页理化性质 Tab 显示外观/熔点 306.8℃/相对密度 2.26/溶解性/可燃性「助燃」/分子式 NaNO3/分子量 85.01；
+危险性信息 Tab 显示危险性类别「第5.1类氧化剂」+ 侵入途径 + 健康危害/环境危害/燃爆危险全文；
+EINECS/RTECS 子查询在 3118(rtecs=GV0193000)、5894(einecs=629-407-7) 上验证生效。
+
+### PC 端「模块内容看不清」专项修复 + 防回归机制（2026-12-14）
+
+**现象**：MSDS 详情页（`/msds/detail/:id`）右侧「快速操作」卡片整片空白、文字完全不可见。
+
+**根因（实测）**：不是数据问题，是**样式层深色主题残留压到了明亮风格页面上**。
+
+- `pages/Msds/Detail/index.less` 的 `.actionCard` 继承了深色玻璃拟态：
+  `background: rgba(255,255,255,.15)` + `backdrop-filter: blur(10px)` + `border: 1px solid rgba(255,255,255,.2)`，
+  并用 `:global(.ant-btn)` 把按钮改成「透明底 + 白字 + 白框」。
+  这些颜色**隐式依赖父级是深色渐变**；一旦 `.headerCard` 变白底，就变成白底白字 → 完全不可见。
+- 同页 `.headerCard` 的 `h1` 是深色 `rgba(0,0,0,.88)`，却压在紫蓝渐变上 → 深底深字。
+- 全局 `global.less` 用的 antd 默认浅色令牌在白底上普遍低于 WCAG AA
+  （`colorTextDescription=rgba(0,0,0,.45)` 3.35:1、`colorTextPlaceholder=rgba(0,0,0,.25)` 1.83:1、
+  Tag 绿 `#52c41a` 2.2:1、主按钮渐变末端 `#40a9ff` 配白字仅 2.4:1）。
+
+**修复口径**（本次改动 48 个前端文件）：
+
+1. **颜色必须显式指定，不依赖继承**：`.actionCard` / `.headerCard` 整块改明亮风格，
+   并**删除深色残留的 `:global(.ant-btn)` 覆盖块**——局部规则特异性高于 `global.less`，
+   留着就等于继续覆盖全局正确样式。
+2. **antd 主题令牌统一压深**：新增 `src/theme/antd-theme.ts`，在 `src/app.tsx` 用
+   `<ConfigProvider theme={antdTheme}>` 注入（主色 `#096dd9`、成功 `#237804`、错误 `#cf1322`、
+   警告 `#ad4e00`、文字层级 `#0f172a/#475569/#526176`、描述色 `rgba(0,0,0,.65)`、
+   占位符 `rgba(0,0,0,.55)`）；`config/defaultSettings.ts` 的 ProLayout 色板同步压深。
+3. **全局样式**：主按钮渐变改 `#0958d9→#096dd9`（白字 >= 5:1）；补齐 antd v5 状态标签
+   （`.ant-tag-success/error/warning/processing/volcano`）与徽标深色；面包屑/菜单选中态加 `!important`。
+4. **页面私有色值逐个压深**（316 处替换）：`#1890ff/#1677ff/#40a9ff/#52c41a/#ff4d4f/#faad14/#43cd80/
+   #8c8c8c/#999/#94a3b8/#8c8677` → 对应深色版本；`pages/Msds/index.tsx` 里**内联 style** 写死的
+   渐变单独改（内联样式不受 `global.less` 约束，这是漏改的根源）。
+5. **后端下发的颜色要压深后再用**：`RegulatoryCategoryTabs.tsx` 新增 `darkenForWhite()`，
+   分类色来自接口，徽标底色统一压到白字 >= 4.5:1。
+6. 工作台统计卡片是饱和渐变底 + 白字 → 底色整体压深，标题/数值/趋势标签显式指定白色。
+
+**防回归机制（改样式后必须执行）**：新增 `react-ui/scripts/check-contrast.js`（页面内对比度计算器，
+暴露 `window.__checkContrast()`）与 `react-ui/scripts/contrast-audit.mjs`（无头 Chrome 批量巡检，
+退出码非 0 即不合格）。
+
+```bash
+# 取 token（响应体顶层就是 token 字段，不是 data.token）
+curl -s -X POST http://localhost:18081/login -H 'Content-Type: application/json' \
+  -d '{"username":"admin","password":"admin123","code":"","uuid":"","forceLogin":true}'
+
+cd msdsPC/ruoyi-MsdsPc-react/react-ui
+node scripts/contrast-audit.mjs --base http://localhost:8000 --token <access_token>
+# 可选：--routes /msds/detail/5431,/msds/main   --shot <截图目录>   --debug '某段文字'
+```
+
+默认巡检 **28 个路由**（登录页 / MSDS 详情·列表·检索·分析·收藏·词条·预览·AI导入 / 工作台 /
+标签工作台·模板·要素·PDF·日志 / 相容性工作台·历史·规则 / 会员订阅·套餐·支付 /
+菜单·用户·角色·字典 / 在线用户 / 工作流看板 / 代码生成）。
+**改完样式跑一遍，退出码必须是 0**；新增页面时把路由补进脚本的 `DEFAULT_ROUTES`。
+2026-12-14 基线：修复前 228 处（10 页）→ 修复后 **28 页全部 0 处**。
+
+**踩过的坑**
+
+- **antd v5 的 cssinjs 样式是运行时注入 `<head>` 的**：同特异性下比项目 CSS 更晚生效，
+  项目覆盖 antd 颜色必须加 `!important` 或提高特异性，否则「改了没反应」。
+- **antd v5 的标签类名与 v4 不同**：`global.less` 只写了 `.ant-tag-green/.ant-tag-red` 等旧预设名，
+  实际生效的是 `.ant-tag-success/.ant-tag-error/.ant-tag-volcano`，必须补齐。
+- **`docker restart msdsfrontend` 后要确认日志里出现的是新的 `Compiled` 行**：
+  `docker logs` 会同时留着上一次的编译行，误读会以为改动没生效（曾据此误判问题数）。
+- **半透明渐变必须保留 alpha**：巡检脚本早期把渐变中位当不透明色，产生大量假阳性。
+- **禁用态是 WCAG 1.4.3 的明文豁免项**：巡检脚本已跳过 `[disabled]` / `aria-disabled` 元素。
+- **深色主题页面是例外**：登录页底色是 `#0a1628`，深底上的文字/图标必须用**亮色**
+  （`#69c0ff` / `#95de64` / `#e6f7ff`）。全局「压深」式替换会把登录页改瞎，
+  压深规则只适用于**浅底页面**；改色前先看这个元素所在容器的底色。
+- **同一文件里同一个色值可能有两种用途**：登录按钮底色要深（白字 6.3:1），
+  而深底上的正文要亮，两处不能一起替换。
+
+

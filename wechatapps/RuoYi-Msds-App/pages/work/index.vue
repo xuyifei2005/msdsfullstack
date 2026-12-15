@@ -57,7 +57,7 @@
             <text class="nm small">{{ n.noticeTitle }}</text>
             <text class="sub">{{ n.noticeType || '公告' }} · {{ n.noticeTime || n.createTime || '' }}</text>
           </view>
-          <uni-icons type="arrowright" color="#C7BFA9" size="14" class="tail"></uni-icons>
+          <uni-icons type="arrow-right" color="#C7BFA9" size="14" class="tail"></uni-icons>
         </view>
       </view>
       <view class="empty" v-else>暂无公告</view>
@@ -81,7 +81,9 @@ export default {
         { title: '检索文档', desc: '按名称或 CAS 号查询', icon: 'search', path: '/pages/search/index' },
         { title: '我的收藏', desc: '已归档的收藏条目', icon: 'star-filled', path: '/pages/favorites/index' },
         { title: '查阅历史', desc: '浏览与扫码记录', icon: 'refresh-filled', path: '/pages/mine/history/index' },
-        { title: '标签预览', desc: '查看危化品法定标签', icon: 'paperplane', path: '/pages/label/preview' }
+        { title: '标签预览', desc: '查看危化品法定标签', icon: 'paperplane', path: '/pages/label/preview', needLogin: true },
+        { title: '配伍禁忌', desc: '清单配伍与储存建议', icon: 'fire', path: '/pages/compatibility/index', needLogin: true },
+        { title: '库位查询', desc: '扫码/查真实存放位置', icon: 'location-filled', path: '/pages/compatibility/locate', needLogin: true }
       ],
       helpList: [
         { title: '常见问题', desc: '使用说明与解答', icon: 'help-filled', path: '/pages/mine/help/index' },

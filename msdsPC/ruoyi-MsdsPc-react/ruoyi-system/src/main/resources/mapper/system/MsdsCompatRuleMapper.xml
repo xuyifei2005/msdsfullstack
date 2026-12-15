@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.MsdsCompatRuleMapper">
+
+    <resultMap type="MsdsCompatRule" id="MsdsCompatRuleResult">
+        <result property="id"          column="id"          />
+        <result property="ruleCode"    column="rule_code"   />
+        <result property="ruleType"    column="rule_type"   />
+        <result property="sceneA"      column="scene_a"     />
+        <result property="sceneB"      column="scene_b"     />
+        <result property="level"       column="level"       />
+        <result property="storageMode" column="storage_mode" />
+        <result property="basisText"   column="basis_text"  />
+        <result property="source"      column="source"      />
+        <result property="enabled"     column="enabled"     />
+        <result property="sort"        column="sort"        />
+        <result property="createTime"  column="create_time" />
+        <result property="updateTime"  column="update_time" />
+        <result property="remark"      column="remark"      />
+    </resultMap>
+
+    <sql id="selectVo">
+        select id, rule_code, rule_type, scene_a, scene_b, level, storage_mode, basis_text,
+               source, enabled, sort, create_by, create_time, update_by, update_time, remark
+        from msds_compat_rule
+    </sql>
+
+    <select id="selectAll" resultMap="MsdsCompatRuleResult">
+        <include refid="selectVo"/> where enabled = 1 order by sort, id
+    </select>
+
+    <select id="selectList" parameterType="MsdsCompatRule" resultMap="MsdsCompatRuleResult">
+        <include refid="selectVo"/>
+        <where>
+            <if test="ruleCode != null and ruleCode != ''"> and rule_code like concat('%', #{ruleCode}, '%')</if>
+            <if test="ruleType != null and ruleType != ''"> and rule_type = #{ruleType}</if>
+            <if test="sceneA != null and sceneA != ''"> and scene_a like concat('%', #{sceneA}, '%')</if>
+            <if test="sceneB != null and sceneB != ''"> and scene_b like concat('%', #{sceneB}, '%')</if>
+            <if test="level != null and level != ''"> and level = #{level}</if>
+        </where>
+        order by sort, id
+    </select>
+
+    <select id="selectById" parameterType="Long" resultMap="MsdsCompatRuleResult">
+        <include refid="selectVo"/> where id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="MsdsCompatRule" useGeneratedKeys="true" keyProperty="id">
+        insert into msds_compat_rule
+        (rule_code, rule_type, scene_a, scene_b, level, storage_mode, basis_text, source, enabled, sort,
+         create_by, create_time, remark)
+        values
+        (#{ruleCode}, #{ruleType}, #{sceneA}, #{sceneB}, #{level}, #{storageMode}, #{basisText}, #{source},
+         #{enabled}, #{sort}, #{createBy}, now(), #{remark})
+    </insert>
+
+    <update id="update" parameterType="MsdsCompatRule">
+        update msds_compat_rule
+        set rule_code = #{ruleCode}, rule_type = #{ruleType}, scene_a = #{sceneA}, scene_b = #{sceneB},
+            level = #{level}, storage_mode = #{storageMode}, basis_text = #{basisText}, source = #{source},
+            enabled = #{enabled}, sort = #{sort}, update_by = #{updateBy}, update_time = now(), remark = #{remark}
+        where id = #{id}
+    </update>
+
+    <delete id="deleteByIds">
+        delete from msds_compat_rule where id in
+        <foreach collection="array" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </delete>
+
+</mapper>

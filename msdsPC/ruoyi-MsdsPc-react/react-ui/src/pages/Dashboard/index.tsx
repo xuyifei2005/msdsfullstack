@@ -70,45 +70,47 @@ const StatCard: React.FC<{
   const [mounted, setMounted] = useState(false);
 
   const colorMap = {
+    // 注意：卡片底色是饱和渐变，标题与数值为白字，
+    // 底色必须压深到白字 >= 4.5:1（原配色只有 1.7~2.5:1）
     blue: {
-      from: '#1890ff',
-      to: '#43cd80',
+      from: '#0958d9',
+      to: '#237804',
       light: '#bae7ff',
       glow: 'rgba(24, 144, 255, 0.6)',
-      bgStart: 'rgba(24, 144, 255, 0.95)',
-      bgEnd: 'rgba(67, 205, 128, 0.85)'
+      bgStart: 'rgba(9, 88, 217, 0.96)',
+      bgEnd: 'rgba(35, 120, 4, 0.92)'
     },
     green: {
-      from: '#43cd80',
-      to: '#6ee7b7',
+      from: '#237804',
+      to: '#2f7a06',
       light: '#a7f3d0',
       glow: 'rgba(67, 205, 128, 0.6)',
-      bgStart: 'rgba(67, 205, 128, 0.95)',
-      bgEnd: 'rgba(110, 231, 183, 0.85)'
+      bgStart: 'rgba(35, 120, 4, 0.96)',
+      bgEnd: 'rgba(47, 122, 6, 0.92)'
     },
     orange: {
-      from: '#faad14',
+      from: '#ad4e00',
       to: '#ff7a45',
       light: '#ffe58f',
       glow: 'rgba(250, 173, 20, 0.6)',
-      bgStart: 'rgba(250, 173, 20, 0.95)',
-      bgEnd: 'rgba(255, 122, 69, 0.85)'
+      bgStart: 'rgba(173, 78, 0, 0.96)',
+      bgEnd: 'rgba(194, 65, 12, 0.92)'
     },
     red: {
-      from: '#ff4d4f',
+      from: '#cf1322',
       to: '#ff7875',
       light: '#ffccc7',
       glow: 'rgba(255, 77, 79, 0.6)',
-      bgStart: 'rgba(255, 77, 79, 0.95)',
-      bgEnd: 'rgba(255, 120, 117, 0.85)'
+      bgStart: 'rgba(207, 19, 34, 0.96)',
+      bgEnd: 'rgba(176, 20, 30, 0.92)'
     },
     purple: {
       from: '#a855f7',
       to: '#c774eb',
       light: '#d9b8ff',
       glow: 'rgba(168, 85, 247, 0.6)',
-      bgStart: 'rgba(168, 85, 247, 0.95)',
-      bgEnd: 'rgba(199, 116, 235, 0.85)'
+      bgStart: 'rgba(126, 34, 206, 0.96)',
+      bgEnd: 'rgba(151, 45, 216, 0.92)'
     },
   };
 
@@ -254,6 +256,8 @@ const StatCard: React.FC<{
               fontWeight: 700,
               letterSpacing: '2px',
               textTransform: 'uppercase',
+              // 卡片底色是饱和渐变，必须显式指定文字色（.ant-card-body 的 #475569 在此底色上只有 2.9:1）
+              color: 'rgba(255, 255, 255, 0.95)',
               textShadow: '0 2px 8px rgba(0, 0, 0, 0.3)',
             }}>
               {title}
@@ -263,6 +267,7 @@ const StatCard: React.FC<{
               fontWeight: 'bold',
               marginBottom: '16px',
               lineHeight: '1',
+              color: '#ffffff',
               textShadow: '0 4px 20px rgba(255, 255, 255, 0.6)',
               letterSpacing: '1px',
             }}>
@@ -280,12 +285,15 @@ const StatCard: React.FC<{
                 <span style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  backgroundColor: 'rgba(255, 255, 255, 0.3)',
+                  // 白色半透明底会把卡片渐变提亮到 2.9:1，白字看不清；改用深色半透明底
+                  backgroundColor: 'rgba(0, 0, 0, 0.3)',
                   backdropFilter: 'blur(10px)',
                   padding: '8px 16px',
                   borderRadius: '20px',
                   boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
                   border: '1px solid rgba(255, 255, 255, 0.2)',
+                  // 卡片底色是饱和渐变，此处继承 .ant-card-body 的深色会看不清
+                  color: '#ffffff',
                   textShadow: '0 1px 2px rgba(0, 0, 0, 0.2)',
                 }}>
                   {trend.value >= 0 ? (

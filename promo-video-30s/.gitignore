@@ -1,0 +1,6 @@
+build/frames/
+*.mp4
+*.webm
+__pycache__/
+assets/voice/*.mp3
+assets/bgm/*.m4a

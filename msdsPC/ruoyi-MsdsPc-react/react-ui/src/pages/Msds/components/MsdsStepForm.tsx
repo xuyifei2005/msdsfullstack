@@ -393,7 +393,7 @@ const MsdsStepForm: React.FC<MsdsStepFormProps> = ({
       maskClosable={false}
       extra={
         <Space>
-          {autoSaving && <span style={{ color: '#1890ff' }}>自动保存中...</span>}
+          {autoSaving && <span style={{ color: '#0958d9' }}>自动保存中...</span>}
           <Button icon={<CloseOutlined />} onClick={onClose}>
             关闭
           </Button>
@@ -415,8 +415,8 @@ const MsdsStepForm: React.FC<MsdsStepFormProps> = ({
                     <Space>
                       <span>{step.icon}</span>
                       <span>{step.title}</span>
-                      {stepValidation[index] && <CheckCircleOutlined style={{ color: '#52c41a' }} />}
-                      {stepStatus[index] === 'error' && <ExclamationCircleOutlined style={{ color: '#ff4d4f' }} />}
+                      {stepValidation[index] && <CheckCircleOutlined style={{ color: '#237804' }} />}
+                      {stepStatus[index] === 'error' && <ExclamationCircleOutlined style={{ color: '#cf1322' }} />}
                     </Space>
                   ),
                   description: step.description,

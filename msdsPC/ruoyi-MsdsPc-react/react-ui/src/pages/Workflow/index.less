@@ -35,7 +35,7 @@
   width: 52px;
   height: 52px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #355cff, #1890ff);
+  background: linear-gradient(135deg, #355cff, #0958d9);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -70,7 +70,7 @@
   padding: 4px 10px;
   border-radius: 999px;
   background: #e6fffb;
-  color: #13c2c2;
+  color: #0f766e;
   font-size: 12px;
 }
 
@@ -78,7 +78,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #13c2c2;
+  background: #0f766e;
 }
 
 .onlineCount {
@@ -170,7 +170,8 @@
 
 .overviewLabel {
   font-size: 12px;
-  color: #6b7280;
+  // 浅色统计底上 #6b7280 只有 4.3:1，压深
+  color: #475569;
 }
 
 .teamList {
@@ -189,7 +190,8 @@
   width: 36px;
   height: 36px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #4f8aff, #2d6cff);
+  // 白字压在原渐变上只有 3.8:1，整体压深
+  background: linear-gradient(135deg, #0958d9, #1a56db);
   color: #fff;
   font-size: 13px;
   font-weight: 600;
@@ -241,7 +243,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #1890ff;
+  background: #0958d9;
   box-shadow: 0 0 0 2px #e6f0ff;
 }
 
@@ -260,12 +262,12 @@
 }
 
 .completed::before {
-  background: #52c41a;
+  background: #237804;
   box-shadow: 0 0 0 2px #d9f7be;
 }
 
 .current::before {
-  background: #faad14;
+  background: #ad4e00;
   box-shadow: 0 0 0 2px #ffe7ba;
 }
 
@@ -290,7 +292,7 @@
 
 .timelineTime {
   font-size: 12px;
-  color: #9ca3af;
+  color: #64748b;
   margin-top: 4px;
 }
 
@@ -315,7 +317,8 @@
 
 .summaryTitle {
   font-size: 13px;
-  color: #6b7280;
+  // 浅色统计底上 #6b7280 只有 4.3:1，压深
+  color: #475569;
   margin-bottom: 6px;
 }
 
@@ -368,7 +371,7 @@
 
 .emptyState {
   text-align: center;
-  color: #9ca3af;
+  color: #64748b;
   padding: 40px 0;
   font-size: 14px;
 }
@@ -392,15 +395,15 @@
 }
 
 .cardUrgent {
-  border-left: 4px solid #ff4d4f;
+  border-left: 4px solid #cf1322;
 }
 
 .cardNormal {
-  border-left: 4px solid #faad14;
+  border-left: 4px solid #ad4e00;
 }
 
 .cardLow {
-  border-left: 4px solid #52c41a;
+  border-left: 4px solid #237804;
 }
 
 .priorityBadge {
@@ -412,17 +415,17 @@
 
 .badgeUrgent {
   background: rgba(255, 77, 79, 0.12);
-  color: #ff4d4f;
+  color: #cf1322;
 }
 
 .badgeNormal {
   background: rgba(250, 173, 20, 0.1);
-  color: #faad14;
+  color: #ad4e00;
 }
 
 .badgeLow {
   background: rgba(82, 196, 26, 0.1);
-  color: #52c41a;
+  color: #237804;
 }
 
 .taskHeader {
@@ -455,7 +458,7 @@
 
 .taskTime {
   margin-left: auto;
-  color: #9ca3af;
+  color: #64748b;
 }
 
 .taskProgress {
@@ -473,7 +476,7 @@
   gap: 16px;
   margin-top: 14px;
   font-size: 12px;
-  color: #9ca3af;
+  color: #64748b;
 }
 
 .taskMeta span {
@@ -503,7 +506,7 @@
 }
 
 .chatHeader {
-  background: linear-gradient(135deg, #2f54eb, #1890ff);
+  background: linear-gradient(135deg, #2f54eb, #0958d9);
   color: #ffffff;
   padding: 14px 18px;
   font-weight: 600;
@@ -546,7 +549,7 @@
 
 .chatTime {
   font-size: 11px;
-  color: #9ca3af;
+  color: #64748b;
 }
 
 .chatFooter {

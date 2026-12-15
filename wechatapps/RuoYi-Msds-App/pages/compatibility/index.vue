@@ -70,7 +70,7 @@
 
 <script>
 import { analyzeCompatibility } from '@/api/msds/compatibility'
-import { requireLogin } from '@/utils/guard'
+import { requireLoginPage } from '@/utils/guard'
 
 export default {
   data() {
@@ -83,6 +83,8 @@ export default {
     }
   },
   onLoad() {
+    // 配伍禁忌为登录后功能，页面级守卫防止绕过入口直达
+    if (!requireLoginPage('配伍禁忌分析')) return
     const info = uni.getSystemInfoSync()
     this.statusBarHeight = info.statusBarHeight || 20
     // 详情页「配伍」入口预填当前化学品

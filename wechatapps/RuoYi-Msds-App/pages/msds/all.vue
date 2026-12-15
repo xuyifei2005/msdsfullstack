@@ -107,6 +107,7 @@
 <script>
 import { publicListMsds, publicListCategories } from '@/api/msds/msds'
 import { requireLogin } from '@/utils/guard'
+import { checkQueryQuota } from '@/utils/quota'
 import config from '@/config'
 
 // 标签页与后端分类代码的对应关系（「一般」= 未命中三部监管名录）
@@ -222,6 +223,10 @@ export default {
     },
     onSearch() {
       const value = this.keyword.trim();
+      if (!value) return;
+      // 页内重新输入关键词查询：游客前 N 次放行，第 N+1 次引导登录。
+      // 注意 onLoad 带 keyword 进入的那次查询已在来源页计数，此处不重复计。
+      if (!checkQueryQuota('检索文档')) return;
       this.keyword = value;
       this.loadTabs();
       this.loadList(true);

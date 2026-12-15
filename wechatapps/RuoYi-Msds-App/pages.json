@@ -1,210 +1,358 @@
 {
-  "pages": [{
-    "path": "pages/index",
-    "style": {
-      "navigationBarTitleText": "试剂簿",
-      "navigationStyle": "custom"
+  "pages": [
+    {
+      "path": "pages/index",
+      "style": {
+        "navigationBarTitleText": "试剂簿",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/login",
+      "style": {
+        "navigationBarTitleText": "登录",
+        "navigationStyle": "custom",
+        "backgroundColor": "#F2EFE7",
+        "backgroundColorTop": "#F6F3EB",
+        "backgroundColorBottom": "#EDE9DE"
+      }
+    },
+    {
+      "path": "pages/register",
+      "style": {
+        "navigationBarTitleText": "注册",
+        "navigationStyle": "custom",
+        "backgroundColor": "#F2EFE7",
+        "backgroundColorTop": "#F6F3EB",
+        "backgroundColorBottom": "#EDE9DE"
+      }
+    },
+    {
+      "path": "pages/work/index",
+      "style": {
+        "navigationBarTitleText": "工作台",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/mine/index",
+      "style": {
+        "navigationBarTitleText": "我的",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/mine/member",
+      "style": {
+        "navigationBarTitleText": "会员中心",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/mine/renew",
+      "style": {
+        "navigationBarTitleText": "会员套餐",
+        "navigationStyle": "custom"
+      }
     }
-  }, {
-    "path": "pages/login",
-    "style": {
-      "navigationBarTitleText": "登录",
-      "navigationStyle": "custom",
-      "backgroundColor": "#F2EFE7",
-      "backgroundColorTop": "#F6F3EB",
-      "backgroundColorBottom": "#EDE9DE"
+  ],
+  "subPackages": [
+    {
+      "root": "pages/compatibility",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "配伍禁忌",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "result",
+          "style": {
+            "navigationBarTitleText": "分析结果",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "locate",
+          "style": {
+            "navigationBarTitleText": "库位查询",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/search",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "搜索",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "results",
+          "style": {
+            "navigationBarTitleText": "搜索结果",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/msds",
+      "pages": [
+        {
+          "path": "all",
+          "style": {
+            "navigationBarTitleText": "MSDS文档库",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/detail",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "化学品详情",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/label",
+      "pages": [
+        {
+          "path": "preview",
+          "style": {
+            "navigationBarTitleText": "危化品标签",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/document",
+      "pages": [
+        {
+          "path": "detail",
+          "style": {
+            "navigationBarTitleText": "文档详情",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/favorites",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "我的收藏",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/scan",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "扫码查阅",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/pay",
+      "pages": [
+        {
+          "path": "confirm",
+          "style": {
+            "navigationBarTitleText": "确认订单",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "result",
+          "style": {
+            "navigationBarTitleText": "支付结果",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/common",
+      "pages": [
+        {
+          "path": "webview/index",
+          "style": {
+            "navigationBarTitleText": "浏览网页"
+          }
+        },
+        {
+          "path": "textview/index",
+          "style": {
+            "navigationBarTitleText": "浏览文本"
+          }
+        },
+        {
+          "path": "notice/detail",
+          "style": {
+            "navigationBarTitleText": "通知公告"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/mine/about",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "关于我们",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "detail",
+          "style": {
+            "navigationBarTitleText": "详情",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/mine/avatar",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "修改头像",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/mine/feedback",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "意见反馈",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/mine/help",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "常见问题",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "detail",
+          "style": {
+            "navigationBarTitleText": "问题详情",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/mine/history",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "查阅历史",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/mine/info",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "个人信息",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "edit",
+          "style": {
+            "navigationBarTitleText": "编辑资料",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/mine/pwd",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "修改密码",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/mine/setting",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "应用设置",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
     }
-  }, {
-    "path": "pages/register",
-    "style": {
-      "navigationBarTitleText": "注册",
-      "navigationStyle": "custom",
-      "backgroundColor": "#F2EFE7",
-      "backgroundColorTop": "#F6F3EB",
-      "backgroundColorBottom": "#EDE9DE"
-    }
-  }, {
-    "path": "pages/search/index",
-    "style": {
-      "navigationBarTitleText": "搜索",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/search/results",
-    "style": {
-      "navigationBarTitleText": "搜索结果",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/msds/all",
-    "style": {
-      "navigationBarTitleText": "MSDS文档库",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/detail/index",
-    "style": {
-      "navigationBarTitleText": "化学品详情",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/label/preview",
-    "style": {
-      "navigationBarTitleText": "危化品标签",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/document/detail",
-    "style": {
-      "navigationBarTitleText": "文档详情",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/favorites/index",
-    "style": {
-      "navigationBarTitleText": "我的收藏",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/scan/index",
-    "style": {
-      "navigationBarTitleText": "扫码查阅",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/work/index",
-    "style": {
-      "navigationBarTitleText": "工作台",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/mine/index",
-    "style": {
-      "navigationBarTitleText": "我的",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/mine/member",
-    "style": {
-      "navigationBarTitleText": "会员中心",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/mine/renew",
-    "style": {
-      "navigationBarTitleText": "会员套餐",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/pay/confirm",
-    "style": {
-      "navigationBarTitleText": "确认订单",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/pay/result",
-    "style": {
-      "navigationBarTitleText": "支付结果",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/mine/avatar/index",
-    "style": {
-      "navigationBarTitleText": "修改头像",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/mine/info/index",
-    "style": {
-      "navigationBarTitleText": "个人信息",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/mine/info/edit",
-    "style": {
-      "navigationBarTitleText": "编辑资料",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/mine/pwd/index",
-    "style": {
-      "navigationBarTitleText": "修改密码",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/mine/setting/index",
-    "style": {
-      "navigationBarTitleText": "应用设置",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/mine/help/index",
-    "style": {
-      "navigationBarTitleText": "常见问题",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/mine/help/detail",
-    "style": {
-      "navigationBarTitleText": "问题详情",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/mine/about/index",
-    "style": {
-      "navigationBarTitleText": "关于我们",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/mine/about/detail",
-    "style": {
-      "navigationBarTitleText": "详情",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/mine/feedback/index",
-    "style": {
-      "navigationBarTitleText": "意见反馈",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/mine/history/index",
-    "style": {
-      "navigationBarTitleText": "查阅历史",
-      "navigationStyle": "custom"
-    }
-  }, {
-    "path": "pages/common/webview/index",
-    "style": {
-      "navigationBarTitleText": "浏览网页"
-    }
-  }, {
-    "path": "pages/common/textview/index",
-    "style": {
-      "navigationBarTitleText": "浏览文本"
-    }
-  }, {
-    "path": "pages/common/notice/detail",
-    "style": {
-      "navigationBarTitleText": "通知公告"
-    }
-  }],
+  ],
   "tabBar": {
     "color": "#8C8677",
     "selectedColor": "#1B4F8C",
     "borderStyle": "black",
     "backgroundColor": "#FFFDF8",
-    "list": [{
+    "list": [
+      {
         "pagePath": "pages/index",
         "iconPath": "static/images/tabbar/home.png",
         "selectedIconPath": "static/images/tabbar/home_.png",
         "text": "首页"
-      }, {
+      },
+      {
         "pagePath": "pages/work/index",
         "iconPath": "static/images/tabbar/work.png",
         "selectedIconPath": "static/images/tabbar/work_.png",
         "text": "工作台"
-      }, {
+      },
+      {
         "pagePath": "pages/mine/index",
         "iconPath": "static/images/tabbar/mine.png",
         "selectedIconPath": "static/images/tabbar/mine_.png",

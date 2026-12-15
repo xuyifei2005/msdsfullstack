@@ -46,7 +46,7 @@
             <view class="cm" @click="handleCopyCas">
               <text class="cm-k">CAS</text>
               <text class="cm-v">{{ chemical.cas || '未登记' }}</text>
-              <uni-icons type="copy" color="#B3AC9C" size="12" style="margin-left: 8px;"></uni-icons>
+              <uni-icons type="compose" color="#B3AC9C" size="12" style="margin-left: 8px;"></uni-icons>
             </view>
             <view class="cm" v-if="chemical.formula">
               <text class="cm-k">分子式</text>
@@ -88,6 +88,16 @@
           <uni-icons type="paperplane" color="#4A463D" size="20"></uni-icons>
           <text class="act-t">标签</text>
         </view>
+        <!-- 配伍禁忌：以本化学品预填清单 -->
+        <view class="act" @click="onCompat">
+          <uni-icons type="fire" color="#4A463D" size="20"></uni-icons>
+          <text class="act-t">配伍</text>
+        </view>
+        <!-- 库位查询：查本化学品的真实存放位置 -->
+        <view class="act" @click="onLocate">
+          <uni-icons type="location" color="#4A463D" size="20"></uni-icons>
+          <text class="act-t">库位</text>
+        </view>
       </view>
 
       <!-- 二维码弹窗 -->
@@ -114,7 +124,7 @@
             <text class="row-k">{{ item.label }}</text>
             <view class="row-v" @click="handleCopyItem(item)">
               <text class="row-vt">{{ item.value }}</text>
-              <uni-icons v-if="item.copy" type="copy" color="#B3AC9C" size="13" style="margin-left: 8px;"></uni-icons>
+              <uni-icons v-if="item.copy" type="compose" color="#B3AC9C" size="13" style="margin-left: 8px;"></uni-icons>
             </view>
           </view>
         </view>
@@ -903,6 +913,7 @@ export default {
     },
     // 跳转危化品标签只读预览页（移动端不提供编辑/打印，打印在电脑端工作台）
     onLabel() {
+      if (!requireLogin('标签预览')) return;
       if (!this.chemical.id) {
         uni.showToast({ title: '缺少化学品标识', icon: 'none' });
         return;
@@ -910,6 +921,34 @@ export default {
       uni.navigateTo({
         url: '/pages/label/preview?id=' + this.chemical.id,
         fail: () => uni.showToast({ title: '标签页面暂不可用', icon: 'none' })
+      });
+    },
+    // 配伍禁忌：带当前化学品名预填到分析页，可继续添加其他物质
+    onCompat() {
+      if (!requireLogin('配伍禁忌分析')) return;
+      const name = this.chemical.name || '';
+      const cas = this.chemical.cas || '';
+      if (!name) {
+        uni.showToast({ title: '缺少化学品名称', icon: 'none' });
+        return;
+      }
+      uni.setStorageSync('compat_prefill', { name: name, cas: cas });
+      uni.navigateTo({
+        url: '/pages/compatibility/index',
+        fail: () => uni.showToast({ title: '配伍页面暂不可用', icon: 'none' })
+      });
+    },
+    // 库位查询：查本化学品在真实台账中的存放位置
+    onLocate() {
+      if (!requireLogin('库位查询')) return;
+      const id = this.chemical && this.chemical.id;
+      if (!id) {
+        uni.showToast({ title: '缺少化学品ID', icon: 'none' });
+        return;
+      }
+      uni.navigateTo({
+        url: '/pages/compatibility/locate?msdsId=' + id,
+        fail: () => uni.showToast({ title: '库位页面暂不可用', icon: 'none' })
       });
     },
     onQRCode() {

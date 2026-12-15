@@ -92,7 +92,7 @@ const UserActivityChart: React.FC = () => {
     xField: 'date',
     yField: 'count',
     seriesField: 'type',
-    color: ['#1890ff', '#52c41a', '#faad14'],
+    color: ['#0958d9', '#237804', '#ad4e00'],
     smooth: true,
     areaStyle: { fillOpacity: 0.6 },
     legend: {
@@ -116,7 +116,7 @@ const UserActivityChart: React.FC = () => {
     xField: 'hour',
     yField: 'date',
     colorField: 'count',
-    color: ['#ffffff', '#1890ff'],
+    color: ['#ffffff', '#0958d9'],
     shape: 'square',
     label: {
       style: {

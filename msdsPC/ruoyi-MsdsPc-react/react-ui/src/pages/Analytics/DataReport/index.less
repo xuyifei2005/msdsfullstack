@@ -41,7 +41,7 @@
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, #1890ff, #43cd80);
+    background: linear-gradient(90deg, #0958d9, #237804);
     opacity: 0;
     transition: opacity 0.3s ease;
   }
@@ -81,7 +81,7 @@
   align-items: center;
   gap: 4px;
   font-size: 12px;
-  color: #43cd80;
+  color: #237804;
   margin-left: 8px;
   padding: 4px 10px;
   background: rgba(67, 205, 128, 0.1);
@@ -94,7 +94,7 @@
   align-items: center;
   gap: 4px;
   font-size: 12px;
-  color: #ff4d4f;
+  color: #cf1322;
   margin-left: 8px;
   padding: 4px 10px;
   background: rgba(255, 77, 79, 0.1);
@@ -107,7 +107,8 @@
   align-items: center;
   gap: 4px;
   font-size: 12px;
-  color: #64748b;
+  // 浅灰底上 #64748b 只有 4.2:1，压深
+  color: #475569;
   margin-left: 8px;
   padding: 4px 10px;
   background: rgba(100, 116, 139, 0.1);
@@ -116,7 +117,7 @@
 }
 
 .insightCard {
-  background: linear-gradient(135deg, #1890ff 0%, #43cd80 100%) !important;
+  background: linear-gradient(135deg, #0958d9 0%, #237804 100%) !important;
   border: none;
   color: #ffffff;
   position: relative;
@@ -244,12 +245,12 @@
   // Progress样式
   .ant-progress {
     .ant-progress-bg {
-      background: linear-gradient(90deg, #1890ff, #43cd80);
+      background: linear-gradient(90deg, #0958d9, #237804);
     }
 
     &.ant-progress-success {
       .ant-progress-bg {
-        background: linear-gradient(90deg, #43cd80, #6ee7b7);
+        background: linear-gradient(90deg, #237804, #2f7a06);
       }
     }
   }
@@ -261,13 +262,14 @@
 
     .ant-segmented-item {
       border-radius: 6px;
-      color: #64748b;
+      // 浅灰底上 #64748b 只有 4.34:1，压深
+      color: #475569;
       font-weight: 500;
       transition: all 0.3s ease;
 
       &.ant-segmented-item-selected {
       background: #ffffff;
-      color: #1890ff;
+      color: #0958d9;
       box-shadow: 0 2px 8px rgba(24, 144, 255, 0.15);
       }
     }
@@ -281,7 +283,7 @@
     color: #0369a1;
 
     .ant-alert-icon {
-      color: #1890ff;
+      color: #0958d9;
     }
   }
 }

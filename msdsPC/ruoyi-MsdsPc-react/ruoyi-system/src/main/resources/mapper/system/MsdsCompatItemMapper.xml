@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.MsdsCompatItemMapper">
+
+    <resultMap type="MsdsCompatItem" id="MsdsCompatItemResult">
+        <result property="id"             column="id"             />
+        <result property="analysisId"     column="analysis_id"     />
+        <result property="lineNo"         column="line_no"         />
+        <result property="inputName"      column="input_name"      />
+        <result property="inputCas"       column="input_cas"       />
+        <result property="quantity"       column="quantity"        />
+        <result property="msdsId"         column="msds_id"         />
+        <result property="matched"        column="matched"         />
+        <result property="matchType"      column="match_type"      />
+        <result property="hazardCategory" column="hazard_category" />
+        <result property="sceneTags"      column="scene_tags"      />
+        <result property="warning"        column="warning"         />
+        <result property="productName"    column="product_name"    />
+        <result property="createTime"     column="create_time"     />
+    </resultMap>
+
+    <insert id="insert" parameterType="MsdsCompatItem" useGeneratedKeys="true" keyProperty="id">
+        insert into msds_compat_item
+        (analysis_id, line_no, input_name, input_cas, quantity, msds_id, matched, match_type,
+         hazard_category, scene_tags, warning, create_time)
+        values
+        (#{analysisId}, #{lineNo}, #{inputName}, #{inputCas}, #{quantity}, #{msdsId}, #{matched}, #{matchType},
+         #{hazardCategory}, #{sceneTags}, #{warning}, now())
+    </insert>
+
+    <select id="selectByAnalysisId" parameterType="Long" resultMap="MsdsCompatItemResult">
+        select i.id, i.analysis_id, i.line_no, i.input_name, i.input_cas, i.quantity, i.msds_id,
+               i.matched, i.match_type, i.hazard_category, i.scene_tags, i.warning, i.create_time,
+               m.product_name
+        from msds_compat_item i
+        left join msds_main m on m.id = i.msds_id
+        where i.analysis_id = #{analysisId}
+        order by i.line_no
+    </select>
+
+    <!-- 清单匹配：CAS 精确 > 名称精确 > 别名精确(含分号多别名) > 名称模糊。命中后带出危险类别 -->
+    <select id="matchChemical" resultType="java.util.Map">
+        select m.id as msds_id, m.product_name, h.hazard_category,
+               case
+                 when #{cas} is not null and #{cas} != '' and m.cas_number = #{cas} then 'CAS'
+                 when m.product_name = #{name} then 'NAME'
+                 when m.product_alias like concat('%', #{name}, '%') then 'ALIAS'
+                 else 'FUZZY'
+               end as match_type
+        from msds_main m
+        left join msds_hazard h on h.msds_id = m.id
+        where (#{cas} is not null and #{cas} != '' and m.cas_number = #{cas})
+           or m.product_name = #{name}
+           or m.product_alias like concat('%', #{name}, '%')
+           or m.product_name like concat('%', #{name}, '%')
+        order by
+           case
+             when #{cas} is not null and #{cas} != '' and m.cas_number = #{cas} then 1
+             when m.product_name = #{name} then 2
+             when m.product_alias like concat('%', #{name}, '%') then 3
+             else 4
+           end,
+           m.id
+        limit 1
+    </select>
+
+    <select id="selectChemicalByMsdsId" parameterType="Long" resultType="java.util.Map">
+        select m.id as msds_id, m.product_name, m.cas_number, h.hazard_category,
+               s.incompatible_materials
+        from msds_main m
+        left join msds_hazard h on h.msds_id = m.id
+        left join msds_handling_storage s on s.msds_id = m.id
+        where m.id = #{msdsId}
+    </select>
+
+</mapper>

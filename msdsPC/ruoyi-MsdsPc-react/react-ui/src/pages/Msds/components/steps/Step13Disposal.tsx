@@ -110,7 +110,7 @@ const Step13Disposal = forwardRef<any, Step13DisposalProps>(
       <div style={{ padding: '24px', backgroundColor: '#f8f9fa' }}>
         <Card>
           <div style={{ marginBottom: '24px' }}>
-            <Title level={4} style={{ color: '#1890ff', marginBottom: '8px' }}>
+            <Title level={4} style={{ color: '#0958d9', marginBottom: '8px' }}>
               <DeleteOutlined style={{ marginRight: '8px' }} />
               第13节：废弃处置
             </Title>

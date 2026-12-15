@@ -20,9 +20,9 @@ interface SystemStatsProps {
 const SystemMonitorCard: React.FC<SystemStatsProps> = ({ data }) => {
   // 根据使用率获取颜色
   const getStatusColor = (usage: number) => {
-    if (usage >= 90) return '#ff4d4f';
-    if (usage >= 70) return '#faad14';
-    return '#52c41a';
+    if (usage >= 90) return '#cf1322';
+    if (usage >= 70) return '#ad4e00';
+    return '#237804';
   };
 
   // CPU使用率仪表盘配置
@@ -54,8 +54,8 @@ const SystemMonitorCard: React.FC<SystemStatsProps> = ({ data }) => {
             <Statistic
               title="在线用户"
               value={data.onlineUsers}
-              prefix={<CloudServerOutlined style={{ color: '#1890ff' }} />}
-              valueStyle={{ fontSize: 20, fontWeight: 'bold', color: '#1890ff' }}
+              prefix={<CloudServerOutlined style={{ color: '#0958d9' }} />}
+              valueStyle={{ fontSize: 20, fontWeight: 'bold', color: '#0958d9' }}
             />
           </div>
         </Col>
@@ -130,7 +130,7 @@ const SystemMonitorCard: React.FC<SystemStatsProps> = ({ data }) => {
                     width: 8, 
                     height: 8, 
                     borderRadius: '50%', 
-                    backgroundColor: '#52c41a',
+                    backgroundColor: '#237804',
                     margin: '0 auto 4px',
                   }} />
                   <div style={{ fontSize: 12, color: '#666' }}>数据库</div>
@@ -142,7 +142,7 @@ const SystemMonitorCard: React.FC<SystemStatsProps> = ({ data }) => {
                     width: 8, 
                     height: 8, 
                     borderRadius: '50%', 
-                    backgroundColor: '#52c41a',
+                    backgroundColor: '#237804',
                     margin: '0 auto 4px',
                   }} />
                   <div style={{ fontSize: 12, color: '#666' }}>缓存</div>
@@ -154,7 +154,7 @@ const SystemMonitorCard: React.FC<SystemStatsProps> = ({ data }) => {
                     width: 8, 
                     height: 8, 
                     borderRadius: '50%', 
-                    backgroundColor: data.cpuUsage > 80 ? '#faad14' : '#52c41a',
+                    backgroundColor: data.cpuUsage > 80 ? '#ad4e00' : '#237804',
                     margin: '0 auto 4px',
                   }} />
                   <div style={{ fontSize: 12, color: '#666' }}>服务</div>
