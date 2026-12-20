@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Button, Card, DatePicker, Descriptions, Input, Modal, Space, Table, Tag, Drawer, Empty } from 'antd';
-import { PageContainer } from '@ant-design/pro-components';
+import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { useRequest } from '@umijs/max';
 import moment from 'moment';
 import {
@@ -50,9 +50,11 @@ export default function CompatibilityHistory() {
   return (
     <PageContainer title="配伍禁忌分析记录" subTitle="历史分析单留痕与复核">
       <Card>
-        <Table
+        <ProTable
           rowKey="id"
           columns={columns as any}
+          search={false}
+          options={false}
           request={async (params) => {
             const res: any = await listCompatAnalysis({ ...params });
             return { data: res.rows || [], total: res.total || 0, success: true };

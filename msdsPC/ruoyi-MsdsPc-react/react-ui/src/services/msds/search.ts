@@ -53,12 +53,22 @@ export interface SearchResult {
 
 /**
  * 智能搜索MSDS文档
+ *
+ * 注意：后端该接口返回 RuoYi 的 TableDataInfo 结构 { total, rows, code, msg }，
+ * 其中没有 `data` 字段。而项目使用的 umi useRequest 默认配置了
+ * `formatResult: result => result?.data`，会把 service 返回值的 `.data` 作为
+ * onSuccess 的第一个参数。若不适配，onSuccess 拿到的 res 就是 undefined，
+ * 进而 Number(res?.code) = NaN，导致每次搜索都误报
+ * "智能检索不可用（检索服务返回异常(NaN)）" 并回退基础检索。
+ * 这里把原始响应包一层 `data`，使 formatResult 取到完整结果，
+ * 页面 onSuccess 即可正常读取 code / rows / total。
  */
 export async function intelligentSearch(params: IntelligentSearchParams) {
-  return request<SearchResult>('/api/system/msds/search/intelligent', {
+  const raw = await request<SearchResult>('/api/system/msds/search/intelligent', {
     method: 'GET',
     params,
   });
+  return { data: raw } as unknown as SearchResult;
 }
 
 /**

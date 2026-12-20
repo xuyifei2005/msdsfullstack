@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { Button, Form, Input, InputNumber, Modal, Select, Space, Table, Tag, Popconfirm, message } from 'antd';
-import { PageContainer } from '@ant-design/pro-components';
+import { Button, Card, Form, Input, InputNumber, Modal, Select, Space, Tag, Popconfirm, message } from 'antd';
+import { PageContainer, ProTable } from '@ant-design/pro-components';
 import {
   listCompatRules, addCompatRule, editCompatRule, removeCompatRule,
 } from '@/services/msds/compatibility';
@@ -92,9 +92,11 @@ export default function CompatibilityRule() {
     <PageContainer title="配存规则库" subTitle="依据 GB 15603-2022 附录A 与实验室通行规则，可维护">
       <Card>
         <Button type="primary" onClick={openAdd} style={{ marginBottom: 16 }}>新增规则</Button>
-        <Table
+        <ProTable
           rowKey="id"
           columns={columns as any}
+          search={false}
+          options={false}
           request={async (params) => {
             const res: any = await listCompatRules({ ...params });
             return { data: res.rows || [], total: res.total || 0, success: true };

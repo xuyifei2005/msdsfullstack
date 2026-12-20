@@ -21,7 +21,7 @@ const FORCE_PROD = true
 
 // 本地调试候选地址（仅 FORCE_PROD = false 时生效）
 const DEV_BASE_URL_LIST = [
-  'http://192.168.0.114:18081', // 手机真机同 Wi-Fi（宿主机 18081 -> 容器 8080）
+  'http://192.168.0.97:18081', // 手机真机同 Wi-Fi（宿主机 18081 -> 容器 8080）
   'http://localhost:18081',     // PC 模拟器 / 微信开发者工具
   'http://192.168.0.114:180/prod-api' // Nginx 统一入口备用
 ]
