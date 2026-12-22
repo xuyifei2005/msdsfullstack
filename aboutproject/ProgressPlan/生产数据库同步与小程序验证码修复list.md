@@ -24,3 +24,5 @@
 - 2026-12-22：用 HBuilderX CLI `publish mp-weixin --upload false` 重新发行生产包（17:03），核验 vendor.js 含 https://aqzk.cn/prod-api 与 captchaImage/重试逻辑，不含 192.168.x/localhost 局域网地址。
 - 2026-12-22：HBuilderX 内置 miniprogram-ci 因系统代理 127.0.0.1:10808 上传失败；改用微信开发者工具 CLI 直连上传成功：版本 1.2.1、robot 1、总包 1.6MB，AppID wx21b64a36872ee2d8。
 - 回滚方式：数据库恢复 /opt/msds/backups/db-sync-20261222-local-3138/prod_pre_sync 备份；小程序可在微信后台版本回退。
+- 2026-12-22（晚）：版本号对齐：manifest.json versionName 1.2.3 / versionCode 103，config.js appInfo.version 1.2.3；重新编译（22:53）并经微信开发者工具 CLI 上传 robot 1 成功。注意 HBuilderX publish 需先 `cli open --project`，否则产物不刷新。
+- 2026-12-22（晚）：注册审批排查：生产库存在两条注册待审核账号（user_id=3 17518660953 于17:47、user_id=4 闫雪 于22:13，status=停用、备注「注册待审核」、dept_id=NULL）；selectUserList SQL 不按 status 过滤，数据层正常，PC 用户管理刷新即可见。审核操作：用户管理中把状态切换为「正常」并分配角色。

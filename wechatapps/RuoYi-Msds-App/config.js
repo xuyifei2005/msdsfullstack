@@ -42,7 +42,7 @@ module.exports = {
     // 应用名称
     name: "试剂簿",
     // 应用版本（与 manifest.json versionName 保持一致，便于「关于我们」页展示）
-    version: "1.2.1",
+    version: "1.2.3",
     // 游客（未登录）免费查询次数：用户输入关键词主动发起的查询累计到该次数后引导登录。
     // 计数按本机 storage 累计，登录用户不受限；高级功能（文档生成/分享、标签、配伍、库位）仍需登录。
     guestFreeQueries: 2,

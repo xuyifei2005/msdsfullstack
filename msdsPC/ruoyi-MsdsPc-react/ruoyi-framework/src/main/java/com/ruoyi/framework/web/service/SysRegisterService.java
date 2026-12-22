@@ -78,6 +78,9 @@ public class SysRegisterService
         {
             sysUser.setNickName(username);
             sysUser.setPassword(SecurityUtils.encryptPassword(password));
+            // 注册用户归属根部门（安全智库，dept_id=100）：PC 用户管理按部门树过滤，
+            // dept 为空会被 deptId 过滤条件排除导致「看不到待审核账号」。
+            sysUser.setDeptId(100L);
             // 注册审核制：新用户一律置为「停用」(status=1) 作为待审核状态。
             // RuoYi 登录校验 UserDetailsServiceImpl 会拦截 status=1 的用户，
             // 只有超级管理员在「用户管理」把状态改为「正常」(0) 后方可登录。
