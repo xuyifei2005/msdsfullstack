@@ -92,6 +92,42 @@ export default [
     name: 'system',
     path: '/system',
     routes: [
+      // 与后端 sys_menu 下发的 path 保持一致，避免动态菜单注入失败时该分组落到 404
+      {
+        name: '用户管理',
+        path: '/system/user',
+        component: './System/User',
+      },
+      {
+        name: '角色管理',
+        path: '/system/role',
+        component: './System/Role',
+      },
+      {
+        name: '部门管理',
+        path: '/system/dept',
+        component: './System/Dept',
+      },
+      {
+        name: '岗位管理',
+        path: '/system/post',
+        component: './System/Post',
+      },
+      {
+        name: '字典管理',
+        path: '/system/dict',
+        component: './System/Dict',
+      },
+      {
+        name: '参数设置',
+        path: '/system/config',
+        component: './System/Config',
+      },
+      {
+        name: '通知公告',
+        path: '/system/notice',
+        component: './System/Notice',
+      },
       {
         name: 'menu',
         path: '/system/menu',

@@ -537,8 +537,8 @@ const UserTableList: React.FC = () => {
       />
       <AuthRoleForm
         onSubmit={async (values: any) => {
-          const success = await updateAuthRole(values);
-          if (success) {
+          const res = await updateAuthRole({ ...values, userId: currentRow?.userId });
+          if (res?.code === 200) {
             setAuthRoleModalVisible(false);
             setSelectedRows([]);
             setCurrentRow(undefined);
