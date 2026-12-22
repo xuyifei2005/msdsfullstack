@@ -60,6 +60,12 @@ jobs:
       - name: 构建生产版本
         working-directory: msdsPC/ruoyi-MsdsPc-react/react-ui
         run: npm run build:prod
+
+      - name: 补充小程序协议页
+        run: |
+          cp msdsdocker/nginx/html/privacy.html msdsPC/ruoyi-MsdsPc-react/react-ui/dist/privacy.html
+          cp msdsdocker/nginx/html/terms.html msdsPC/ruoyi-MsdsPc-react/react-ui/dist/terms.html
+          cp msdsdocker/nginx/html/member-terms.html msdsPC/ruoyi-MsdsPc-react/react-ui/dist/member-terms.html
       
       - name: 上传前端构建产物
         uses: actions/upload-artifact@v4
@@ -271,20 +277,28 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
+            set -e
             echo "=== 创建服务器目录结构 ==="
             cd /opt/msds
-            mkdir -p msdsdocker
             mkdir -p aboutproject/msdsdatabases
-            cd msdsdocker
+            mkdir -p backups
             mkdir -p backend
             mkdir -p images
             mkdir -p nginx/conf.d nginx/ssl nginx/logs nginx/html
             mkdir -p mysql/conf.d
-            mkdir -p msdsfullstatckcompose/msdsdatabaseinitdb
             if [ -d nginx/conf.d/default.conf ]; then
               echo "⚠️  nginx/conf.d/default.conf 是目录，清理后重新上传"
               rm -rf nginx/conf.d/default.conf
             fi
+            config_backup="/opt/msds/backups/config-$(date +%Y%m%d-%H%M%S)"
+            mkdir -p "$config_backup/nginx/conf.d"
+            if [ -f docker-compose.prod.yml ]; then
+              cp docker-compose.prod.yml "$config_backup/"
+            fi
+            if [ -f nginx/conf.d/default.conf ]; then
+              cp nginx/conf.d/default.conf "$config_backup/nginx/conf.d/"
+            fi
+            echo "配置备份目录: $config_backup"
             echo "✅ 目录结构创建完成"
             ls -la
       
@@ -305,58 +319,6 @@ jobs:
             exit 1
           fi
 
-      - name: 准备SSL证书
-        run: |
-          python - << 'PY'
-          import os
-          import shutil
-          import zipfile
-          from pathlib import Path
-
-          target_dir = Path("msdsdocker/nginx/ssl")
-          target_dir.mkdir(parents=True, exist_ok=True)
-
-          def find_zip():
-              candidates = []
-              for root, _, files in os.walk("."):
-                  for name in files:
-                      lower = name.lower()
-                      if lower.endswith(".zip") and "aqzk.cn" in lower and "nginx" in lower:
-                          candidates.append(Path(root) / name)
-              return candidates[0] if candidates else None
-
-          def find_cert_files(base_dir):
-              pem_path = None
-              key_path = None
-              for root, _, files in os.walk(base_dir):
-                  for name in files:
-                      if name.endswith(".pem") and pem_path is None:
-                          pem_path = Path(root) / name
-                      if name.endswith(".key") and key_path is None:
-                          key_path = Path(root) / name
-              return pem_path, key_path
-
-          zip_path = find_zip()
-          if zip_path:
-              temp_dir = target_dir / "_tmp"
-              if temp_dir.exists():
-                  shutil.rmtree(temp_dir)
-              temp_dir.mkdir(parents=True, exist_ok=True)
-              with zipfile.ZipFile(zip_path, "r") as zf:
-                  zf.extractall(temp_dir)
-              pem_path, key_path = find_cert_files(temp_dir)
-              if pem_path and key_path:
-                  shutil.copyfile(pem_path, target_dir / "aqzk.cn.pem")
-                  shutil.copyfile(key_path, target_dir / "aqzk.cn.key")
-              shutil.rmtree(temp_dir, ignore_errors=True)
-
-          pem_file = target_dir / "aqzk.cn.pem"
-          key_file = target_dir / "aqzk.cn.key"
-          if not pem_file.exists() or not key_file.exists():
-              raise SystemExit("未找到可用证书文件，需存在 aqzk.cn.pem 与 aqzk.cn.key")
-          print("✅ 证书文件已就绪:", pem_file, key_file)
-          PY
-      
       - name: 上传docker-compose.prod.yml到服务器
         uses: appleboy/scp-action@master
         with:
@@ -364,7 +326,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           source: "msdsdocker/docker-compose.prod.yml"
-          target: "/opt/msds/msdsdocker/"
+          target: "/opt/msds/"
           rm: false
           strip_components: 1
 
@@ -375,18 +337,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           source: "msdsdocker/nginx/conf.d/default.conf"
-          target: "/opt/msds/msdsdocker/nginx/conf.d/"
-          rm: false
-          strip_components: 3
-
-      - name: 上传SSL证书到服务器
-        uses: appleboy/scp-action@master
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: "msdsdocker/nginx/ssl/*"
-          target: "/opt/msds/msdsdocker/nginx/ssl/"
+          target: "/opt/msds/nginx/conf.d/"
           rm: false
           strip_components: 3
 
@@ -397,7 +348,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            cd /opt/msds/msdsdocker
+            cd /opt/msds
             if [ ! -f nginx/conf.d/default.conf ]; then
               echo "❌ nginx/conf.d/default.conf 不存在，无法启动Nginx"
               exit 1
@@ -416,6 +367,9 @@ jobs:
 
             sudo chmod 644 nginx/ssl/aqzk.cn.pem || true
             sudo chmod 600 nginx/ssl/aqzk.cn.key || true
+            sudo openssl x509 -checkend 86400 -noout -in nginx/ssl/aqzk.cn.pem
+            sudo docker compose -f docker-compose.prod.yml config --quiet
+            sudo docker exec msdsnginx nginx -t
 
       - name: 上传数据库SQL到服务器（用于MySQL首次初始化）
         uses: appleboy/scp-action@master
@@ -436,7 +390,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             echo "=== 验证文件上传 ==="
-            cd /opt/msds/msdsdocker
+            cd /opt/msds
             if [ -f docker-compose.prod.yml ]; then
               echo "✅ docker-compose.prod.yml已成功上传"
               ls -lh docker-compose.prod.yml
@@ -499,7 +453,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           source: "docker-images/*.tar"
-          target: "/opt/msds/msdsdocker/images/"
+          target: "/opt/msds/images/"
           strip_components: 1
           rm: false
       
@@ -510,8 +464,9 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
+            set -e
             # 进入项目目录
-            cd /opt/msds/msdsdocker
+            cd /opt/msds
             
             # 检查docker-compose.prod.yml是否存在
             if [ ! -f docker-compose.prod.yml ]; then
@@ -543,53 +498,58 @@ jobs:
             echo ""
             echo "=== 诊断完成 ==="
             echo ""
-            
+
+            release_id=$(date +%Y%m%d-%H%M%S)
+            backup_dir="/opt/msds/backups/deploy-${release_id}"
+            mkdir -p "$backup_dir/nginx"
+            cp docker-compose.prod.yml "$backup_dir/"
+            cp -a nginx/conf.d "$backup_dir/nginx/"
+
+            echo "💾 为当前镜像创建回滚标签..."
+            for container in msdsbackend msdsnginx msdsmysql msdsredis; do
+              image_id=$(sudo docker inspect -f '{{.Image}}' "$container" 2>/dev/null || true)
+              if [ -n "$image_id" ]; then
+                sudo docker tag "$image_id" "msds-rollback/${container}:${release_id}"
+              fi
+            done
+
+            echo "💾 备份当前前端与数据库..."
+            if [ -d nginx/html ]; then
+              tar -C nginx/html -czf "$backup_dir/frontend-dist.tgz" .
+            fi
+            sudo docker exec msdsmysql mysqldump --single-transaction --quick --routines --triggers -u root -proot_password msds_dev > "$backup_dir/database-backup.sql"
+            test -s "$backup_dir/database-backup.sql"
+            echo "✅ 发布备份完成: $backup_dir"
+
             # 加载Docker镜像
             echo "📦 加载Docker镜像..."
             if [ -d "images" ]; then
-                echo "查找并加载 images 目录下的 *.tar（兼容 images/ 与 images/docker-images/）"
-                found_tar=0
-                while IFS= read -r -d '' tar_path; do
-                    found_tar=1
+                for image_name in msdsmysql msdsredis msdsbackend msdsnginx; do
+                    tar_path="images/${image_name}.tar"
+                    if [ ! -f "$tar_path" ] && [ -f "images/docker-images/${image_name}.tar" ]; then
+                        tar_path="images/docker-images/${image_name}.tar"
+                    fi
+                    if [ ! -f "$tar_path" ]; then
+                        echo "❌ 本次构建镜像包缺失: ${image_name}.tar"
+                        exit 1
+                    fi
                     echo "加载镜像: $tar_path"
                     sudo docker load -i "$tar_path"
-                done < <(find images -maxdepth 2 -type f -name "*.tar" -print0)
+                done
+                echo "✅ 本次四个Docker镜像加载完成"
+                sudo docker images | grep -E "msdsnginx|msdsbackend|msdsmysql|msdsredis" || true
 
-                if [ "$found_tar" -eq 0 ]; then
-                    echo "⚠️  images 下未找到任何 tar 文件，跳过镜像加载"
-                else
-                    echo "✅ Docker镜像加载完成"
-                    echo ""
-                    echo "=== 已加载的Docker镜像 ==="
-                    sudo docker images | grep -E "msdsnginx|msdsbackend|msdsmysql|msdsredis" || true
-                    echo ""
-
-                    echo "🧹 清理悬空镜像（<none>）..."
-                    sudo docker image prune -f --filter "dangling=true" >/dev/null 2>&1 || true
-                fi
+                echo "🧹 清理悬空镜像（<none>）..."
+                sudo docker image prune -f --filter "dangling=true" >/dev/null 2>&1 || true
             else
-                echo "⚠️  未找到images目录，跳过镜像加载"
+                echo "❌ 未找到images目录，无法加载本次构建镜像"
+                exit 1
             fi
             
             # 创建临时目录用于传输文件
             mkdir -p /tmp/msds-deploy
             
             echo "📦 开始上传构建产物..."
-            
-            # 备份当前版本
-            if [ -d "msdsPC/ruoyi-MsdsPc-react/react-ui/dist" ]; then
-              echo "💾 备份前端文件..."
-              cp -r msdsPC/ruoyi-MsdsPc-react/react-ui/dist /tmp/msds-deploy/frontend-backup || true
-            fi
-            
-            if [ -f "msdsPC/ruoyi-MsdsPc-react/ruoyi-admin/target/ruoyi-admin.jar" ]; then
-              echo "💾 备份后端JAR文件..."
-              cp msdsPC/ruoyi-MsdsPc-react/ruoyi-admin/target/ruoyi-admin.jar /tmp/msds-deploy/backend-backup.jar || true
-            fi
-            
-            # 备份数据库
-            echo "💾 备份数据库..."
-            sudo docker exec msdsmysql mysqldump -u root -proot_password msds_dev > /tmp/msds-deploy/database-backup.sql || echo "⚠️  数据库备份失败，继续部署"
             
             echo "📥 停止服务..."
             # 检查docker-compose是否可用
@@ -626,7 +586,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           source: "frontend-dist.tgz"
-          target: "/opt/msds/msdsdocker/nginx/html/"
+          target: "/opt/msds/nginx/html/"
           rm: false
 
       - name: 解压并校验前端静态目录
@@ -637,7 +597,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             set -e
-            cd /opt/msds/msdsdocker
+            cd /opt/msds
             if [ ! -f nginx/html/frontend-dist.tgz ]; then
               echo "❌ 未找到 nginx/html/frontend-dist.tgz（前端产物上传失败）"
               ls -la nginx/html | head -n 50
@@ -647,7 +607,7 @@ jobs:
             echo "=== 解压前静态目录 ==="
             ls -la nginx/html | head -n 30
 
-            sudo find nginx/html -mindepth 1 -maxdepth 1 ! -name frontend-dist.tgz -exec rm -rf {} +
+            sudo find nginx/html -mindepth 1 -maxdepth 1 ! -name frontend-dist.tgz ! -name h5 ! -name '*.txt' -exec rm -rf {} +
             sudo tar -xzf nginx/html/frontend-dist.tgz -C nginx/html
             sudo rm -f nginx/html/frontend-dist.tgz
 
@@ -670,7 +630,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            cd /opt/msds/msdsdocker
+            cd /opt/msds
             echo "=== 检查静态资源目录 ==="
             ls -la nginx/html | head -n 20
             if [ ! -f nginx/html/index.html ]; then
@@ -692,7 +652,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           source: "backend-jar/*.jar"
-          target: "/opt/msds/msdsdocker/backend/"
+          target: "/opt/msds/backend/"
       
       - name: 重启服务
         uses: appleboy/ssh-action@master
@@ -701,10 +661,11 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            cd /opt/msds/msdsdocker
+            set -e
+            cd /opt/msds
 
             echo "🚀 启动服务..."
-            cd /opt/msds/msdsdocker
+            cd /opt/msds
 
             echo "=== 检查SSL证书 ==="
             if [ -d nginx/ssl ]; then
@@ -722,7 +683,7 @@ jobs:
 
             echo "▶️  启动基础服务（MySQL/Redis）..."
             if [ -n "$compose_cmd" ]; then
-              $compose_cmd up -d msdsmysql msdsredis --remove-orphans || true
+              $compose_cmd up -d msdsmysql msdsredis --remove-orphans
             else
               sudo docker start msdsmysql msdsredis 2>/dev/null || true
             fi
@@ -758,7 +719,7 @@ jobs:
             table_count=$(sudo docker exec msdsmysql sh -c "mysql -N -s -u root -proot_password -e \"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='msds_dev';\"")
             echo "msds_dev 表数量: ${table_count}, sys_menu: ${has_sys_menu}"
 
-            if [ "${has_sys_menu}" = "0" ] && [ "${table_count}" -le 1 ]; then
+            if [ "${has_sys_menu}" = "0" ] && [ "${table_count}" = "0" ]; then
               if sudo docker exec msdsmysql test -f /docker-entrypoint-initdb.d/00-msds_complete_database.sql; then
                 echo "📥 发现 00-msds_complete_database.sql，开始导入..."
                 sudo docker exec msdsmysql sh -c "mysql -u root -proot_password < /docker-entrypoint-initdb.d/00-msds_complete_database.sql"
@@ -767,16 +728,9 @@ jobs:
                 echo "❌ 未找到初始化 SQL（/docker-entrypoint-initdb.d/00-msds_complete_database.sql），无法初始化"
                 exit 1
               fi
-            elif [ "${has_sys_menu}" = "0" ] && [ "${table_count}" != "0" ]; then
-              echo "⚠️  msds_dev 已存在部分表，但缺少 sys_menu，测试环境将重建数据库"
-              if sudo docker exec msdsmysql test -f /docker-entrypoint-initdb.d/00-msds_complete_database.sql; then
-                sudo docker exec msdsmysql sh -c "mysql -u root -proot_password -e \"DROP DATABASE IF EXISTS msds_dev; CREATE DATABASE msds_dev DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\""
-                sudo docker exec msdsmysql sh -c "mysql -u root -proot_password < /docker-entrypoint-initdb.d/00-msds_complete_database.sql"
-                echo "✅ 测试环境数据库已重建"
-              else
-                echo "❌ 未找到初始化 SQL（/docker-entrypoint-initdb.d/00-msds_complete_database.sql），无法重建"
-                exit 1
-              fi
+            elif [ "${has_sys_menu}" = "0" ]; then
+              echo "❌ 生产数据库非空但缺少 sys_menu，禁止自动删库或覆盖，请人工检查"
+              exit 1
             else
               echo "✅ 数据库结构已满足后端启动条件"
             fi
@@ -784,7 +738,7 @@ jobs:
             echo "🧹 重置 msdsdbinit 容器并重新执行..."
             if [ -n "$compose_cmd" ]; then
               $compose_cmd rm -sf msdsdbinit || true
-              $compose_cmd up -d msdsdbinit || true
+              $compose_cmd up -d msdsdbinit
             else
               sudo docker rm -f msdsdbinit 2>/dev/null || true
               sudo docker compose -f docker-compose.prod.yml up -d msdsdbinit || true
@@ -812,7 +766,7 @@ jobs:
 
             echo "▶️  启动后端服务..."
             if [ -n "$compose_cmd" ]; then
-              $compose_cmd up -d msdsbackend || true
+              $compose_cmd up -d msdsbackend
             else
               sudo docker start msdsbackend 2>/dev/null || true
             fi
@@ -836,7 +790,7 @@ jobs:
 
             echo "▶️  启动 Nginx..."
             if [ -n "$compose_cmd" ]; then
-              $compose_cmd up -d msdsnginx || true
+              $compose_cmd up -d msdsnginx
             else
               sudo docker start msdsnginx 2>/dev/null || true
             fi
@@ -885,9 +839,9 @@ jobs:
           script: |
             echo "=== 服务器本机访问 80 端口 ==="
             curl -fsS http://127.0.0.1/health >/dev/null
-            curl -fsS http://127.0.0.1/ | head -n 5
             echo "=== 服务器本机访问 443 端口（忽略证书）==="
-            curl -kfsS https://127.0.0.1/health >/dev/null || true
+            curl -kfsS https://127.0.0.1/health >/dev/null
+            curl -kfsS --resolve aqzk.cn:443:127.0.0.1 https://aqzk.cn/ | head -n 5
       
       - name: 健康检查
         id: healthcheck
@@ -900,7 +854,7 @@ jobs:
           echo "🏥 检查服务健康状态..."
           for i in $(seq 1 18); do
             echo "尝试 $i/18: /health + /prod-api/"
-            if curl -fsS http://aqzk.cn/health >/dev/null && curl -fsS http://aqzk.cn/prod-api/ >/dev/null; then
+            if curl -fsS https://aqzk.cn/health >/dev/null && curl -fsS https://aqzk.cn/prod-api/ >/dev/null; then
               echo "✅ 健康检查通过！"
               exit 0
             fi
@@ -918,7 +872,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            cd /opt/msds/msdsdocker
+            cd /opt/msds
             echo "=== docker ps -a ==="
             sudo docker ps -a | grep -E "msdsbackend|msdsnginx|msdsmysql|msdsredis" || true
 

@@ -1,7 +1,7 @@
-### 生产环境Docker Compose配置
+### 生产环境Docker Compose配置（低内存适配版）
 # 域名: aqzk.cn
-# 服务器IP: 39.107.211.72
-# 用于生产环境部署
+# 服务器IP: 101.201.253.5（2核 / 1.6GB内存 + 2GB Swap）
+# 部署目录: /opt/msds（Compose项目名msds，复用现有msds_*数据卷）
 
 ### 部署前准备
 # 1. 确保已编译的前端文件存在：
@@ -33,7 +33,8 @@
 # 7. 查看日志：
 #    docker-compose -f docker-compose.prod.yml logs -f msdsbackend
 
-version: '3.8'
+# 固定项目名，确保复用msds_msdsmysql_data等现有数据卷
+name: msds
 
 # 定义Docker网络配置
 networks:
@@ -63,15 +64,16 @@ services:
       - "443:443"
     volumes:
       # Nginx配置文件
-      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
       # SSL证书
       - ./nginx/ssl:/etc/nginx/ssl:ro
-      # 静态资源 - 直接挂载前端编译后的dist目录,构建frontend-dist路径下的包！
-      - ./nginx/html/frontend-dist:/usr/share/nginx/html:ro
+      # PC静态资源，协议页由CI一并复制到此目录
+      - ./nginx/html:/usr/share/nginx/html:ro
       # UniApp H5 生产构建产物，与 PC 端静态目录隔离
-      - ../wechatapps/RuoYi-Msds-App/unpackage/dist/build/h5:/usr/share/nginx/h5:ro
+      - ./nginx/html/h5:/usr/share/nginx/h5:ro
       # 日志
       - ./nginx/logs:/var/log/nginx
+    mem_limit: 128m
     # depends_on:
     #   msdsbackend:
     #     condition: service_healthy
@@ -88,28 +90,23 @@ services:
   msdsbackend:
     networks:
       - msds_network
-    image: msdsbackend
+    image: msdsbackend:latest
     container_name: msdsbackend
     hostname: msdsbackend
     restart: always
     pull_policy: never
-    user: root
     volumes:
       # 应用日志和上传目录
       - backend_logs:/app/logs
       - backend_upload:/app/uploadPath
-      # Maven本地仓库持久化（如果需要重新编译）
-      - msdsmaven_repository:/root/.m2/repository
     working_dir: /app
-    # 生产环境启动命令：使用Dockerfile中构建的JAR文件
-    command: ["sh", "-c", "java $JAVA_OPTS -jar app.jar --spring.profiles.active=prod"]
     ports:
       - "18080:8080"
     environment:
       # 使用prod profile
       - SPRING_PROFILES_ACTIVE=prod
       # 数据库配置
-      - SPRING_DATASOURCE_URL=jdbc:mysql://msdsmysql:3306/msds_dev?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_URL=jdbc:mysql://msdsmysql:3306/msds_dev?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
       - SPRING_DATASOURCE_USERNAME=msds_user
       - SPRING_DATASOURCE_PASSWORD=msds_dev_password
       # Redis配置
@@ -120,8 +117,8 @@ services:
       - MSDS_REDIS_PASSWORD=${MSDS_REDIS_PASSWORD:-}
       # 时区配置
       - TZ=Asia/Shanghai
-      # JVM参数
-      - JAVA_OPTS=-Xms512m -Xmx2048m -XX:+UseG1GC -XX:+PrintGCDetails
+      # 低内存 JVM 参数：堆 512M + 元空间上限 192M
+      - JAVA_OPTS=-Xms256m -Xmx512m -Xss512k -XX:MaxMetaspaceSize=192m -XX:+UseSerialGC -Djava.security.egd=file:/dev/./urandom
     depends_on:
       msdsdbinit:
         condition: service_completed_successfully
@@ -129,6 +126,7 @@ services:
         condition: service_healthy
       msdsredis:
         condition: service_healthy
+    mem_limit: 950m
     healthcheck:
       # 检查应用健康状态（使用IPv4地址避免localhost解析到IPv6导致连接失败）
       test: ["CMD-SHELL", "curl -f http://127.0.0.1:8080/ || exit 1"]
@@ -148,7 +146,8 @@ services:
       msdsmysql:
         condition: service_started
     volumes:
-      - ../aboutproject/msdsdatabases/msds_complete_database.sql:/docker-entrypoint-initdb.d/00-msds_complete_database.sql:ro
+      - ./aboutproject/msdsdatabases/msds_complete_database.sql:/docker-entrypoint-initdb.d/00-msds_complete_database.sql:ro
+    mem_limit: 128m
     command:
       - sh
       - -c
@@ -175,7 +174,19 @@ services:
     hostname: msdsmysql
     restart: always
     pull_policy: never
-    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --init-connect='SET NAMES utf8mb4' --init-connect='SET collation_connection = utf8mb4_unicode_ci' --skip-character-set-client-handshake
+    # 低内存调优：64M 缓冲池、关闭 performance_schema
+    command: >
+      --default-authentication-plugin=mysql_native_password
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --skip-character-set-client-handshake
+      --innodb_buffer_pool_size=64M
+      --innodb_log_file_size=32M
+      --performance_schema=OFF
+      --max_connections=50
+      --key_buffer_size=8M
+      --table_open_cache=64
+      --thread_cache_size=8
     environment:
       # 数据库配置（与开发环境一致）
       MYSQL_DATABASE: msds_dev
@@ -189,15 +200,14 @@ services:
       # 使用命名卷避免共享文件夹权限问题
       - msdsmysql_data:/var/lib/mysql
       # 初始化数据库脚本（仅在首次启动时执行）
-      - ../aboutproject/msdsdatabases/msds_complete_database.sql:/docker-entrypoint-initdb.d/00-msds_complete_database.sql:ro
-      # MySQL配置文件
-      - ./mysql/conf.d:/etc/mysql/conf.d:ro
+      - ./aboutproject/msdsdatabases/msds_complete_database.sql:/docker-entrypoint-initdb.d/00-msds_complete_database.sql:ro
+    mem_limit: 512m
     healthcheck:
-      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -uroot -proot_password -e \"SELECT 1 FROM msds_dev.sys_menu LIMIT 1;\" >/dev/null 2>&1"]
-      interval: 10s
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot_password --silent"]
+      interval: 15s
       timeout: 5s
-      retries: 30
-      start_period: 300s
+      retries: 20
+      start_period: 120s
 
   # Redis缓存
   msdsredis:
@@ -210,6 +220,7 @@ services:
     pull_policy: never
     volumes:
       - msdsredis_data:/data
+    mem_limit: 128m
     healthcheck:
       test: ["CMD-SHELL", "if [ -n \"$$MSDS_REDIS_PASSWORD\" ]; then redis-cli -a \"$$MSDS_REDIS_PASSWORD\" ping | grep PONG; else redis-cli ping | grep PONG; fi"]
       interval: 10s
@@ -219,7 +230,7 @@ services:
     environment:
       - MSDS_REDIS_PASSWORD=${MSDS_REDIS_PASSWORD:-}
     command: >
-      sh -c 'if [ -n "$$MSDS_REDIS_PASSWORD" ]; then exec redis-server --appendonly yes --requirepass "$$MSDS_REDIS_PASSWORD"; else exec redis-server --appendonly yes; fi'
+      sh -c 'if [ -n "$$MSDS_REDIS_PASSWORD" ]; then exec redis-server --appendonly yes --maxmemory 64mb --maxmemory-policy allkeys-lru --requirepass "$$MSDS_REDIS_PASSWORD"; else exec redis-server --appendonly yes --maxmemory 64mb --maxmemory-policy allkeys-lru; fi'
 
 volumes:
   # 数据持久化卷
@@ -231,11 +242,6 @@ volumes:
   backend_logs:
     driver: local
   backend_upload:
-    driver: local
-  # 开发工具卷
-  msdsmaven_repository:
-    driver: local
-  msdsnode_modules:
     driver: local
 
 
