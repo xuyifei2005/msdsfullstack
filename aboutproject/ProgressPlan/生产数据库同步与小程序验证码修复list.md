@@ -25,4 +25,11 @@
 - 2026-12-22：HBuilderX 内置 miniprogram-ci 因系统代理 127.0.0.1:10808 上传失败；改用微信开发者工具 CLI 直连上传成功：版本 1.2.1、robot 1、总包 1.6MB，AppID wx21b64a36872ee2d8。
 - 回滚方式：数据库恢复 /opt/msds/backups/db-sync-20261222-local-3138/prod_pre_sync 备份；小程序可在微信后台版本回退。
 - 2026-12-22（晚）：版本号对齐：manifest.json versionName 1.2.3 / versionCode 103，config.js appInfo.version 1.2.3；重新编译（22:53）并经微信开发者工具 CLI 上传 robot 1 成功。注意 HBuilderX publish 需先 `cli open --project`，否则产物不刷新。
-- 2026-12-22（晚）：注册审批排查：生产库存在两条注册待审核账号（user_id=3 17518660953 于17:47、user_id=4 闫雪 于22:13，status=停用、备注「注册待审核」、dept_id=NULL）；selectUserList SQL 不按 status 过滤，数据层正常，PC 用户管理刷新即可见。审核操作：用户管理中把状态切换为「正常」并分配角色。
+- 2026-12-22（晚）：注册审批排查：生产库存在两条注册待审核账号（user_id=3 17518660953 于17:47、user_id=4 闫雪 于22:13，status=停用、备注「注册待审核」、dept_id=NULL）；PC 用户管理按 deptId=100 树过滤导致 dept_id=NULL 的账号不可见，已将两条记录 dept_id 置为 100（安全智库），刷新即可见并审批。
+- 2026-12-23：修复 [SysRegisterService.java](../../msdsPC/ruoyi-MsdsPc-react/ruoyi-framework/src/main/java/com/ruoyi/framework/web/service/SysRegisterService.java) 新注册用户默认 deptId=100L；提交 db8f94c 推 main 触发 CI/CD run 51178393701 全绿，生产四容器 healthy、msds_main=3138、公网 captchaImage 200。
+- 2026-12-23（下午）：排查「分配给用户角色后电脑端提示没有权限」：
+  1. 操作日志显示 16:39–16:45 管理员多次点保存实际调用 `SysUserController.add()`（新增）而非 edit()；根因是 [edit.tsx](../../msdsPC/ruoyi-MsdsPc-react/react-ui/src/pages/System/User/edit.tsx) 未注册 `userId` 表单字段，提交时 `values.userId` 丢失走 handleAdd，后端因账号重复返回错误，部门/岗位/角色未写回。已补 `<ProFormText name="userId" hidden />`。
+  2. `/system/dashboard/*` 接口要求 `system:dashboard:*` 权限，但 sys_menu 原本没有这些权限点，普通角色(role_id=2)也缺菜单5「控制台」。已补 10 个 F 权限点(menu_id 2528-2537)并授予普通角色菜单5+全部控制台权限。
+  3. 数据补齐：闫雪(user_id=4)、17518660953(user_id=3) 绑定普通角色(role_id=2)、普通员工(post_id=4)、部门长沙分公司(dept_id=102)，备注改「管理员审核通过」。
+  4. SQL 脚本留存：[msds_ext_dashboard_role_patch.sql](../msdsdatabases/msds_ext_dashboard_role_patch.sql)（幂等）；已直接在生产库 msds_dev 执行。
+  5. 提醒：权限在登录时写入 Redis token，需让闫雪退出后重新登录；电脑端刷新即可。

@@ -92,6 +92,8 @@ const UserForm: React.FC<UserFormProps> = (props) => {
         layout="horizontal"
         submitter={false}
         onFinish={handleFinish}>
+        {/* 必须注册 userId 字段，否则编辑提交时 values.userId 丢失会被当作新增用户 */}
+        <ProFormText name="userId" hidden />
         <ProFormText
           name="nickName"
           label={intl.formatMessage({
