@@ -143,6 +143,27 @@ export default [
         path: '/system/role-auth/user/:id',
         component: './System/Role/authUser',
       },
+      // 与后端 sys_menu 下发的 path 保持一致（日志管理 108 → operlog/logininfor）
+      {
+        name: '日志管理',
+        path: '/system/log',
+        routes: [
+          {
+            path: '/system/log',
+            redirect: '/system/log/operlog',
+          },
+          {
+            name: '操作日志',
+            path: '/system/log/operlog',
+            component: './Monitor/Operlog',
+          },
+          {
+            name: '登录日志',
+            path: '/system/log/logininfor',
+            component: './Monitor/Logininfor',
+          },
+        ],
+      },
       {
         name: 'MSDS审计日志',
         path: '/system/auditlog',

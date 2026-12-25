@@ -205,7 +205,7 @@ const OperlogTableList: React.FC = () => {
           type="link"
           size="small"
           key="edit"
-          hidden={!access.hasPerms('system:operlog:edit')}
+          hidden={!access.hasPerms('monitor:operlog:list')}
           onClick={() => {
             setModalVisible(true);
             setCurrentRow(record);
@@ -236,7 +236,7 @@ const OperlogTableList: React.FC = () => {
             <Button
               type="primary"
               key="add"
-              hidden={!access.hasPerms('system:operlog:add')}
+              hidden={!access.hasPerms('monitor:operlog:add')}
               onClick={async () => {
                 setCurrentRow(undefined);
                 setModalVisible(true);
@@ -248,7 +248,7 @@ const OperlogTableList: React.FC = () => {
               type="primary"
               key="remove"
               danger
-              hidden={selectedRows?.length === 0 || !access.hasPerms('system:operlog:remove')}
+              hidden={selectedRows?.length === 0 || !access.hasPerms('monitor:operlog:remove')}
               onClick={async () => {
                 Modal.confirm({
                   title: '是否确认删除所选数据项?',
@@ -271,7 +271,7 @@ const OperlogTableList: React.FC = () => {
             <Button
               type="primary"
               key="export"
-              hidden={!access.hasPerms('system:operlog:export')}
+              hidden={!access.hasPerms('monitor:operlog:export')}
               onClick={async () => {
                 handleExport();
               }}
@@ -311,7 +311,7 @@ const OperlogTableList: React.FC = () => {
           <Button
             key="remove"
             danger
-            hidden={!access.hasPerms('system:operlog:del')}
+            hidden={!access.hasPerms('monitor:operlog:remove')}
             onClick={async () => {
               Modal.confirm({
                 title: '删除',
